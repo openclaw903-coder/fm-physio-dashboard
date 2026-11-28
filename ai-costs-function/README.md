@@ -56,9 +56,14 @@ pasting it anywhere.
   current date filter (e.g. "42 min · $3.18", label "Cost · 12 calls").
   An agent whose provider key is missing shows "Add keys in Supabase",
   never a fake zero. The page's "Total cost" / "Minutes used" KPIs show
-  the combined totals.
+  the combined totals. **Inbound Chat minutes are always 0** — Vapi Chat
+  objects carry no duration field (see "Verified API facts"), so the
+  chat card shows "0 min · $X.XX" with the count and cost real.
 - Overview AI panel: the combined total only ("AI call costs · 42 min ·
-  $3.18 · 12 calls · All dates") — never the per-agent breakdown.
+  $3.18 · 12 calls · All dates") — never the per-agent breakdown. When
+  the Vapi range was clamped (see below) the footer should say so — the
+  response carries `providers.vapi.range_clamped` + `range_start` for
+  that label.
 - All costs are USD ($), never £. Minutes are whole minutes on display;
   the JSON keeps 1 decimal.
 
@@ -66,13 +71,14 @@ pasting it anywhere.
 
 | | Retell | Vapi |
 |---|---|---|
-| List calls | `POST https://api.retellai.com/v3/list-calls` — v3 is the ONLY list endpoint (v2 was removed per the 2026-06-15 deprecation notice — see Live 400, below). Response envelope `{items, pagination_key, has_more, total}` — **confirmed from the official docs List Calls page, 28 Nov 2026** (a bare array and a `calls` array are still accepted as fallbacks) | `GET https://api.vapi.ai/call` |
+| List calls | `POST https://api.retellai.com/v3/list-calls` — v3 is the ONLY list endpoint (v2 was removed per the 2026-06-15 deprecation notice — see Live 400, below). Response envelope `{items, pagination_key, has_more, total}` — **confirmed from the official docs List Calls page, 28 Nov 2026** (a bare array and a `calls` array are still accepted as fallbacks) | **Voice:** `GET https://api.vapi.ai/call` (bare array). **Chat:** `GET https://api.vapi.ai/chat` — response `ChatPaginatedResponse { results: Chat[], metadata: { itemsPerPage, totalItems, currentPage, totalPages, hasNextPage, nextCursor } }` |
 | Auth | `Authorization: Bearer <key>` (single API key, no public/private split) | `Authorization: Bearer <private key>` (public key = client SDK only, 401 on the REST API) |
-| Filters | body `{ filter_criteria: { agent: [{agent_id}, ...], start_timestamp: { op: 'bt', type: 'range', value: [<from ms>, <to ms>] } }, limit (max 1000), sort_order, pagination_key }` — from-only `{ op: 'ge', type: 'number', value: <ms> }`, to-only `{ op: 'le', type: 'number', value: <ms> }`, no dates → no `start_timestamp` key (retell-sdk 6.2.24, `CallListParams.FilterCriteria`) | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt` |
-| Pagination | `pagination_key` cursor in the response | limit-based only, no cursor — walk back with `createdAtLt` = oldest `createdAt` seen |
-| Cost field | `call_cost.combined_cost` in **cents** → USD = /100 (fallback: sum of `call_cost.product_costs[].cost`, also cents) | `cost` in **USD** (fallback: sum of the `costs` component object) |
-| Duration field | `duration_ms` in ms (fallback: `end_timestamp - start_timestamp`, both ms since epoch) | `endedAt - startedAt` (ISO 8601 strings) |
-| Doc URLs | https://docs.retellai.com/api-references/overview (auth + base URL); v3 `agent` array shape from the Retell docs via dev.to, 10 Nov 2026, quoting the v3 spec; v2 removal: https://docs.retellai.com/deprecation-notice/2026/06-15_legacy_list_endpoints | https://docs.vapi.ai/api-reference/calls/list |
+| Filters | body `{ filter_criteria: { agent: [{agent_id}, ...], start_timestamp: { op: 'bt', type: 'range', value: [<from ms>, <to ms>] } }, limit (max 1000), sort_order, pagination_key }` — from-only `{ op: 'ge', type: 'number', value: <ms> }`, to-only `{ op: 'le', type: 'number', value: <ms> }`, no dates → no `start_timestamp` key (retell-sdk 6.2.24, `CallListParams.FilterCriteria`) | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt`. `/chat` adds `page` (default 1), `sortOrder` (default DESC), `sortBy` (default createdAt), `assistantIdAny`, `squadId`, `sessionId`, `previousChatId`, `idAny` |
+| Retention | no retention limit seen | **14 days only** — a from-date older than 14 days before now 400s (live 400, 28 Nov 2026 — see below). The function CLAMPS Vapi's `createdAtGe` to now − 14 days (UTC midnight) and reports `providers.vapi.range_clamped` + `range_start`. Retell is never clamped. |
+| Pagination | `pagination_key` cursor in the response | `/call`: limit-based only, no cursor — walk back with `createdAtLt` = oldest `createdAt` seen. `/chat`: page-based — walk `page` 1, 2, … while `metadata.hasNextPage` (`nextCursor` also exists, passed back as `cursor`) |
+| Cost field | `call_cost.combined_cost` in **cents** → USD = /100 (fallback: sum of `call_cost.product_costs[].cost`, also cents) | `/call`: `cost` in **USD** (fallback: sum of the `costs` component object). `/chat`: `cost` in **USD** (fallback: sum of `costs[]` items' `cost` — `ModelCost` / `ChatCost` objects) |
+| Duration field | `duration_ms` in ms (fallback: `end_timestamp - start_timestamp`, both ms since epoch) | `/call`: `endedAt - startedAt` (ISO 8601 strings). **`/chat`: NONE — the OpenAPI Chat schema has no duration field (no `startedAt`/`endedAt`/`duration`), so chat minutes are always 0** (the response carries `providers.vapi.chat_minutes_note` saying so) |
+| Doc URLs | https://docs.retellai.com/api-references/overview (auth + base URL); v3 `agent` array shape from the Retell docs via dev.to, 10 Nov 2026, quoting the v3 spec; v2 removal: https://docs.retellai.com/deprecation-notice/2026/06-15_legacy_list_endpoints | https://docs.vapi.ai/api-reference/calls/list; https://docs.vapi.ai/api-reference/chats/list (params) + https://docs.vapi.ai/api-reference/chats/get (Chat object fields); OpenAPI spec https://api.vapi.ai/api-json (fetched 28 Nov 2026 — `GET /chat` params, `ChatPaginatedResponse`, `Chat` schema, `PaginationMeta`, `ModelCost`/`ChatCost`) |
 
 ## Live 400 — 28 Nov 2026 (Retell v3 request shape)
 
@@ -133,10 +139,54 @@ response — e.g. `Retell error (HTTP 400) —
 `Retell error (HTTP 400) — try again.` when the body is empty. The
 detail never contains the API key (keys are only sent in an
 `Authorization` header, never in a body we read back) or the request
-body. The Vapi 401 on a well-formed UUID private key is still
-unexplained: the key is the right shape and the right type (private,
-not public — confirmed by the user 28 Nov ~17:55), so the next step
-there is the provider's own message too (same detail mechanism).
+body. **The Vapi 401 is RESOLVED (28 Nov 2026, ~19:08): the agency
+owner's key labels were SWAPPED — the key labeled "public" is the real
+private key (it lists the FM org's assistants), the key labeled
+"private" 401s. The working key is now saved in Supabase.**
+
+## Live 400 — 28 Nov 2026 (Vapi retention + wrong endpoint)
+
+After the correct private key was saved, a `costs` call (`from`
+2026-01-01, `to` 2026-11-28) returned `ok:true` with Vapi "Vapi error
+(HTTP 400) —
+`{\"message\":\"Your subscription plan only covers the last 14 days of
+call history. The requested start date Thu Jan 01 2026 exceeds your
+retention window. Please adjust your date filter to Sat Nov 14 2026 or
+later.\",\"error\":\"Bad Request\",\"statusCode\":400}`". **Vapi keeps
+14 days of history only.** Fix (same day): the function clamps ONLY
+Vapi's `createdAtGe` to now − 14 days (UTC midnight) when the
+requested from-date is older; Retell keeps the full requested range.
+The clamp is exposed as `providers.vapi.range_clamped` (boolean) +
+`providers.vapi.range_start` (the ISO date actually queried) so the
+dashboard can label it honestly ("last 14 days" instead of the
+requested range).
+
+The same call also showed the second Vapi limit: it queried only `GET
+https://api.vapi.ai/call` and returned Vapi calls 0, `assistant_ids`
+`[]` — while the dashboard shows 11 Inbound Chat patients booked via
+AI. The website-chat assistant's sessions are **Chat API objects**
+(`GET /chat`), not voice calls, so they never appear in `/call`. Fix
+(same day): the function now queries BOTH endpoints — `agents.chat`
+is fed ONLY by `GET /chat` sessions (count + cost from the Chat
+object's own fields), and `GET /call` voice calls are reported
+separately as `providers.vapi.voice_calls` / `voice_minutes` /
+`voice_cost` and are NOT merged into chat or the totals. Verified
+from Vapi's published OpenAPI spec (https://api.vapi.ai/api-json,
+fetched 28 Nov 2026): `GET /chat` params `id, assistantId,
+assistantIdAny, squadId, sessionId, previousChatId, idAny, page,
+sortOrder, sortBy, limit, createdAtGt/Lt/Ge/Le, updatedAtGt/Lt/Ge/Le`;
+response `ChatPaginatedResponse { results: Chat[], metadata:
+{ itemsPerPage, totalItems, currentPage, totalPages, hasNextPage,
+nextCursor } }`; Chat fields `id, orgId, createdAt, updatedAt,
+assistantId, assistant, assistantOverrides, squadId, squad, name,
+sessionId, input, stream, previousChatId, messages, output, costs,
+cost` — `cost` is "the cost of the chat in USD", `costs` is "the costs
+of individual components of the chat in USD" (items are `ModelCost` /
+`ChatCost`, each with a numeric `cost`). **No duration field exists
+on a Chat** — so chat minutes are always 0, and the response carries
+`providers.vapi.chat_minutes_note` saying exactly that. No cost is
+ever invented: a chat with no `cost` field and no `costs[]` counts as
+$0.
 
 ## Known uncertainties (flagged honestly — confirm on first live run)
 
@@ -168,12 +218,17 @@ there is the provider's own message too (same detail mechanism).
    Both dates → `{op: 'bt', type: 'range', value: [fromMs, toMs]}`;
    from-only → `{op: 'ge', type: 'number', value: fromMs}`; to-only →
    `{op: 'le', type: 'number', value: toMs}`; no dates → key omitted.
-3. **Vapi assistant scope.** No Vapi assistant id is recorded anywhere in
-   the dashboard (booked classification keys off provider only), so the
-   function lists ALL Vapi calls in the range as Inbound Chat. This org
+3. **Vapi assistant scope — RESOLVED 28 Nov 2026 (two sources).** No
+   Vapi assistant id is recorded anywhere in the dashboard (booked
+   classification keys off provider only), so the function lists ALL
+   Vapi chat sessions in the (clamped) range as Inbound Chat. This org
    runs a single Vapi assistant (A1). The response includes
-   `providers.vapi.assistant_ids` (distinct assistant ids seen) so a
-   second assistant would be visible immediately.
+   `providers.vapi.assistant_ids` (distinct assistant ids seen across
+   both endpoints) so a second assistant would be visible immediately.
+   Voice calls (`GET /call`) are NOT merged into chat: they are
+   reported as `providers.vapi.voice_calls` / `voice_minutes` /
+   `voice_cost`. Chats carry no duration, so chat minutes are always 0
+   (see `chat_minutes_note`).
 4. **Retell `duration_ms` on list rows.** Verified as a call-object field
    from Retell's own observability docs; the `end_timestamp -
    start_timestamp` fallback covers rows where it is absent.
@@ -188,17 +243,20 @@ there is the provider's own message too (same detail mechanism).
 
 ```json
 {
-  "ok": true, "from": "2026-11-22", "to": "2026-11-28",
+  "ok": true, "from": "2026-01-01", "to": "2026-11-28",
   "agents": {
-    "in":   { "calls": 12, "minutes": 84.5, "cost": 9.31 },
-    "out":  { "calls": 5,  "minutes": 31.2, "cost": 3.44 },
-    "chat": { "calls": 9,  "minutes": 22.0, "cost": 1.87 }
+    "in":   { "calls": 201, "minutes": 268.4, "cost": 114.94 },
+    "out":  { "calls": 108, "minutes": 104.0, "cost": 32.64 },
+    "chat": { "calls": 9,  "minutes": 0,     "cost": 1.87 }
   },
-  "totals": { "calls": 26, "minutes": 137.7, "cost": 14.62 },
+  "totals": { "calls": 318, "minutes": 372.4, "cost": 149.45 },
   "providers": {
-    "retell": { "configured": true, "calls": 17, "truncated": false },
-    "vapi":   { "configured": true, "calls": 9, "truncated": false,
-                "assistant_ids": ["…"] }
+    "retell": { "configured": true, "calls": 309, "truncated": false },
+    "vapi":   { "configured": true, "calls": 0, "truncated": false,
+                "assistant_ids": ["…"], "chat_calls": 9,
+                "voice_calls": 0, "voice_minutes": 0, "voice_cost": 0,
+                "range_clamped": true, "range_start": "2026-11-14T00:00:00.000Z",
+                "chat_minutes_note": "Vapi chats carry no duration field, so chat minutes are 0; count and cost come from GET /chat." }
   },
   "truncated": false
 }
@@ -210,10 +268,20 @@ there is the provider's own message too (same detail mechanism).
   fails returns `{ "configured": true, "error": "…", …zeros }` — the call
   itself still succeeds. `truncated: true` means the 1000-call cap was
   hit for that range (narrow the date filter).
+- `providers.vapi.calls` is the **voice**-call count from `GET /call`
+  (unchanged meaning); `chat_calls` is the chat-session count from
+  `GET /chat`. `voice_minutes` / `voice_cost` are the voice-call
+  aggregates — they are NOT in `agents.chat` or `totals`.
+- `range_clamped: true` means the requested from-date was older than
+  Vapi's 14-day retention and Vapi was queried from `range_start`
+  instead; Retell always uses the full requested range.
+- `agents.chat.minutes` is always 0 (Vapi Chat objects carry no
+  duration field); count and cost are real, from `GET /chat`.
 - Agent mapping: `in` = Retell after-hours
   (`agent_b254a84319777593f4aef21fb8`); `out` = Retell discharge
   (`agent_e1df7cc31b02cab48208f43969`) + Mona
-  (`agent_d1974fda557e3e617c41834eac`); `chat` = all Vapi calls.
+  (`agent_d1974fda557e3e617c41834eac`); `chat` = Vapi chat sessions
+  from `GET /chat` only (NOT voice calls).
 
 `status` returns `{ retell_configured, vapi_configured }` plus, for
 each configured provider, `key_info: { <provider>: { length, prefix,

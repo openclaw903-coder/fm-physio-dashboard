@@ -47,10 +47,24 @@ const RETELL_AGENT_TO_CARD: Record<string, "in" | "out"> = {
 };
 
 // Vapi: no assistant id is recorded anywhere in the dashboard (the booked
-// classification keys off provider === "vapi" only), so every Vapi call in
-// the range counts as Inbound Chat. This org runs a single Vapi assistant
-// (A1 inbound chat). If the org ever runs a second Vapi assistant, add an
-// assistantId filter here and a matching Settings field.
+// classification keys off provider === "vapi" only), so every Vapi chat
+// session in the range counts as Inbound Chat. This org runs a single Vapi
+// assistant (A1 inbound chat). If the org ever runs a second Vapi assistant,
+// add an assistantId filter here and a matching Settings field.
+// TWO sources, never merged blindly (28 Nov 2026):
+//  - GET /chat — the website-chat sessions (Chat API objects). These feed
+//    agents.chat. A Chat carries cost (USD) but NO duration field, so chat
+//    minutes are always 0 — see chatSeconds/chatUsd below.
+//  - GET /call — voice calls. This org's voice traffic is Retell, so this
+//    is expected to stay near 0; it is reported separately as
+//    providers.vapi.voice_calls/voice_minutes/voice_cost and is NOT added
+//    to agents.chat or to the totals.
+// RETENTION: Vapi keeps 14 days of history (live 400, 28 Nov 2026 — see
+// README "Live 400 — Vapi retention"). Any requested from-date older than
+// 14 days before now is CLAMPED to now − 14 days for Vapi only (Retell
+// keeps the full requested range); the clamp is exposed as
+// providers.vapi.range_clamped + range_start so the dashboard can label
+// it honestly.
 const MAX_CALLS = 1000; // per provider, per costs call
 const PROVIDER_TIMEOUT_MS = 45000;
 
@@ -277,11 +291,46 @@ async function fetchRetellCalls(
 
 // ---------- Vapi ----------
 // GET https://api.vapi.ai/call?assistantId&limit&createdAtGe&createdAtLe…
-// Auth: private key as Bearer. Response: array of call objects.
+// Auth: private key as Bearer. Response: a bare array of call objects.
 // Per call: cost (USD, number); duration = endedAt - startedAt (ISO).
 // Docs: https://docs.vapi.ai/api-reference/calls/list
 // Pagination: limit-based only (no cursor) — walk back with createdAtLt
 // (see the bvapi note: repeat with --created-at-lt to go further back).
+//
+// GET https://api.vapi.ai/chat?limit&page&sortOrder&createdAtGe&createdAtLe…
+// Auth: private key as Bearer. Response: ChatPaginatedResponse
+// { results: Chat[], metadata: { itemsPerPage, totalItems, currentPage,
+// totalPages, hasNextPage, nextCursor } }. Params (OpenAPI spec
+// https://api.vapi.ai/api-json, fetched 28 Nov 2026): id, assistantId,
+// assistantIdAny, squadId, sessionId, previousChatId, idAny, page
+// (default 1), sortOrder (default DESC), sortBy (default createdAt),
+// limit (default 100), createdAtGt/Lt/Ge/Le, updatedAtGt/Lt/Ge/Le.
+// Per chat: cost (USD, number) — "the cost of the chat in USD"; fallback
+// sum of costs[] items (ModelCost | ChatCost, each with a numeric cost).
+// NO duration field exists on a Chat (no startedAt/endedAt/duration in
+// the OpenAPI Chat schema) — text sessions are not timed, so chat
+// minutes are always 0. Never derive minutes from message counts.
+// Docs: https://docs.vapi.ai/api-reference/chats/list (params) and
+// https://docs.vapi.ai/api-reference/chats/get (Chat object fields).
+// Pagination: page-based — walk page 1, 2, … while metadata.hasNextPage.
+//
+// RETENTION (both Vapi endpoints): the plan keeps 14 days of history.
+// A from-date older than 14 days before now 400s ("Your subscription
+// plan only covers the last 14 days of call history…"), so the
+// requested from-date is clamped to now − 14 days (UTC midnight) for
+// Vapi only — see vapiRange() below. Retell is never clamped.
+const VAPI_RETENTION_DAYS = 14;
+
+function vapiRange(
+  fromISO: string | null,
+  toISO: string | null,
+): { fromISO: string | null; toISO: string | null; clamped: boolean } {
+  if (!fromISO) return { fromISO, toISO, clamped: false };
+  const cutoff = new Date(Date.now() - VAPI_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  cutoff.setUTCHours(0, 0, 0, 0);
+  if (Date.parse(fromISO) >= cutoff.getTime()) return { fromISO, toISO, clamped: false };
+  return { fromISO: cutoff.toISOString(), toISO, clamped: true };
+}
 function vapiSeconds(c: Record<string, unknown>): number {
   if (typeof c.startedAt === "string" && typeof c.endedAt === "string") {
     const s = (Date.parse(c.endedAt) - Date.parse(c.startedAt)) / 1000;
@@ -354,6 +403,90 @@ async function fetchVapiCalls(
     calls.map((raw) => (raw as Record<string, unknown>).assistantId).filter((x): x is string => typeof x === "string"),
   )];
   return { calls: calls.slice(0, MAX_CALLS), truncated, assistantIds };
+}
+
+// A Vapi Chat carries cost but NO duration field (OpenAPI Chat schema:
+// id, orgId, createdAt, updatedAt, assistantId, messages, output,
+// costs, cost — no startedAt/endedAt/duration). Text sessions are not
+// timed, so chat minutes are always 0; the response carries a note
+// saying so rather than a fake number.
+function chatSeconds(_c: Record<string, unknown>): number {
+  return 0;
+}
+function chatUsd(c: Record<string, unknown>): number {
+  if (typeof c.cost === "number") return c.cost;
+  if (Array.isArray(c.costs)) {
+    return (c.costs as Record<string, unknown>[]).reduce(
+      (s: number, item: Record<string, unknown>) => s + (typeof item.cost === "number" ? item.cost : 0),
+      0,
+    );
+  }
+  return 0;
+}
+const CHAT_MINUTES_NOTE =
+  "Vapi chats carry no duration field, so chat minutes are 0; count and cost come from GET /chat.";
+
+async function fetchVapiChats(
+  key: string,
+  fromISO: string | null,
+  toISO: string | null,
+): Promise<{ chats: unknown[]; truncated: boolean; assistantIds: string[] }> {
+  const chats: unknown[] = [];
+  const seen = new Set<string>();
+  let page = 1;
+  let truncated = false;
+  let pages = 0;
+  while (chats.length < MAX_CALLS && pages < 10) {
+    pages += 1;
+    const limit = Math.min(100, MAX_CALLS - chats.length);
+    const q = new URLSearchParams();
+    q.set("limit", String(limit));
+    q.set("page", String(page));
+    q.set("sortOrder", "DESC");
+    if (fromISO) q.set("createdAtGe", fromISO);
+    if (toISO) q.set("createdAtLe", toISO);
+    const r = await fetch("https://api.vapi.ai/chat?" + q.toString(), {
+      headers: { authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+    if (!r.ok) {
+      const err = new Error(`Vapi list-chats HTTP ${r.status}`) as Error & { status?: number; detail?: string };
+      err.status = r.status;
+      err.detail = await readErrorDetail(r);
+      throw err;
+    }
+    const j = await r.json();
+    const results = Array.isArray(j)
+      ? j
+      : Array.isArray((j as Record<string, unknown>).results)
+        ? ((j as Record<string, unknown>).results as unknown[])
+        : Array.isArray((j as Record<string, unknown>).chats)
+          ? ((j as Record<string, unknown>).chats as unknown[])
+          : null;
+    if (!results) throw new Error("Unexpected Vapi list-chats response shape");
+    if (results.length === 0) break;
+    let added = 0;
+    for (const raw of results) {
+      const c = raw as Record<string, unknown>;
+      const id = typeof c.id === "string" ? c.id : "";
+      if (id && seen.has(id)) continue;
+      if (id) seen.add(id);
+      chats.push(c);
+      added += 1;
+    }
+    if (added === 0) break; // cursor stopped moving — avoid an infinite loop
+    const meta = !Array.isArray(j) ? (j as Record<string, unknown>).metadata as Record<string, unknown> | undefined : undefined;
+    // Paginated shape: walk while hasNextPage. Bare-array fallback: stop
+    // once a page comes back short.
+    const hasNext = meta ? meta.hasNextPage === true : results.length >= limit;
+    if (!hasNext) break;
+    page += 1;
+  }
+  if (chats.length >= MAX_CALLS) truncated = true;
+  const assistantIds = [...new Set(
+    chats.map((raw) => (raw as Record<string, unknown>).assistantId).filter((x): x is string => typeof x === "string"),
+  )];
+  return { chats: chats.slice(0, MAX_CALLS), truncated, assistantIds };
 }
 
 function providerError(e: unknown, provider: string): string {
@@ -507,21 +640,42 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Vapi — every call in range counts as Inbound Chat (see note above).
+    // Vapi — two sources (see the Vapi note above). agents.chat is fed
+    // ONLY by GET /chat sessions; GET /call voice calls are reported
+    // separately as voice_* and never merged into chat. The requested
+    // from-date is clamped to the 14-day retention window for Vapi only;
+    // Retell above keeps the full requested range.
+    const vapiFrom = vapiRange(fromISO, toISO);
     if (!vapiKey) {
-      providers.vapi = { configured: false, ...zeroAgg() };
+      providers.vapi = { configured: false, ...zeroAgg(), range_clamped: vapiFrom.clamped, range_start: vapiFrom.fromISO };
     } else {
       try {
-        const { calls, truncated: t, assistantIds } = await fetchVapiCalls(vapiKey, fromISO, toISO);
-        truncated = truncated || t;
-        const aChat = aggregate(calls, vapiSeconds, vapiUsd);
+        const { calls: voiceCalls, truncated: tCall, assistantIds: voiceIds } =
+          await fetchVapiCalls(vapiKey, vapiFrom.fromISO, vapiFrom.toISO);
+        const { chats, truncated: tChat, assistantIds: chatIds } =
+          await fetchVapiChats(vapiKey, vapiFrom.fromISO, vapiFrom.toISO);
+        truncated = truncated || tCall || tChat;
+        const voice = aggregate(voiceCalls, vapiSeconds, vapiUsd);
+        const aChat = aggregate(chats, chatSeconds, chatUsd);
         agents.chat = { calls: aChat.calls, minutes: aChat.minutes, cost: aChat.cost };
-        providers.vapi = { configured: true, calls: calls.length, truncated: t, assistant_ids: assistantIds };
+        providers.vapi = {
+          configured: true,
+          calls: voiceCalls.length,
+          truncated: tCall || tChat,
+          assistant_ids: [...new Set([...voiceIds, ...chatIds])],
+          chat_calls: chats.length,
+          voice_calls: voiceCalls.length,
+          voice_minutes: voice.minutes,
+          voice_cost: voice.cost,
+          range_clamped: vapiFrom.clamped,
+          range_start: vapiFrom.fromISO,
+          chat_minutes_note: CHAT_MINUTES_NOTE,
+        };
         vapiSecondsTotal = aChat.seconds;
         vapiCostTotal = aChat.cost;
       } catch (e) {
         console.error("vapi costs", e);
-        providers.vapi = { configured: true, error: providerError(e, "Vapi"), ...zeroAgg() };
+        providers.vapi = { configured: true, error: providerError(e, "Vapi"), ...zeroAgg(), range_clamped: vapiFrom.clamped, range_start: vapiFrom.fromISO };
       }
     }
 
