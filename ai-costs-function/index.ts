@@ -183,13 +183,15 @@ function retellUsd(c: Record<string, unknown>): number {
 
 /* Read a provider error body for diagnosis. The body may be empty,
    non-JSON, or unreadable — never let reading it throw. Truncated to
-   ~200 chars so a verbose provider body cannot bloat the response.
-   The detail never contains the API key: keys are only ever sent in an
-   Authorization header, never in a body we read back. */
+   ~600 chars so a verbose provider body cannot bloat the response, but
+   long enough that a multi-clause validation message (e.g. Retell's
+   v3 filter errors) survives whole. The detail never contains the API
+   key: keys are only ever sent in an Authorization header, never in a
+   body we read back. */
 async function readErrorDetail(r: Response): Promise<string> {
   try {
     const text = (await r.text()).trim();
-    return text.length > 200 ? text.slice(0, 200) : text;
+    return text.length > 600 ? text.slice(0, 600) : text;
   } catch {
     return "";
   }
