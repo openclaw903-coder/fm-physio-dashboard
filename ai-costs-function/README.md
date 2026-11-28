@@ -66,13 +66,13 @@ pasting it anywhere.
 
 | | Retell | Vapi |
 |---|---|---|
-| List calls | `POST https://api.retellai.com/v3/list-calls` (v3 is current) — on a v3 400/422 the whole fetch retries `POST https://api.retellai.com/v2/list-calls` with the flat shape (see Live 400, below). Response envelope `{items, pagination_key, has_more, total}` — **confirmed from the official docs List Calls page, 28 Nov 2026** (a bare array and a `calls` array are still accepted as fallbacks) | `GET https://api.vapi.ai/call` |
+| List calls | `POST https://api.retellai.com/v3/list-calls` — v3 is the ONLY list endpoint (v2 was removed per the 2026-06-15 deprecation notice — see Live 400, below). Response envelope `{items, pagination_key, has_more, total}` — **confirmed from the official docs List Calls page, 28 Nov 2026** (a bare array and a `calls` array are still accepted as fallbacks) | `GET https://api.vapi.ai/call` |
 | Auth | `Authorization: Bearer <key>` (single API key, no public/private split) | `Authorization: Bearer <private key>` (public key = client SDK only, 401 on the REST API) |
-| Filters | body `{ filter_criteria: { agent: [{agent_id}, ...], start_timestamp: { lower_threshold: <ms>, upper_threshold: <ms> } }, limit (max 1000), sort_order, pagination_key }` — v2 fallback uses the flat `{ agent_id: [...], ... }` shape | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt` |
+| Filters | body `{ filter_criteria: { agent: [{agent_id}, ...], start_timestamp: { lower_threshold: <ms>, upper_threshold: <ms> } }, limit (max 1000), sort_order, pagination_key }` | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt` |
 | Pagination | `pagination_key` cursor in the response | limit-based only, no cursor — walk back with `createdAtLt` = oldest `createdAt` seen |
 | Cost field | `call_cost.combined_cost` in **cents** → USD = /100 (fallback: sum of `call_cost.product_costs[].cost`, also cents) | `cost` in **USD** (fallback: sum of the `costs` component object) |
 | Duration field | `duration_ms` in ms (fallback: `end_timestamp - start_timestamp`, both ms since epoch) | `endedAt - startedAt` (ISO 8601 strings) |
-| Doc URLs | https://docs.retellai.com/api-references/overview (auth + base URL); v3 `agent` array shape from the Retell docs via dev.to, 10 Nov 2026, quoting the v3 spec; flat `agent_id` shape from the official Retell SDK (`client.call.list`) | https://docs.vapi.ai/api-reference/calls/list |
+| Doc URLs | https://docs.retellai.com/api-references/overview (auth + base URL); v3 `agent` array shape from the Retell docs via dev.to, 10 Nov 2026, quoting the v3 spec; v2 removal: https://docs.retellai.com/deprecation-notice/2026/06-15_legacy_list_endpoints | https://docs.vapi.ai/api-reference/calls/list |
 
 ## Live 400 — 28 Nov 2026 (Retell v3 request shape)
 
@@ -81,31 +81,37 @@ returned `ok:true` with Retell "Retell error (HTTP 400) — try again."
 and 0 calls. Cause: the function posted the flat
 `filter_criteria.agent_id` string array to v3 — v3 wants
 `filter_criteria.agent` as an array of `{agent_id}` objects. Fix: v3 is
-tried first with the `agent` array shape (no `version` field); on a v3
-400/422 the whole fetch retries against `POST /v2/list-calls` with the
-flat `agent_id` shape (v2/SDK-proven). If both fail, the last (v2) error
-is surfaced, and the Vapi numbers still come through.
+called with the `agent` array shape (no `version` field).
 
-**Second live call, 28 Nov ~18:10 (after the v3+v2 fix deployed): the
-400 is STILL there — BOTH the v3 `agent`-array attempt AND the v2
-flat-shape fallback 400'd**, and Vapi returned "The Vapi key was
-rejected (HTTP 401)" even though `key_info` shows both saved keys
-well-formed (Retell length 32, prefix `key_`, suffix `9503`; Vapi
-length 36, prefix `c6bb`, suffix `139b` — a clean UUID, trimmed). So
-the 400 is NOT the agent-filter key: something else in the request
-(the `start_timestamp` shape, or another field) is being rejected, and
-the bare "try again." error hid which. Diagnostic fix (same day): on
-any non-OK provider response the function now reads the response body
-as text (guarded — an empty/unreadable body falls back to the old
-generic text), truncates it to ~200 chars, and carries it into the
-per-provider `error` field in the `costs` response — e.g.
-`Retell error (HTTP 400) — {"message":"Invalid filter_criteria"}`
-when a message is present, `Retell error (HTTP 400) — try again.`
-when the body is empty. The detail never contains the API key (keys
-are only sent in an `Authorization` header, never in a body we read
-back) or the request body. The next live `costs` call should show the
-real provider message — read it before changing the request shape
-again. The Vapi 401 on a well-formed UUID private key is still
+**Second live call, 28 Nov ~18:10 (after the v3 fix deployed): the 400
+is STILL there — and the "both shapes 400'd" reading of it was WRONG.**
+What actually happened: the diagnostic version retried v3's 400 against
+v2, and the function surfaced only the LAST error — which was v2's.
+**Third live call, 28 Nov ~18:24 (diagnostic version, error body
+surfaced): Retell "Retell error (HTTP 400) —
+`{\"status\":\"error\",\"message\":\"Deprecated API usage is no longer
+supported: Legacy list endpoints. Migration details:
+https://docs.retellai.com/deprecation-notice/2026/06-15_legacy_list_endpoints\"}`".**
+That is the v2 fallback's error, not v3's. The official deprecation
+notice confirms it: `POST /v2/list-calls` → `POST /v3/list-calls`, and
+after 06/15/2026 the legacy endpoints are no longer supported. **v2 is
+dead by design, and it was masking the real v3 error — the v3
+attempt's own 400 message was never seen.** Fix (same day): the v2
+fallback is REMOVED entirely — the function calls only v3, and a v3
+400 now surfaces the v3 error with its body (via the readErrorDetail
+mechanism). The NEXT live `costs` call will show the true v3 error
+message before any further shape change — read it first.
+
+Diagnostic fix (same day, kept): on any non-OK provider response the
+function reads the response body as text (guarded — an empty/unreadable
+body falls back to the old generic text), truncates it to ~200 chars,
+and carries it into the per-provider `error` field in the `costs`
+response — e.g. `Retell error (HTTP 400) —
+{"message":"Invalid filter_criteria"}` when a message is present,
+`Retell error (HTTP 400) — try again.` when the body is empty. The
+detail never contains the API key (keys are only sent in an
+`Authorization` header, never in a body we read back) or the request
+body. The Vapi 401 on a well-formed UUID private key is still
 unexplained: the key is the right shape and the right type (private,
 not public — confirmed by the user 28 Nov ~17:55), so the next step
 there is the provider's own message too (same detail mechanism).
@@ -118,11 +124,16 @@ there is the provider's own message too (same detail mechanism).
    accepts that, plus a bare array and a `calls` array as fallbacks, and
    fails LOUDLY — the Retell provider returns an error instead of
    silent zeros — if the shape is neither.
-2. **Retell v3 agent filter key — RESOLVED 28 Nov 2026 (by the
-   fallback).** v3 takes `filter_criteria.agent` = array of `{agent_id}`
-   (no `version` field); the flat `agent_id` array is the v2 shape and
-   is kept as the automatic fallback on a v3 400/422. The live 400 was
-   the flat shape posted to v3.
+2. **Retell v3 agent filter key — v3 shape kept, v2 fallback REMOVED
+   28 Nov 2026.** v3 takes `filter_criteria.agent` = array of
+   `{agent_id}` (no `version` field). The flat `agent_id` array was the
+   v2 shape; the v2 fallback that used it is gone — v2 list endpoints
+   were removed per Retell's 2026-06-15 deprecation notice, and a v2
+   call now 400s with "Deprecated API usage is no longer supported:
+   Legacy list endpoints." (live evidence 28 Nov ~18:24 — that message
+   was the v2 fallback's error masking the real v3 error). The true v3
+   400 message is still unseen: the NEXT live `costs` call will show
+   it (surfaced directly now) before any further shape change.
 3. **Vapi assistant scope.** No Vapi assistant id is recorded anywhere in
    the dashboard (booked classification keys off provider only), so the
    function lists ALL Vapi calls in the range as Inbound Chat. This org

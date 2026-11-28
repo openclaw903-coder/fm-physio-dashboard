@@ -136,7 +136,7 @@ function aggregate(
 }
 
 // ---------- Retell ----------
-// POST https://api.retellai.com/v3/list-calls — current list endpoint.
+// POST https://api.retellai.com/v3/list-calls — the ONLY list endpoint.
 // Request: { filter_criteria: { agent: [{agent_id}, ...],
 // start_timestamp: { lower_threshold: <ms>, upper_threshold: <ms> } },
 // limit, sort_order, pagination_key }. Response: an object with an
@@ -148,11 +148,16 @@ function aggregate(
 // LIVE 28 Nov 2026: the first live costs call got HTTP 400 from v3 with
 // the flat filter_criteria.agent_id (string array) shape — v3 wants
 // filter_criteria.agent as an array of {agent_id} objects (Retell docs
-// via dev.to, 10 Nov 2026, quoting the v3 spec). The flat shape is the
-// v2/SDK-proven shape (Python SDK client.call.list; MCP server posts it
-// to /v2/list-calls), so on a v3 400/422 the whole fetch retries against
-// POST https://api.retellai.com/v2/list-calls with the flat shape. If
-// both fail, the last error is thrown (same surfacing as before).
+// via dev.to, 10 Nov 2026, quoting the v3 spec).
+// NO v2 fallback: the v2 list endpoint is DEAD — Retell's deprecation
+// notice 2026-06-15 (https://docs.retellai.com/deprecation-notice/
+// 2026/06-15_legacy_list_endpoints) removed the legacy list endpoints,
+// and a v2 call now 400s with "Deprecated API usage is no longer
+// supported: Legacy list endpoints." An earlier diagnostic version kept
+// a v2 fallback, and its deprecation 400 masked the real v3 error (the
+// function surfaced only the last error). The v3 error is now thrown
+// directly, with its body attached via readErrorDetail — read it before
+// changing the request shape again.
 // Per call: duration_ms (ms) and call_cost.combined_cost (CENTS) — fall
 // back to end_timestamp - start_timestamp, and to the sum of
 // call_cost.product_costs[].cost (also cents).
@@ -190,11 +195,10 @@ async function readErrorDetail(r: Response): Promise<string> {
   }
 }
 
-async function fetchRetellCallsVersion(
+async function fetchRetellCalls(
   key: string,
   fromISO: string | null,
   toISO: string | null,
-  version: "v3" | "v2",
 ): Promise<{ calls: unknown[]; truncated: boolean }> {
   const calls: unknown[] = [];
   let paginationKey: string | null = null;
@@ -203,11 +207,10 @@ async function fetchRetellCallsVersion(
   while (calls.length < MAX_CALLS && pages < 10) {
     pages += 1;
     const agentIds = [RETELL_AFTER_HOURS, RETELL_DISCHARGE, RETELL_MONA];
-    const filter: Record<string, unknown> = version === "v3"
-      // v3: agent is an array of {agent_id} objects (no version field).
-      ? { agent: agentIds.map((agent_id) => ({ agent_id })) }
-      // v2: flat agent_id string array (SDK-proven shape).
-      : { agent_id: agentIds };
+    // v3 only: agent is an array of {agent_id} objects (no version field).
+    const filter: Record<string, unknown> = {
+      agent: agentIds.map((agent_id) => ({ agent_id })),
+    };
     if (fromISO || toISO) {
       const range: Record<string, number> = {};
       if (fromISO) range.lower_threshold = Date.parse(fromISO);
@@ -220,7 +223,7 @@ async function fetchRetellCallsVersion(
       sort_order: "descending",
     };
     if (paginationKey) body.pagination_key = paginationKey;
-    const r = await fetch(`https://api.retellai.com/${version}/list-calls`, {
+    const r = await fetch("https://api.retellai.com/v3/list-calls", {
       method: "POST",
       headers: {
         authorization: `Bearer ${key}`,
@@ -259,26 +262,6 @@ async function fetchRetellCallsVersion(
   }
   if (calls.length >= MAX_CALLS) truncated = true;
   return { calls: calls.slice(0, MAX_CALLS), truncated };
-}
-
-async function fetchRetellCalls(
-  key: string,
-  fromISO: string | null,
-  toISO: string | null,
-): Promise<{ calls: unknown[]; truncated: boolean }> {
-  try {
-    return await fetchRetellCallsVersion(key, fromISO, toISO, "v3");
-  } catch (e) {
-    const status = (e as { status?: number } | null)?.status;
-    if (status === 400 || status === 422) {
-      // v3 rejected the request shape — retry the whole fetch against v2
-      // with the flat agent_id shape. If v2 also fails, its error is the
-      // one surfaced (same error path as before).
-      console.error("Retell v3 list-calls rejected the request shape, retrying v2", e);
-      return await fetchRetellCallsVersion(key, fromISO, toISO, "v2");
-    }
-    throw e;
-  }
 }
 
 // ---------- Vapi ----------
