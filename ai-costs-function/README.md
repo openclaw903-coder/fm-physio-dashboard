@@ -86,6 +86,30 @@ tried first with the `agent` array shape (no `version` field); on a v3
 flat `agent_id` shape (v2/SDK-proven). If both fail, the last (v2) error
 is surfaced, and the Vapi numbers still come through.
 
+**Second live call, 28 Nov ~18:10 (after the v3+v2 fix deployed): the
+400 is STILL there — BOTH the v3 `agent`-array attempt AND the v2
+flat-shape fallback 400'd**, and Vapi returned "The Vapi key was
+rejected (HTTP 401)" even though `key_info` shows both saved keys
+well-formed (Retell length 32, prefix `key_`, suffix `9503`; Vapi
+length 36, prefix `c6bb`, suffix `139b` — a clean UUID, trimmed). So
+the 400 is NOT the agent-filter key: something else in the request
+(the `start_timestamp` shape, or another field) is being rejected, and
+the bare "try again." error hid which. Diagnostic fix (same day): on
+any non-OK provider response the function now reads the response body
+as text (guarded — an empty/unreadable body falls back to the old
+generic text), truncates it to ~200 chars, and carries it into the
+per-provider `error` field in the `costs` response — e.g.
+`Retell error (HTTP 400) — {"message":"Invalid filter_criteria"}`
+when a message is present, `Retell error (HTTP 400) — try again.`
+when the body is empty. The detail never contains the API key (keys
+are only sent in an `Authorization` header, never in a body we read
+back) or the request body. The next live `costs` call should show the
+real provider message — read it before changing the request shape
+again. The Vapi 401 on a well-formed UUID private key is still
+unexplained: the key is the right shape and the right type (private,
+not public — confirmed by the user 28 Nov ~17:55), so the next step
+there is the provider's own message too (same detail mechanism).
+
 ## Known uncertainties (flagged honestly — confirm on first live run)
 
 1. **Retell v3 response envelope — RESOLVED 28 Nov 2026.** The official

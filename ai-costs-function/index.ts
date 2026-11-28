@@ -176,6 +176,20 @@ function retellUsd(c: Record<string, unknown>): number {
   return 0;
 }
 
+/* Read a provider error body for diagnosis. The body may be empty,
+   non-JSON, or unreadable — never let reading it throw. Truncated to
+   ~200 chars so a verbose provider body cannot bloat the response.
+   The detail never contains the API key: keys are only ever sent in an
+   Authorization header, never in a body we read back. */
+async function readErrorDetail(r: Response): Promise<string> {
+  try {
+    const text = (await r.text()).trim();
+    return text.length > 200 ? text.slice(0, 200) : text;
+  } catch {
+    return "";
+  }
+}
+
 async function fetchRetellCallsVersion(
   key: string,
   fromISO: string | null,
@@ -216,8 +230,9 @@ async function fetchRetellCallsVersion(
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
     if (!r.ok) {
-      const err = new Error(`Retell list-calls HTTP ${r.status}`) as Error & { status?: number };
+      const err = new Error(`Retell list-calls HTTP ${r.status}`) as Error & { status?: number; detail?: string };
       err.status = r.status;
+      err.detail = await readErrorDetail(r);
       throw err;
     }
     const j = await r.json();
@@ -313,8 +328,9 @@ async function fetchVapiCalls(
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
     if (!r.ok) {
-      const err = new Error(`Vapi list-calls HTTP ${r.status}`) as Error & { status?: number };
+      const err = new Error(`Vapi list-calls HTTP ${r.status}`) as Error & { status?: number; detail?: string };
       err.status = r.status;
+      err.detail = await readErrorDetail(r);
       throw err;
     }
     const j = await r.json();
@@ -348,14 +364,16 @@ async function fetchVapiCalls(
 
 function providerError(e: unknown, provider: string): string {
   const status = (e as { status?: number } | null)?.status;
+  const detail = (e as { detail?: string } | null)?.detail;
   if (status === 401 || status === 403) {
     // Keep the status: 401 = the key itself is invalid, 403 = a valid key
     // that is not allowed to call this endpoint. Merging them hides which.
-    return `The ${provider} key was rejected (HTTP ${status}) — check the saved key in Supabase.`;
+    // The provider's own message (when present) is appended for diagnosis.
+    return `The ${provider} key was rejected (HTTP ${status}) — check the saved key in Supabase.` + (detail ? ` ${detail}` : "");
   }
-  if (status === 429) return `${provider} rate limit — try again in a minute.`;
+  if (status === 429) return `${provider} rate limit — try again in a minute.` + (detail ? ` ${detail}` : "");
   if ((e as Error)?.name === "TimeoutError") return `${provider} timed out — try again.`;
-  if (status) return `${provider} error (HTTP ${status}) — try again.`;
+  if (status) return detail ? `${provider} error (HTTP ${status}) — ${detail}` : `${provider} error (HTTP ${status}) — try again.`;
   return `${provider} error — ${(e as Error)?.message ?? "try again."}`;
 }
 
