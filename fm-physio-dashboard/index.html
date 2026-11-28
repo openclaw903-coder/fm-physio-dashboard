@@ -3988,16 +3988,24 @@ function aiCostCoverageSuffix(){
      "Retell only" even while Vapi was down. */
   var retOk = !!st.retell_configured && !(d && d.providers && d.providers.retell && d.providers.retell.error);
   var vapiOk = !!st.vapi_configured && !(d && d.providers && d.providers.vapi && d.providers.vapi.error);
-  if(retOk && vapiOk) return "";
-  if(retOk) return " · Retell only";
-  if(vapiOk) return " · Vapi only";
-  return "";
+  var s = "";
+  if(retOk && vapiOk) s = "";
+  else if(retOk) s = " · Retell only";
+  else if(vapiOk) s = " · Vapi only";
+  /* Vapi keeps 14 days of history: when the requested range was clamped,
+     the Vapi numbers cover only the last 14 days. Only when Vapi actually
+     contributed (vapiOk) — never alongside "Retell only", which means Vapi
+     sent nothing at all. */
+  if(vapiOk && d && d.providers && d.providers.vapi && d.providers.vapi.range_clamped) s += " · Vapi last 14 days";
+  return s;
 }
 function renderAiCosts(){
   var st = AI_COSTS.status, d = AI_COSTS.data;
   var bothUnconf = !!(st && !st.retell_configured && !st.vapi_configured);
   /* Per-agent cells — an agent whose provider key is missing shows an
-     honest "Add keys in Supabase", never a fake zero. */
+     honest "Add keys in Supabase", never a fake zero. Inbound Chat minutes
+     are "—": Vapi chats carry no duration field, so there is nothing to
+     measure — the function says so in providers.vapi.chat_minutes_note. */
   var cells = [
     { v: "aiInCost", l: "aiInCostLab", key: "in", need: "retell" },
     { v: "aiOutCost", l: "aiOutCostLab", key: "out", need: "retell" },
@@ -4024,12 +4032,15 @@ function renderAiCosts(){
       return;
     }
     var a = (d.agents && d.agents[c.key]) || { minutes: 0, cost: 0, calls: 0 };
-    vel.textContent = fmtMins(a.minutes) + " · " + fmtMoney(a.cost);
+    var noMins = c.key === "chat" && d.providers && d.providers.vapi && d.providers.vapi.chat_minutes_note;
+    vel.textContent = (noMins ? "—" : fmtMins(a.minutes)) + " · " + fmtMoney(a.cost);
     if(lel) lel.textContent = "Cost · " + (a.calls || 0) + " call" + ((a.calls || 0) === 1 ? "" : "s");
   });
   /* Overview panel — per-agent Calls / Minutes / Cost columns. An agent
      whose provider errored (or is unconfigured) shows "—", never a fake
-     zero: while Vapi is down, Inbound Chat has no numbers. */
+     zero: while Vapi is down, Inbound Chat has no numbers. Inbound Chat
+     minutes are "—" even when Vapi is live: Vapi chats carry no duration
+     field (providers.vapi.chat_minutes_note) — calls and cost still render. */
   var ovCols = [
     { c: "ovAiInCalls", m: "ovAiInMins", k: "ovAiInCost", key: "in", need: "retell" },
     { c: "ovAiOutCalls", m: "ovAiOutMins", k: "ovAiOutCost", key: "out", need: "retell" },
@@ -4048,7 +4059,7 @@ function renderAiCosts(){
     }
     var a = (d.agents && d.agents[o.key]) || { minutes: 0, cost: 0, calls: 0 };
     if(cel) cel.textContent = fmtNum(a.calls || 0);
-    if(mel) mel.textContent = fmtMins1(a.minutes);
+    if(mel) mel.textContent = (o.key === "chat" && prov && prov.chat_minutes_note) ? "—" : fmtMins1(a.minutes);
     if(kel) kel.textContent = fmtMoney(a.cost);
   });
   /* AI page totals. */
