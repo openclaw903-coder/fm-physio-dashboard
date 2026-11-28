@@ -62,7 +62,9 @@ const RETELL_AGENT_TO_CARD: Record<string, "in" | "out"> = {
 // RETENTION: Vapi keeps 14 days of history (live 400, 28 Nov 2026 — see
 // README "Live 400 — Vapi retention"). Any requested from-date older than
 // 14 days before now is CLAMPED to now − 14 days for Vapi only (Retell
-// keeps the full requested range); the clamp is exposed as
+// keeps the full requested range); a missing from (the dashboard's
+// "All dates" sends from:null) clamps the same way, since "everything"
+// is older than the window. The clamp is exposed as
 // providers.vapi.range_clamped + range_start so the dashboard can label
 // it honestly.
 const MAX_CALLS = 1000; // per provider, per costs call
@@ -325,9 +327,13 @@ function vapiRange(
   fromISO: string | null,
   toISO: string | null,
 ): { fromISO: string | null; toISO: string | null; clamped: boolean } {
-  if (!fromISO) return { fromISO, toISO, clamped: false };
   const cutoff = new Date(Date.now() - VAPI_RETENTION_DAYS * 24 * 60 * 60 * 1000);
   cutoff.setUTCHours(0, 0, 0, 0);
+  // A missing from (the dashboard's "All dates" sends from:null) is the
+  // same as asking for everything: Vapi only keeps 14 days, so clamp it
+  // too — otherwise the chat numbers silently cover 14 days while
+  // range_clamped stays false and the dashboard cannot label it.
+  if (!fromISO) return { fromISO: cutoff.toISOString(), toISO, clamped: true };
   if (Date.parse(fromISO) >= cutoff.getTime()) return { fromISO, toISO, clamped: false };
   return { fromISO: cutoff.toISOString(), toISO, clamped: true };
 }

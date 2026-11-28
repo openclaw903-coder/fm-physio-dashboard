@@ -156,6 +156,10 @@ later.\",\"error\":\"Bad Request\",\"statusCode\":400}`". **Vapi keeps
 14 days of history only.** Fix (same day): the function clamps ONLY
 Vapi's `createdAtGe` to now − 14 days (UTC midnight) when the
 requested from-date is older; Retell keeps the full requested range.
+A missing from (the dashboard's "All dates" sends from:null) clamps
+the same way — "everything" is older than the window (live 28 Nov
+19:47: All-dates returned chat 100 calls / $6.47 with
+range_clamped=false before this fix).
 The clamp is exposed as `providers.vapi.range_clamped` (boolean) +
 `providers.vapi.range_start` (the ISO date actually queried) so the
 dashboard can label it honestly ("last 14 days" instead of the
