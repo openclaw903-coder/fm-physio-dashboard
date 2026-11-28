@@ -145,6 +145,13 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .row-sub{font-size:13px;color:var(--muted);margin-top:1px}
 .row-side{text-align:right;flex:none}
 .row-side .t{font-weight:800;font-size:14.5px}
+/* Overview AI agents card — per-agent Calls / Minutes / Cost columns.
+   Same grid template on the header and every row so the numeric columns
+   line up across all three agents. */
+.row-item.ai-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 56px 72px 84px;column-gap:12px;align-items:center}
+.ai-cols-head{display:grid;grid-template-columns:minmax(0,1fr) 62px 56px 72px 84px;column-gap:12px;padding:2px 4px 6px;font-size:12px;color:var(--muted)}
+.ai-cols-head span{text-align:right;font-weight:700}
+.ai-num{text-align:right;font-weight:800;font-size:14.5px;white-space:nowrap}
 .chev{color:var(--muted);flex:none}
 .chev svg{width:17px;height:17px;display:block}
 
@@ -932,9 +939,10 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="panel">
           <div class="panel-head"><h3>AI agents</h3><button class="link-btn" data-goto="ai">AI page →</button></div>
           <div class="rows">
-            <div class="row-item" data-goto="ai"><div class="row-main"><div class="row-title">Inbound Calling</div><div class="row-sub">After-hours calls</div></div><div class="row-side"><div class="t num" id="ovAiIn">—</div></div></div>
-            <div class="row-item" data-goto="ai"><div class="row-main"><div class="row-title">Outbound Calling</div><div class="row-sub">Reactivation &amp; follow-up calls</div></div><div class="row-side"><div class="t num ovAiOut">—</div></div></div>
-            <div class="row-item" data-goto="ai"><div class="row-main"><div class="row-title">Inbound Chat</div><div class="row-sub">Website chat</div></div><div class="row-side"><div class="t num" id="ovAiChat">—</div></div></div>
+            <div class="ai-cols-head" aria-hidden="true"><span></span><span>Booked</span><span>Calls</span><span>Minutes</span><span>Cost</span></div>
+            <div class="row-item ai-row" data-goto="ai"><div class="row-main"><div class="row-title">Inbound Calling</div><div class="row-sub">After-hours calls</div></div><div class="ai-num num" id="ovAiInBooked">—</div><div class="ai-num num" id="ovAiInCalls">—</div><div class="ai-num num" id="ovAiInMins">—</div><div class="ai-num num" id="ovAiInCost">—</div></div>
+            <div class="row-item ai-row" data-goto="ai"><div class="row-main"><div class="row-title">Outbound Calling</div><div class="row-sub">Reactivation &amp; follow-up calls</div></div><div class="ai-num num" id="ovAiOutBooked">—</div><div class="ai-num num" id="ovAiOutCalls">—</div><div class="ai-num num" id="ovAiOutMins">—</div><div class="ai-num num" id="ovAiOutCost">—</div></div>
+            <div class="row-item ai-row" data-goto="ai"><div class="row-main"><div class="row-title">Inbound Chat</div><div class="row-sub">Website chat</div></div><div class="ai-num num" id="ovAiChatBooked">—</div><div class="ai-num num" id="ovAiChatCalls">—</div><div class="ai-num num" id="ovAiChatMins">—</div><div class="ai-num num" id="ovAiChatCost">—</div></div>
           </div>
           <div class="cell-sub" id="ovAiCostTotal" style="margin-top:10px">AI call costs · —</div>
         </div>
@@ -3967,12 +3975,22 @@ function aiCostsFnPost(payload){
 var AI_COSTS = { status: null, data: null, lastFrom: null, lastTo: null, fetching: false, loadError: false };
 function fmtMoney(n){ var v = (typeof n === "number" && isFinite(n)) ? n : 0; return "$" + v.toFixed(2); }
 function fmtMins(min){ var m = Math.round((typeof min === "number" && isFinite(min)) ? min : 0); return m + " min"; }
+/* Overview columns show minutes to 1 decimal (268.4), unlike the AI page
+   cells which round to whole minutes via fmtMins. */
+function fmtMins1(min){ var m = (typeof min === "number" && isFinite(min)) ? min : 0; return m.toFixed(1); }
 function aiCostRange(){ var b = rangeBounds(); return b ? { from: b[0], to: b[1] } : { from: null, to: null }; }
 function aiCostCoverageSuffix(){
   var st = AI_COSTS.status || {};
-  if(st.retell_configured && st.vapi_configured) return "";
-  if(st.retell_configured) return " · Retell only";
-  if(st.vapi_configured) return " · Vapi only";
+  var d = AI_COSTS.data;
+  /* A provider counts as live only when its key is configured AND its last
+     costs call did not error. The old version checked the configured flags
+     alone, so a 401'd Vapi still read as live and the footer never showed
+     "Retell only" even while Vapi was down. */
+  var retOk = !!st.retell_configured && !(d && d.providers && d.providers.retell && d.providers.retell.error);
+  var vapiOk = !!st.vapi_configured && !(d && d.providers && d.providers.vapi && d.providers.vapi.error);
+  if(retOk && vapiOk) return "";
+  if(retOk) return " · Retell only";
+  if(vapiOk) return " · Vapi only";
   return "";
 }
 function renderAiCosts(){
@@ -4008,6 +4026,30 @@ function renderAiCosts(){
     var a = (d.agents && d.agents[c.key]) || { minutes: 0, cost: 0, calls: 0 };
     vel.textContent = fmtMins(a.minutes) + " · " + fmtMoney(a.cost);
     if(lel) lel.textContent = "Cost · " + (a.calls || 0) + " call" + ((a.calls || 0) === 1 ? "" : "s");
+  });
+  /* Overview panel — per-agent Calls / Minutes / Cost columns. An agent
+     whose provider errored (or is unconfigured) shows "—", never a fake
+     zero: while Vapi is down, Inbound Chat has no numbers. */
+  var ovCols = [
+    { c: "ovAiInCalls", m: "ovAiInMins", k: "ovAiInCost", key: "in", need: "retell" },
+    { c: "ovAiOutCalls", m: "ovAiOutMins", k: "ovAiOutCost", key: "out", need: "retell" },
+    { c: "ovAiChatCalls", m: "ovAiChatMins", k: "ovAiChatCost", key: "chat", need: "vapi" }
+  ];
+  ovCols.forEach(function(o){
+    var cel = document.getElementById(o.c), mel = document.getElementById(o.m), kel = document.getElementById(o.k);
+    if(!cel && !mel && !kel) return;
+    if(!st) return; /* status unknown — leave the "—" placeholders */
+    var prov = d && d.providers && d.providers[o.need];
+    if(!st[o.need + "_configured"] || AI_COSTS.loadError || !d || (prov && prov.error)){
+      if(cel) cel.textContent = "—";
+      if(mel) mel.textContent = "—";
+      if(kel) kel.textContent = "—";
+      return;
+    }
+    var a = (d.agents && d.agents[o.key]) || { minutes: 0, cost: 0, calls: 0 };
+    if(cel) cel.textContent = fmtNum(a.calls || 0);
+    if(mel) mel.textContent = fmtMins1(a.minutes);
+    if(kel) kel.textContent = fmtMoney(a.cost);
   });
   /* AI page totals. */
   if(st){
@@ -5904,8 +5946,12 @@ function updateLiveTotals(counts, lists){
   setText("aiInBooked", fmtNum(aiIn.booked)); setText("aiInUnbooked", fmtNum(aiIn.total - aiIn.booked)); setText("aiInNew", fmtNum(aiIn.nw));
   setText("aiOutBooked", fmtNum(aiOut.booked)); setText("aiOutUnbooked", fmtNum(aiOut.total - aiOut.booked)); setText("aiOutNew", fmtNum(aiOut.nw));
   setText("aiChatBooked", fmtNum(aiChat.booked)); setText("aiChatUnbooked", fmtNum(aiChat.total - aiChat.booked)); setText("aiChatNew", fmtNum(aiChat.nw));
-  setText("ovAiIn", fmtNum(aiIn.booked) + " booked");
-  setText("ovAiChat", fmtNum(aiChat.booked) + " booked");
+  /* Overview AI agents card — Booked column holds just the count (the
+     header labels it). The .ovAiOut forEach below now reaches only the
+     Reactivation panel row, which keeps its "N booked" text. */
+  setText("ovAiInBooked", fmtNum(aiIn.booked));
+  setText("ovAiOutBooked", fmtNum(aiOut.booked));
+  setText("ovAiChatBooked", fmtNum(aiChat.booked));
   document.querySelectorAll(".ovAiOut").forEach(function(el){ el.textContent = fmtNum(aiOut.booked) + " booked"; });
   renderAiBookedLists();
   /* AI call costs (Retell + Vapi, direct from their APIs) — same date
