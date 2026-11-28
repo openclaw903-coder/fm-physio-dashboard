@@ -138,8 +138,11 @@ function aggregate(
 // ---------- Retell ----------
 // POST https://api.retellai.com/v3/list-calls — the ONLY list endpoint.
 // Request: { filter_criteria: { agent: [{agent_id}, ...],
-// start_timestamp: { lower_threshold: <ms>, upper_threshold: <ms> } },
-// limit, sort_order, pagination_key }. Response: an object with an
+// start_timestamp: { op: 'bt', type: 'range', value: [<from ms>, <to ms>] } },
+// limit, sort_order, pagination_key }. Single-bound ranges use
+// { op: 'ge', type: 'number', value: <ms> } (from only) or
+// { op: 'le', type: 'number', value: <ms> } (to only); with no dates the
+// start_timestamp key is omitted entirely. Response: an object with an
 // `items` array plus `pagination_key` (confirmed from the official
 // Retell docs List Calls page, 28 Nov 2026 — a bare array and a `calls`
 // array are still accepted as fallbacks; an unrecognised shape is a loud
@@ -213,12 +216,18 @@ async function fetchRetellCalls(
     const filter: Record<string, unknown> = {
       agent: agentIds.map((agent_id) => ({ agent_id })),
     };
-    if (fromISO || toISO) {
-      const range: Record<string, number> = {};
-      if (fromISO) range.lower_threshold = Date.parse(fromISO);
-      if (toISO) range.upper_threshold = Date.parse(toISO);
-      filter.start_timestamp = range;
+    // v3 typed filters (retell-sdk 6.2.24, CallListParams.FilterCriteria):
+    // start_timestamp is a NumberFilter or RangeFilter — {op, type, value}.
+    // The old {lower_threshold, upper_threshold} shape has no op/type and
+    // v3 400s: "start_timestamp must have required property 'type'".
+    if (fromISO && toISO) {
+      filter.start_timestamp = { op: "bt", type: "range", value: [Date.parse(fromISO), Date.parse(toISO)] };
+    } else if (fromISO) {
+      filter.start_timestamp = { op: "ge", type: "number", value: Date.parse(fromISO) };
+    } else if (toISO) {
+      filter.start_timestamp = { op: "le", type: "number", value: Date.parse(toISO) };
     }
+    // No dates: no start_timestamp key at all.
     const body: Record<string, unknown> = {
       filter_criteria: filter,
       limit: Math.min(1000, MAX_CALLS - calls.length),

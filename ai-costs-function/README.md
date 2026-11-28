@@ -68,7 +68,7 @@ pasting it anywhere.
 |---|---|---|
 | List calls | `POST https://api.retellai.com/v3/list-calls` — v3 is the ONLY list endpoint (v2 was removed per the 2026-06-15 deprecation notice — see Live 400, below). Response envelope `{items, pagination_key, has_more, total}` — **confirmed from the official docs List Calls page, 28 Nov 2026** (a bare array and a `calls` array are still accepted as fallbacks) | `GET https://api.vapi.ai/call` |
 | Auth | `Authorization: Bearer <key>` (single API key, no public/private split) | `Authorization: Bearer <private key>` (public key = client SDK only, 401 on the REST API) |
-| Filters | body `{ filter_criteria: { agent: [{agent_id}, ...], start_timestamp: { lower_threshold: <ms>, upper_threshold: <ms> } }, limit (max 1000), sort_order, pagination_key }` | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt` |
+| Filters | body `{ filter_criteria: { agent: [{agent_id}, ...], start_timestamp: { op: 'bt', type: 'range', value: [<from ms>, <to ms>] } }, limit (max 1000), sort_order, pagination_key }` — from-only `{ op: 'ge', type: 'number', value: <ms> }`, to-only `{ op: 'le', type: 'number', value: <ms> }`, no dates → no `start_timestamp` key (retell-sdk 6.2.24, `CallListParams.FilterCriteria`) | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt` |
 | Pagination | `pagination_key` cursor in the response | limit-based only, no cursor — walk back with `createdAtLt` = oldest `createdAt` seen |
 | Cost field | `call_cost.combined_cost` in **cents** → USD = /100 (fallback: sum of `call_cost.product_costs[].cost`, also cents) | `cost` in **USD** (fallback: sum of the `costs` component object) |
 | Duration field | `duration_ms` in ms (fallback: `end_timestamp - start_timestamp`, both ms since epoch) | `endedAt - startedAt` (ISO 8601 strings) |
@@ -102,9 +102,31 @@ fallback is REMOVED entirely — the function calls only v3, and a v3
 mechanism). The NEXT live `costs` call will show the true v3 error
 message before any further shape change — read it first.
 
+**Fourth live call, 28 Nov ~18:39 (v3-only version, error body
+surfaced): Retell "Retell error (HTTP 400) —
+`{\"error_message\":\"request/body/filter_criteria/start_timestamp must
+have required property 'type', request/body/filter_criteria/start_timestamp
+must have required property 'type', request/body/filter_…\"`"
+(truncated at the old 200-char cap — the full message was longer).
+ROOT CAUSE, verified from the official SDK, no more guessing: the
+parent downloaded retell-sdk 6.2.24 (latest) from npm and read
+`package/resources/call.d.ts`, `CallListParams.FilterCriteria`:
+`start_timestamp` is a `NumberFilter | RangeFilter`, where
+`NumberFilter = {op: 'eq'|'ne'|'gt'|'ge'|'lt'|'le', type: 'number',
+value: number}` and `RangeFilter = {op: 'bt', type: 'range', value:
+Array<number>}` (`[lower_bound, upper_bound]`). The function had sent
+`{lower_threshold, upper_threshold}` with no `op`/`type` — that is
+exactly what the live error complains about. The `agent` array shape
+was already correct and is unchanged. Fix (same day): both dates →
+`{op: 'bt', type: 'range', value: [fromMs, toMs]}`; from-only →
+`{op: 'ge', type: 'number', value: fromMs}`; to-only → `{op: 'le',
+type: 'number', value: toMs}`; no dates → no `start_timestamp` key.
+The error-detail cap was raised 200 → 600 chars the same day so a
+multi-clause validation message survives whole on the next live call.
+
 Diagnostic fix (same day, kept): on any non-OK provider response the
 function reads the response body as text (guarded — an empty/unreadable
-body falls back to the old generic text), truncates it to ~200 chars,
+body falls back to the old generic text), truncates it to ~600 chars,
 and carries it into the per-provider `error` field in the `costs`
 response — e.g. `Retell error (HTTP 400) —
 {"message":"Invalid filter_criteria"}` when a message is present,
@@ -124,16 +146,28 @@ there is the provider's own message too (same detail mechanism).
    accepts that, plus a bare array and a `calls` array as fallbacks, and
    fails LOUDLY — the Retell provider returns an error instead of
    silent zeros — if the shape is neither.
-2. **Retell v3 agent filter key — v3 shape kept, v2 fallback REMOVED
-   28 Nov 2026.** v3 takes `filter_criteria.agent` = array of
-   `{agent_id}` (no `version` field). The flat `agent_id` array was the
-   v2 shape; the v2 fallback that used it is gone — v2 list endpoints
-   were removed per Retell's 2026-06-15 deprecation notice, and a v2
-   call now 400s with "Deprecated API usage is no longer supported:
-   Legacy list endpoints." (live evidence 28 Nov ~18:24 — that message
-   was the v2 fallback's error masking the real v3 error). The true v3
-   400 message is still unseen: the NEXT live `costs` call will show
-   it (surfaced directly now) before any further shape change.
+2. **Retell v3 agent filter key — RESOLVED 28 Nov 2026 (shape kept).**
+   v3 takes `filter_criteria.agent` = array of `{agent_id}` (no
+   `version` field). The flat `agent_id` array was the v2 shape; the v2
+   fallback that used it is gone — v2 list endpoints were removed per
+   Retell's 2026-06-15 deprecation notice, and a v2 call now 400s with
+   "Deprecated API usage is no longer supported: Legacy list
+   endpoints." (live evidence 28 Nov ~18:24 — that message was the v2
+   fallback's error masking the real v3 error). The agent array was
+   never the problem: the v3 400s after the v2 removal were the
+   timestamp shape (see below).
+   **Retell v3 `start_timestamp` — RESOLVED 28 Nov 2026, from the
+   official SDK (retell-sdk 6.2.24, `package/resources/call.d.ts`,
+   `CallListParams.FilterCriteria`).** `start_timestamp` is a
+   `NumberFilter | RangeFilter`: `NumberFilter = {op: 'eq'|'ne'|'gt'|
+   'ge'|'lt'|'le', type: 'number', value: number}`, `RangeFilter =
+   {op: 'bt', type: 'range', value: [lower, upper]}`. The old
+   `{lower_threshold, upper_threshold}` shape has no `op`/`type` and
+   v3 400s with "start_timestamp must have required property 'type'"
+   (live evidence 28 Nov ~18:39, truncated at the then-200-char cap).
+   Both dates → `{op: 'bt', type: 'range', value: [fromMs, toMs]}`;
+   from-only → `{op: 'ge', type: 'number', value: fromMs}`; to-only →
+   `{op: 'le', type: 'number', value: toMs}`; no dates → key omitted.
 3. **Vapi assistant scope.** No Vapi assistant id is recorded anywhere in
    the dashboard (booked classification keys off provider only), so the
    function lists ALL Vapi calls in the range as Inbound Chat. This org
