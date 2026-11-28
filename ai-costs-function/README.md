@@ -1,7 +1,8 @@
 # FM Physio AI call costs — Retell + Vapi, direct from their APIs
 
-Owner adds the Retell API key and the Vapi **private** key from the
-dashboard Settings; the keys are never exposed and the costs come live
+The Retell API key and the Vapi **private** key live in Supabase Vault
+(saved via the SQL Editor — the dashboard Settings key sections were
+removed 28 Nov 2026); the keys are never exposed and the costs come live
 from Retell/Vapi — never invented, never hardcoded.
 
 ## Pieces
@@ -30,20 +31,30 @@ from Retell/Vapi — never invented, never hardcoded.
    → `{"retell_configured":false,"vapi_configured":false}` before any key
    is saved.
 
-## Owner flow (in the dashboard)
+## Owner flow (keys go in via the SQL Editor — no dashboard key fields)
 
-AI Assistant panel → gear (Settings) → "AI call costs" section → paste
-the **Retell API key** (Retell dashboard → API Keys) and/or the **Vapi
-private key** (Vapi dashboard → API Keys → Private API Keys) → Save.
-The key field clears after saving; the key is never shown back, never
-stored in the browser, never baked into the page. Delete is two-tap
-confirm, like the AI provider key.
+The Retell API key and the Vapi **private** key are saved with the
+prepared statements in the SQL Editor (project
+`qyvkseltcebgkojmmuno`): `fm_save_cost_secret('fm_retell_api_key',
+'<key>')` + the `ai_cost_settings` upsert per provider — **both steps
+are required**, because the function's `status` reads
+`ai_cost_settings.configured`; a Vault secret alone does not flip it.
+The key is never shown back, never stored in the browser, never baked
+into the page. Deleting a key is SQL-only too
+(`fm_delete_cost_secret`, see Reset below).
+
+Keys are trimmed before use, so a trailing space or newline picked up
+while pasting does not 401. `status` also returns `key_info` per
+configured provider — the stored key's length and its first 4 + last 4
+characters only, never the full key — so the owner can compare against
+their own dashboard copy and spot a truncated or mistyped key without
+pasting it anywhere.
 
 ## What the dashboard shows
 
 - AI Agents page, per agent card: minutes + cost + call count for the
   current date filter (e.g. "42 min · $3.18", label "Cost · 12 calls").
-  An agent whose provider key is missing shows "Add key in Settings",
+  An agent whose provider key is missing shows "Add keys in Supabase",
   never a fake zero. The page's "Total cost" / "Minutes used" KPIs show
   the combined totals.
 - Overview AI panel: the combined total only ("AI call costs · 42 min ·
@@ -55,28 +66,39 @@ confirm, like the AI provider key.
 
 | | Retell | Vapi |
 |---|---|---|
-| List calls | `POST https://api.retellai.com/v3/list-calls` (v3 is current; v2 list-calls is legacy/deprecated per Retell's deprecation notice) | `GET https://api.vapi.ai/call` |
+| List calls | `POST https://api.retellai.com/v3/list-calls` (v3 is current) — on a v3 400/422 the whole fetch retries `POST https://api.retellai.com/v2/list-calls` with the flat shape (see Live 400, below). Response envelope `{items, pagination_key, has_more, total}` — **confirmed from the official docs List Calls page, 28 Nov 2026** (a bare array and a `calls` array are still accepted as fallbacks) | `GET https://api.vapi.ai/call` |
 | Auth | `Authorization: Bearer <key>` (single API key, no public/private split) | `Authorization: Bearer <private key>` (public key = client SDK only, 401 on the REST API) |
-| Filters | body `{ filter_criteria: { agent_id: [...], start_timestamp: { lower_threshold: <ms>, upper_threshold: <ms> } }, limit (max 1000), sort_order, pagination_key }` | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt` |
+| Filters | body `{ filter_criteria: { agent: [{agent_id}, ...], start_timestamp: { lower_threshold: <ms>, upper_threshold: <ms> } }, limit (max 1000), sort_order, pagination_key }` — v2 fallback uses the flat `{ agent_id: [...], ... }` shape | query `assistantId`, `limit` (default 100), `createdAtGe` / `createdAtLe` (ISO 8601, inclusive), `createdAtGt` / `createdAtLt` |
 | Pagination | `pagination_key` cursor in the response | limit-based only, no cursor — walk back with `createdAtLt` = oldest `createdAt` seen |
 | Cost field | `call_cost.combined_cost` in **cents** → USD = /100 (fallback: sum of `call_cost.product_costs[].cost`, also cents) | `cost` in **USD** (fallback: sum of the `costs` component object) |
 | Duration field | `duration_ms` in ms (fallback: `end_timestamp - start_timestamp`, both ms since epoch) | `endedAt - startedAt` (ISO 8601 strings) |
-| Doc URLs | https://docs.retellai.com/api-references/overview (auth + base URL); v3 filter shape from the official Retell SDK (`filter_criteria.agent_id` + `start_timestamp` range) | https://docs.vapi.ai/api-reference/calls/list |
+| Doc URLs | https://docs.retellai.com/api-references/overview (auth + base URL); v3 `agent` array shape from the Retell docs via dev.to, 10 Nov 2026, quoting the v3 spec; flat `agent_id` shape from the official Retell SDK (`client.call.list`) | https://docs.vapi.ai/api-reference/calls/list |
+
+## Live 400 — 28 Nov 2026 (Retell v3 request shape)
+
+The first live `costs` call (`from` 2026-01-01, `to` 2026-11-28)
+returned `ok:true` with Retell "Retell error (HTTP 400) — try again."
+and 0 calls. Cause: the function posted the flat
+`filter_criteria.agent_id` string array to v3 — v3 wants
+`filter_criteria.agent` as an array of `{agent_id}` objects. Fix: v3 is
+tried first with the `agent` array shape (no `version` field); on a v3
+400/422 the whole fetch retries against `POST /v2/list-calls` with the
+flat `agent_id` shape (v2/SDK-proven). If both fail, the last (v2) error
+is surfaced, and the Vapi numbers still come through.
 
 ## Known uncertainties (flagged honestly — confirm on first live run)
 
-1. **Retell v3 response envelope.** The docs text does not state outright
-   whether `POST /v3/list-calls` returns a bare JSON array or an object
-   with an `items` array. The function accepts both (and a `calls` array)
-   and fails LOUDLY — the Retell provider returns an error instead of
-   silent zeros — if the shape is neither. If the first live `costs` call
-   reports a Retell shape error, read the real envelope and adjust the
-   one parsing spot in `fetchRetellCalls`.
-2. **Retell v3 agent filter key.** The official SDK's filter shape uses
-   `filter_criteria.agent_id` (flat string array). One secondary source
-   describes a v3 `agent` array of `{agent_id, version}` objects instead.
-   The SDK (generated from Retell's OpenAPI spec) wins; if the first live
-   call 422s on the filter, try the `agent` shape.
+1. **Retell v3 response envelope — RESOLVED 28 Nov 2026.** The official
+   docs List Calls page states the envelope outright:
+   `{items: [...], pagination_key, has_more, total}`. The function
+   accepts that, plus a bare array and a `calls` array as fallbacks, and
+   fails LOUDLY — the Retell provider returns an error instead of
+   silent zeros — if the shape is neither.
+2. **Retell v3 agent filter key — RESOLVED 28 Nov 2026 (by the
+   fallback).** v3 takes `filter_criteria.agent` = array of `{agent_id}`
+   (no `version` field); the flat `agent_id` array is the v2 shape and
+   is kept as the automatic fallback on a v3 400/422. The live 400 was
+   the flat shape posted to v3.
 3. **Vapi assistant scope.** No Vapi assistant id is recorded anywhere in
    the dashboard (booked classification keys off provider only), so the
    function lists ALL Vapi calls in the range as Inbound Chat. This org
@@ -86,6 +108,12 @@ confirm, like the AI provider key.
 4. **Retell `duration_ms` on list rows.** Verified as a call-object field
    from Retell's own observability docs; the `end_timestamp -
    start_timestamp` fallback covers rows where it is absent.
+5. **401 vs 403.** The provider error now names the HTTP status: **401**
+   = the key itself is invalid (wrong key, or a paste-mangled key —
+   compare `status` → `key_info` length/prefix/suffix against the
+   dashboard copy); **403** = a valid key that is not allowed to call
+   this endpoint. Both still degrade per-provider — one provider failing
+   never blocks the other.
 
 ## Response shape (`costs`)
 
@@ -117,6 +145,13 @@ confirm, like the AI provider key.
   (`agent_b254a84319777593f4aef21fb8`); `out` = Retell discharge
   (`agent_e1df7cc31b02cab48208f43969`) + Mona
   (`agent_d1974fda557e3e617c41834eac`); `chat` = all Vapi calls.
+
+`status` returns `{ retell_configured, vapi_configured }` plus, for
+each configured provider, `key_info: { <provider>: { length, prefix,
+suffix } }` — the stored (trimmed) key's length and its first 4 + last
+4 characters, never the full key. Compare it against the provider
+dashboard copy when a 401 appears; a length or prefix/suffix mismatch
+means the saved key is truncated or mistyped.
 
 ## Reset (owner only, SQL Editor)
 
