@@ -4549,7 +4549,7 @@ function paySlotRowHTML(r){
   return '<div class="list-row" style="grid-template-columns:.7fr 1.2fr 1.3fr 1.2fr .9fr">'
     + '<div class="cell-main">Released</div>'
     + '<div><div class="cell-main">' + escHtml(pat || String(m.patient_ref || "—")) + '</div>' + (pat ? '<div class="cell-sub">' + escHtml(String(m.patient_ref || "")) + '</div>' : "") + '</div>'
-    + '<div><div class="cell-main">' + escHtml(ap || String(m.appointment_ref || "—")) + '</div>' + ((ap && expLabel) ? '<div class="cell-sub">Expected ' + escHtml(expLabel) + '</div>' : "") + '</div>'
+    + '<div><div class="cell-main">' + escHtml(ap || String(m.appointment_ref || "—")) + '</div>' + (expLabel ? '<div class="cell-sub">Expected ' + escHtml(expLabel) + '</div>' : "") + '</div>'
     + '<div class="cell-sub">' + escHtml(String(m.invoice_id || "—")) + '</div>'
     + '<div class="cell-sub">' + payDate(m.native_updated_at || r.occurred_at) + '</div></div>';
 }
