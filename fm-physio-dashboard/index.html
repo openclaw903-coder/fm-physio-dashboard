@@ -222,8 +222,8 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .prio.low{background:var(--surface-2);color:var(--ink-2)}
 
 /* Save toast (29 Nov 2026) — one small confirmation banner at the top
-   of the page after a task really saves (Mark done button + outcome
-   checkbox). Charcoal + terracotta to match the palette; never green.
+   of the page after a task really saves (detail Mark done button + row
+   Mark done button). Charcoal + terracotta to match the palette; never green.
    Hidden by default; .show fades it in, the timer fades it out. */
 .save-toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:200;background:var(--ink);color:var(--surface);border:1px solid var(--line-strong);border-left:4px solid var(--teal);border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:90vw;text-align:center}
 .save-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
@@ -429,13 +429,12 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .journey .j-v{font-family:"Fraunces",Georgia,serif;font-size:24px;font-weight:600;line-height:1.1}
 .journey .j-l{font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.6px}
 .urgent-panel{border-color:var(--red-dot)}
-.action-head,.action-row{display:grid;grid-template-columns:34px .8fr 1.1fr 1.3fr 1.7fr .7fr 1.5fr;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.action-head,.action-row{display:grid;grid-template-columns:104px .8fr 1.1fr 1.3fr 1.7fr .7fr 1.5fr;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
 .action-head{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding-top:4px}
 .action-row:last-child{border-bottom:0}
 .action-row.is-done{opacity:.55}
 .action-row.is-done .a-action{text-decoration:line-through}
-.action-row input[type="checkbox"]{width:19px;height:19px;accent-color:var(--teal-deep);cursor:pointer}
-.action-row input[type="checkbox"]:disabled{cursor:not-allowed;opacity:.4}
+.action-row .task-done{white-space:nowrap}
 .a-patient{font-weight:800;font-size:14.5px}
 .a-action{font-weight:700;font-size:14px}
 .a-why,.a-due{font-size:13.5px;color:var(--ink-2)}
@@ -446,9 +445,9 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .wait-red{color:var(--red);font-weight:800}
 @media (max-width:860px){
   .action-head{display:none}
-  .action-row{grid-template-columns:34px 1fr;padding:14px 4px}
+  .action-row{grid-template-columns:104px 1fr;padding:14px 4px}
   .action-row > *{grid-column:2}
-  .action-row > input[type="checkbox"]{grid-column:1;grid-row:1}
+  .action-row > .task-done{grid-column:1;grid-row:1}
 }
 
 /* Cancellations, Complaints & Refunds, Discharged */
@@ -1406,13 +1405,13 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="panel urgent-panel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Urgent — needs action first</h3><span class="tag red">Separate list</span></div>
           <div class="toolbar"><div class="pills" id="urgentPills"></div><span class="spacer"></span><select class="select" id="urgentPhysioFilter" aria-label="Filter urgent tasks by physiotherapist"><option value="all">All physios</option><option>Ethan Redmond</option><option>Aadyaa Madhu</option><option>Lucy Byott</option><option>Arek Rogozinski</option><option>Stuart Goldfinch</option><option>Kate Bennett</option><option value="Not assigned">Not assigned</option></select></div>
-          <div class="action-head" id="urgentHead"><span></span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Due</span><span>Outcome</span></div>
+          <div class="action-head" id="urgentHead"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Due</span><span>Outcome</span></div>
           <div id="urgentList"></div>
         </div>
 
         <div class="panel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Today&rsquo;s actions</h3><span class="tag blue">Admin only</span></div>
-          <div class="action-head"><span></span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Due</span><span>Outcome</span></div>
+          <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Due</span><span>Outcome</span></div>
           <div id="actionRows"></div>
           <div class="empty-note hidden-row" id="actionEmpty">No actions due today.</div>
         </div>
@@ -1504,7 +1503,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
       <!-- ======== MY TASKS ======== -->
       <section class="page" id="page-my-tasks">
         <div class="page-head">
-          <div><h2>My Tasks</h2><p id="myTaskSubtitle">Choose an outcome, then tick to save it</p></div>
+          <div><h2>My Tasks</h2><p id="myTaskSubtitle">Choose an outcome, then tap Mark done</p></div>
         </div>
         <div class="panel" id="myTaskUnmapped" hidden>
           <div class="empty-note">No physio linked to this account — ask the owner.</div>
@@ -1512,13 +1511,13 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="toolbar" id="myTaskPillsBar"><div class="pills" id="myTaskPills"></div></div>
         <div class="panel urgent-panel" id="myTaskUrgentPanel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Urgent — needs action first</h3><span class="tag red">Separate list</span></div>
-          <div class="action-head"><span></span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
+          <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
           <div id="myTaskUrgentRows"></div>
           <div class="empty-note hidden-row" id="myTaskUrgentEmpty">Nothing urgent.</div>
         </div>
         <div class="panel" id="myTaskOpenPanel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Pending tasks</h3></div>
-          <div class="action-head"><span></span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
+          <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
           <div id="myTaskRows"></div>
           <div class="empty-note hidden-row" id="myTaskEmpty">No pending tasks.</div>
         </div>
@@ -2748,7 +2747,7 @@ function urgentSignals(t){
   return s;
 }
 /* One row renderer for BOTH Today's actions and Urgent — identical columns:
-   checkbox, Status, Patient, Action, Why, Due, Outcome. */
+   Mark done button, Status, Patient, Action, Why, Due, Outcome. */
 function actionRowHTML(a, kind, idx){
   /* Overdue pill comes from the SLA view via taskOverdue (due-date
      fallback for tasks with no SLA rule). The due-date label itself
@@ -2765,7 +2764,9 @@ function actionRowHTML(a, kind, idx){
      they get no data-admin-task here. */
   var detailAttr = (kind === "admin" || kind === "extra") && a.id != null ? ' data-admin-task="' + a.id + '"' : "";
   return '<div class="action-row'+(a.done?" is-done":"")+'" data-action-kind="'+kind+'" data-action-idx="'+idx+'"'+detailAttr+'>'
-    + '<input type="checkbox" class="act-check" aria-label="Mark complete" '+(a.done?"checked disabled":(canComplete?"":" disabled"))+' />'
+    + (a.done
+      ? '<button class="btn small task-done done-state" type="button" disabled>Done ✓</button>'
+      : '<button class="btn small task-done" type="button"'+(canComplete?"":" disabled")+'>Mark done</button>')
     + '<div>'+badge+'</div>'
     + '<div>'+name+'</div>'
     + '<div class="a-action">'+escHtml(a.action)+'</div>'
@@ -2782,18 +2783,20 @@ function bindActionRows(container){
     var list = kind==="extra" ? URGENT_EXTRA : (kind==="my" ? MY_TASKS : ADMIN_ACTIONS);
     var a = list[parseInt(row.getAttribute("data-action-idx"),10)];
     if(!a) return;
-    var sel = row.querySelector(".act-outcome"), txt = row.querySelector(".act-custom"), chk = row.querySelector(".act-check");
+    var sel = row.querySelector(".act-outcome"), txt = row.querySelector(".act-custom"), btn = row.querySelector(".task-done");
     function sync(){
       a.outcome = sel.value; a.custom = txt.value;
-      chk.disabled = !(a.outcome || a.custom.trim());
+      /* A done row keeps its disabled "Done ✓" button — sync must never
+         re-enable it. */
+      if (btn && !a.done) btn.disabled = !(a.outcome || a.custom.trim());
       renderAdminCountsOnly();
     }
     sel.addEventListener("change", sync);
     txt.addEventListener("input", sync);
-    /* The checkbox's save on tick is handled by the delegated
-       save-control listener in the live-data script — bound once on
-       document, so it survives every re-render of these rows. Only the
-       outcome dropdown/text sync above stays bound per render. */
+    /* The row Mark done button's save is handled by the delegated
+       save-control click listener in the live-data script — bound once
+       on document, so it survives every re-render of these rows. Only
+       the outcome dropdown/text sync above stays bound per render. */
   });
   bindPatientClicks(container);
   bindPhysioClicks(container);
@@ -2856,7 +2859,7 @@ function bindPhysioClicks(scope){
    counted as completed; they get their own box (5) and their own journey
    step. "Completed this week" is the Mon–Sun week containing today, by
    completion date (completed_at): on time + late = completed this week.
-   A task ticked done on the list below joins the completed counts — an overdue
+   A task marked done on the list below joins the completed counts — an overdue
    task finished now counts as late, a task due today counts as on time.
    Due today is not a box: it stays in the journey strip and the actions list.
    "Due today" has ONE definition everywhere on this page — an open task whose
@@ -5168,8 +5171,8 @@ function clearSaveErr(anchor){
 }
 /* Save toast (29 Nov 2026) — one small confirmation banner at the top
    of the page after a task really saves. Called ONLY on a successful
-   save from the two delegated handlers below (Mark done button +
-   outcome checkbox), never on a failed save. Shows the saved outcome
+   save from the two delegated handlers below (detail Mark done button +
+   row Mark done button), never on a failed save. Shows the saved outcome
    label; auto-hides after ~4s. The Done state itself already exists
    after save (green "Done" tag / "Done ✓" button) — the toast is only
    the moment's confirmation, not a second Done state. */
@@ -5186,8 +5189,8 @@ function showSaveToast(outcomeLabel){
   }, 4000);
 }
 
-/* The ONE task-completion helper, shared by the Admin Today outcome
-   checkbox, the Admin Today "Mark done" button and the Overview
+/* The ONE task-completion helper, shared by the Admin Today row
+   Mark done button, the task-detail "Mark done" button and the Overview
    "Mark done" button. Tasks have no outcome column, so the outcome is
    merged into the task's existing metadata (every existing key kept),
    alongside who recorded it and when. Resolves true only when
@@ -5214,8 +5217,8 @@ function saveTaskDone(taskId, outcomeLabel){
 }
 
 /* ---------- delegated save controls ----------
-   All six save controls are handled by ONE pair of delegated listeners
-   on document (click + change), registered once here — never per render.
+   All six save controls are handled by ONE delegated click listener
+   on document, registered once here — never per render.
    Because the handling lives on document, it survives every re-render
    (Load more, the 5-minute auto-refresh, drill-down navigation): a click
    always reaches it, no matter when the row was rendered. The click
@@ -5288,6 +5291,41 @@ document.addEventListener("click", function(e){
   }
   var doneBtn = t.closest(".task-done");
   if (doneBtn){
+    /* Row Mark done button (Admin Today lists + My Tasks, 29 Nov 2026)
+       — replaces the old outcome checkbox. Resolves the task EXACTLY
+       like the checkbox did: the row's data-action-kind +
+       data-action-idx pick the list (extra -> URGENT_EXTRA, my ->
+       MY_TASKS, admin -> ADMIN_ACTIONS). It must NOT fall through to
+       the data-admin-idx / data-task-id branches below: an urgent-extra
+       row's idx is into URGENT_EXTRA, not ADMIN_ACTIONS — resolving it
+       there would complete the WRONG task. Guarded like the detail
+       button: with no outcome chosen and no free text, do NOT save. */
+    var rowBtn = doneBtn.closest(".action-row");
+    if (rowBtn){
+      var rKind = rowBtn.getAttribute("data-action-kind");
+      var rList = rKind === "extra" ? URGENT_EXTRA : (rKind === "my" ? MY_TASKS : ADMIN_ACTIONS);
+      var rTask = rList[parseInt(rowBtn.getAttribute("data-action-idx"), 10)];
+      if (!rTask || rTask.done) return;
+      if (!(rTask.outcome || (rTask.custom || "").trim())){
+        clearSaveErr(doneBtn);
+        showSaveMsg(doneBtn, "Choose an outcome first");
+        return;
+      }
+      clearSaveErr(doneBtn);
+      doneBtn.disabled = true; doneBtn.textContent = "Saving…";
+      saveTaskDone(rTask.id, rTask.outcome || rTask.custom || null).then(function(ok){
+        if (ok){
+          rTask.done = true;
+          showSaveToast(rTask.outcome || rTask.custom || null);
+          doneBtn.textContent = "Done ✓"; doneBtn.classList.add("done-state"); doneBtn.disabled = true;
+          renderAdmin();
+          fetchLive(false);
+        } else {
+          doneBtn.disabled = false; doneBtn.textContent = "Mark done"; showSaveErr(doneBtn);
+        }
+      });
+      return;
+    }
     var a = null, viaAdminIdx = doneBtn.hasAttribute("data-admin-idx");
     if (viaAdminIdx){
       a = ADMIN_ACTIONS[parseInt(doneBtn.getAttribute("data-admin-idx"), 10)];
@@ -5297,9 +5335,9 @@ document.addEventListener("click", function(e){
       if (!a) MY_TASKS.forEach(function(x){ if (String(x.id) === String(tid)) a = x; });
     }
     if (!a || a.done) return;
-    /* Mark done on the Admin Today bottom list behaves like the outcome
-       checkbox: with no outcome chosen and no free text, do NOT save —
-       completing the task would store a null outcome in Supabase
+    /* Mark done on the Admin Today bottom list behaves like the row
+       Mark done button: with no outcome chosen and no free text, do NOT
+       save — completing the task would store a null outcome in Supabase
        (task 2588 is the live evidence). The Team page rows
        (data-task-id branch) have no outcome picker at all, so they are
        NOT guarded here — guarding them would block Team completions
@@ -5333,23 +5371,10 @@ document.addEventListener("click", function(e){
     return;
   }
 }, true);
-document.addEventListener("change", function(e){
-  var chk = e.target;
-  if (!chk || !chk.classList || !chk.classList.contains("act-check")) return;
-  var row = chk.closest(".action-row");
-  if (!row) return;
-  var kind = row.getAttribute("data-action-kind");
-  var list = kind === "extra" ? URGENT_EXTRA : (kind === "my" ? MY_TASKS : ADMIN_ACTIONS);
-  var a = list[parseInt(row.getAttribute("data-action-idx"), 10)];
-  if (!a) return;
-  if (!chk.checked){ chk.checked = true; return; } /* a saved completion is not un-ticked here */
-  clearSaveErr(chk);
-  chk.disabled = true;
-  saveTaskDone(a.id, a.outcome || a.custom || null).then(function(ok){
-    if (ok){ a.done = true; showSaveToast(a.outcome || a.custom || null); renderAdmin(); fetchLive(false); }
-    else { chk.checked = false; chk.disabled = !(a.outcome || a.custom.trim()); showSaveErr(chk); }
-  });
-});
+/* The outcome checkbox that used to live on these rows was replaced by
+   the row Mark done button on 29 Nov 2026 — the button is handled by
+   the delegated click listener above, so no change listener is needed
+   here any more. */
 
 function fetchAll(){
   var counts = {};
@@ -5550,7 +5575,7 @@ function applyDeposits(rows){
    MY_TASKS — built in applyLiveData from the scoped fetches). A user
    with no physio mapping sees the unmapped note and no patient data.
    My Tasks reuses the Admin Today outcome pattern (dropdown + free
-   text + tick checkbox) and the same delegated save handlers, so the
+   text + Mark done button) and the same delegated save handlers, so the
    outcome is written to Supabase exactly like an admin's. */
 function myUnmapped(){
   /* The owner is never "unmapped" — they see everything and cannot be
@@ -5697,7 +5722,9 @@ function myTaskRowHTML(a, idx){
   var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
   var canComplete = !!(a.outcome || a.custom.trim());
   return '<div class="action-row" data-action-kind="my" data-action-idx="'+idx+'">'
-    + '<input type="checkbox" class="act-check" aria-label="Mark complete" '+(canComplete?"":" disabled")+' />'
+    + (a.done
+      ? '<button class="btn small task-done done-state" type="button" disabled>Done ✓</button>'
+      : '<button class="btn small task-done" type="button"'+(canComplete?"":" disabled")+'>Mark done</button>')
     + '<div>'+badge+'</div>'
     + '<div><span class="a-patient">'+escHtml(a.patient)+'</span></div>'
     + '<div class="a-action">'+escHtml(a.action)+'</div>'
@@ -5708,9 +5735,9 @@ function myTaskRowHTML(a, idx){
     + '</div>';
 }
 /* Clicking a My Tasks row (anywhere except its own controls) opens the
-   same full task detail as the patient file. The checkbox, outcome
-   dropdown and free-text input keep their save behaviour untouched —
-   clicks on them never open the detail. */
+   same full task detail as the patient file. The Mark done button,
+   outcome dropdown and free-text input keep their save behaviour
+   untouched — clicks on them never open the detail. */
 function bindMyTaskDetail(container){
   if (!container) return;
   container.querySelectorAll(".action-row").forEach(function(row){
@@ -5737,7 +5764,7 @@ function renderMyTasks(){
   var bar = document.getElementById("myTaskPillsBar"); if (bar) bar.hidden = myUnmapped();
   var rows = document.getElementById("myTaskRows"); if (!rows) return;
   var sub = document.getElementById("myTaskSubtitle");
-  if (sub) sub.textContent = ACCESS.isOwner ? "All tasks — choose an outcome, then tick to save it" : (ACCESS.practitionerName ? (ACCESS.practitionerName + " · choose an outcome, then tick to save it") : "Choose an outcome, then tick to save it");
+  if (sub) sub.textContent = ACCESS.isOwner ? "All tasks — choose an outcome, then tap Mark done" : (ACCESS.practitionerName ? (ACCESS.practitionerName + " · choose an outcome, then tap Mark done") : "Choose an outcome, then tap Mark done");
   /* Status chips — counts from the scoped lists, unified with
      Admin Today for the owner: All covers open + completed +
      cancelled, and Overdue uses the same SLA rule. The open list keeps
