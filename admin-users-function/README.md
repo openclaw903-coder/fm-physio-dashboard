@@ -7,9 +7,11 @@ account that can call it; everyone else gets `403 owner only`.
 
 - `list_users` — all `admin_users` rows + each user's email (from Auth) and
   allowed pages.
-- `invite` `{email, display_name, pages[]}` — sends the Supabase invite email
+- `invite` `{email, display_name, pages[], role?}` — sends the Supabase invite email
   (the user sets their own password from the link), creates the `admin_users`
-  row (`role: 'user'`, `active: true`) and the `user_page_access` rows.
+  row (`role: 'admin'` for the clinic admin, `'user'` otherwise, `active: true`)
+  and the `user_page_access` rows. The Admin type auto-ticks the 14 operational
+  pages in the dashboard; Admin Today shows only to the admin role.
 - `set_pages` `{user_id, pages[]}` — replaces a user's allowed pages.
 - `set_practitioner` `{user_id, practitioner_id|null}` — links a user
   login to a physio (their My Work pages show only that physio's data).
@@ -47,7 +49,9 @@ first invite goes out.
 `setup.sql` in this folder: `role` on `admin_users` (`owner`/`user`),
 `user_page_access` table + RLS (owner-or-self read, owner-only write),
 grants for `authenticated` and `service_role`, and a backfill giving every
-existing admin user all 16 pages.
+existing admin user all 16 pages. `role-admin.sql` in this folder widens the
+role CHECK to (`owner`,`admin`,`user`) — run it once before inviting the
+admin, otherwise the invite fails loudly at the admin_users insert.
 
 My Work pages (`my-appointments`, `my-patients`, `my-tasks`) are part of
 the page list; they are granted through the same tick UI as the other

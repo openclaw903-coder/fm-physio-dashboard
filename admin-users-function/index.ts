@@ -2,6 +2,8 @@
 // Owner-only user management: invite by email, list users, per-page access,
 // deactivate/reactivate, delete user. The invited user sets their own password
 // from the Supabase invite email (link goes to the dashboard Site URL).
+// Roles: 'owner' (Stuart only), 'admin' (the clinic admin — Admin Today is
+// their work queue, role-gated in the dashboard), 'user' (physios / staff).
 // JWT verification is ON: the dashboard must send the signed-in owner's
 // access token in the Authorization header. The service-role key stays
 // server-side here; the browser never sees it.
@@ -126,10 +128,16 @@ Deno.serve(async (req: Request) => {
         return respond(headers, { ok: false, error: invErr?.message || "invite failed" }, 400);
       }
       const uid = inv.user.id;
+      // Role: 'admin' for the clinic admin (Admin Today is their work
+      // queue); anything else stores the plain 'user' role. The DB
+      // CHECK on admin_users.role must allow 'admin' first — see
+      // role-admin.sql — otherwise this insert fails loudly here and
+      // the invite is reported as half-created, never silently fixed.
+      const role = body.role === "admin" ? "admin" : "user";
       const { error: insErr } = await sb.from("admin_users").insert({
         user_id: uid,
         display_name: displayName,
-        role: "user",
+        role,
         active: true,
       });
       if (insErr) {
