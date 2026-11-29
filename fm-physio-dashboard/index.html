@@ -2670,17 +2670,21 @@ window.EXTRA_PATIENTS = {};
 
 
 /* ================= ADMIN TODAY ================= */
-var OUTCOME_OPTIONS = ["Resolved, kept patient","Refund issued","No answer","Passed to Stuart"];
-/* Outcome options, role-aware (29 Nov 2026): the owner IS Stuart, so
-   "Passed to Stuart" is meaningless for him — his dropdown offers only
-   the three deciding outcomes. The admin escalates up to Stuart (the
-   four). A physio escalates to Admin or to Stuart (five — "Passed to
-   Admin" is the new outcome string; it is stored verbatim as
-   metadata.outcome by the same generic save path, and the Admin Today
-   inbox below lists tasks that arrive with it). Other staff keep the
-   four, as before. Falls back to the full list before access loads
-   (the login gate covers the screen) or when ACCESS is unavailable.
-   Used by every renderer that builds an outcome dropdown. */
+var OUTCOME_OPTIONS = ["Resolved","No answer","Passed to Stuart"];
+/* Outcome options, role-aware (29 Nov 2026): generic on purpose — one
+   list for EVERY task type, so no task ever shows an outcome that makes
+   no sense for it (a refund outcome in front of an API-outage task).
+   Task-specific outcomes are typed in the free-text "Or type an
+   outcome…" input, which stays. The owner IS Stuart, so "Passed to
+   Stuart" is meaningless for him — his dropdown offers only the two
+   deciding outcomes. The admin escalates up to Stuart (the three). A
+   physio escalates to Admin or to Stuart (four — "Passed to Admin" is
+   the new outcome string; it is stored verbatim as metadata.outcome
+   by the same generic save path, and the Admin Today inbox below lists
+   tasks that arrive with it). Other staff keep the three, as before.
+   Falls back to the full list before access loads (the login gate
+   covers the screen) or when ACCESS is unavailable. Used by every
+   renderer that builds an outcome dropdown. */
 function outcomeOptions(){
   if (typeof ACCESS !== "undefined" && ACCESS && ACCESS.isOwner){
     return OUTCOME_OPTIONS.filter(function(o){ return o !== "Passed to Stuart"; });
@@ -2917,6 +2921,10 @@ var urgShowN = 60;
    collapses back and resets the batch to 60. */
 var urgExpanded = false;
 var URGENT_COLLAPSED_N = 5;
+/* My Tasks urgent section collapse state (29 Nov 2026) — same pattern
+   as Admin Today above: a script-2 global so the state survives
+   re-renders and the harness can reset it. */
+var myUrgExpanded = false;
 var ptShowN = 50;
 /* ================= STATUS FILTER CHIPS ================= */
 /* Clickable status filters (28 Nov): every list page with a real,
@@ -3108,6 +3116,13 @@ function renderStatusPills(containerId, defs, counts, activeKey, onPick){
 var adminTaskFilter = "all";
 var adminKpiFilter = "all";
 var urgentChipFilter = "all";
+/* My Work filters — globals HERE (script 2), not in script 3's IIFE:
+   resetStatusFilters() + rerenderPageFilters() live in this script and
+   must see them (29 Nov 2026 IIFE-scope fix). Script 3's IIFE reads
+   these globals; it must NOT redeclare them with var, or the reset
+   would set the global while the IIFE kept its own stale value. */
+var myTaskFilter = "all";
+var myApptFilter = "all";
 var enqOutcomeFilter = "all";
 var enqBucketFilter = "all";
 var enqSourceFilter = "all";
@@ -3148,6 +3163,7 @@ function rerenderPageFilters(pg){
     else if (pg === "cancellations" && typeof renderCancellations === "function") renderCancellations();
     else if (pg === "complaints" && typeof renderComplaints === "function") renderComplaints();
     else if (pg === "my-appointments" && typeof renderMyAppts === "function") renderMyAppts();
+    else if (pg === "my-patients" && typeof renderMyPatients === "function") renderMyPatients();
     else if (pg === "my-tasks" && typeof renderMyTasks === "function") renderMyTasks();
     else if (pg === "users" && typeof window.refreshUsersDateFilter === "function") window.refreshUsersDateFilter();
   } catch (e) { /* never break navigation */ }
@@ -5455,8 +5471,9 @@ function renderMyWork(){
   renderMyPatients();
   renderMyTasks();
 }
-var myApptFilter = "all";
-var myTaskFilter = "all";
+/* myTaskFilter / myApptFilter live in script 2 (globals) — do NOT
+   redeclare them here (29 Nov 2026 IIFE-scope fix): a var here would
+   shadow the global, so script 2's reset would never reach this IIFE. */
 function renderMyAppts(){
   var un = document.getElementById("myApptUnmapped"); if (un) un.hidden = !myUnmapped();
   var card = document.getElementById("myApptCard"); if (card) card.hidden = myUnmapped();
@@ -5527,6 +5544,15 @@ function openMyPatient(cid){
   if (!p || !body || !panel) return;
   if (nameEl) nameEl.textContent = p.name;
   panel.hidden = false;
+  /* The panel sits at the BOTTOM of the 89-row list — without this the
+     click looks dead (29 Nov 2026: the history loaded fine, ~5 screens
+     below the clicked row). Same scrollIntoView pattern as Part A's
+     applyApptCardFilter. Sibling detail openers do not share it:
+     openMyApptDetail hides the list card + scrolls to top, openApptDetail
+     sits at the top of its page + scrolls to top, openMyTaskDetail hides
+     the panels + scrolls to top, openPatient is a separate page that
+     scrolls to top via showPage. */
+  if (panel.scrollIntoView) panel.scrollIntoView({behavior:"smooth", block:"start"});
   body.innerHTML = '<div class="empty-note">Loading history…</div>';
   sb.rpc("fn_patient_history", { p_contact_id: Number(cid) }).then(function(res){
     if (res.error) throw res.error;
@@ -5668,9 +5694,22 @@ function renderMyTasks(){
       if (urgEmpty) urgEmpty.classList.remove("hidden-row");
     } else {
       if (urgEmpty) urgEmpty.classList.add("hidden-row");
-      urgRowsEl.innerHTML = urgIdx.map(function(i){ return myTaskRowHTML(MY_TASKS[i], i); }).join("");
+      /* Collapsed: first 5 urgent tasks only + "Show all N urgent", so
+         the section no longer pushes the Pending list down a 63-row
+         wall (29 Nov 2026). Expanded: the full filtered list + "Show
+         less". Same pattern as Admin Today's urgent panel; N is the
+         filtered count, so the status filter keeps narrowing it. */
+      var myUrgLimit = myUrgExpanded ? urgIdx.length : Math.min(urgIdx.length, URGENT_COLLAPSED_N);
+      var myUrgHtml = urgIdx.slice(0, myUrgLimit).map(function(i){ return myTaskRowHTML(MY_TASKS[i], i); }).join("");
+      if (!myUrgExpanded && urgIdx.length > URGENT_COLLAPSED_N) myUrgHtml += '<div class="load-more-row"><button class="btn" id="myUrgShowAll">Show all ' + urgIdx.length + ' urgent</button></div>';
+      if (myUrgExpanded) myUrgHtml += '<div class="load-more-row"><button class="btn" id="myUrgShowLess">Show less</button></div>';
+      urgRowsEl.innerHTML = myUrgHtml;
       bindActionRows(urgRowsEl);
       bindMyTaskDetail(urgRowsEl);
+      var musa = document.getElementById("myUrgShowAll");
+      if (musa) musa.addEventListener("click", function(){ myUrgExpanded = true; renderMyTasks(); });
+      var musl = document.getElementById("myUrgShowLess");
+      if (musl) musl.addEventListener("click", function(){ myUrgExpanded = false; renderMyTasks(); });
     }
   }
   renderMyTasksDone();
@@ -7594,6 +7633,13 @@ if (!sb){
     }
   }).catch(function(){ showView("login"); });
 }
+/* Publish the My Work renderers globally (29 Nov 2026 IIFE-scope fix):
+   rerenderPageFilters() in script 2 calls renderMyTasks / renderMyAppts
+   / renderMyPatients by name on navigation, and typeof checks there
+   must see them. */
+window.renderMyTasks = renderMyTasks;
+window.renderMyAppts = renderMyAppts;
+window.renderMyPatients = renderMyPatients;
 })();
 
 </script>
