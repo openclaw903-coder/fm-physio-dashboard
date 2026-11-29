@@ -5321,7 +5321,7 @@ document.addEventListener("click", function(e){
       if (!rTask || rTask.done) return;
       if (!(rTask.outcome || (rTask.custom || "").trim())){
         clearSaveErr(doneBtn);
-        showWarnToast("Pehle outcome select karo ya likho");
+        showWarnToast("Please select or type an outcome first");
         return;
       }
       clearSaveErr(doneBtn);
@@ -5357,7 +5357,7 @@ document.addEventListener("click", function(e){
        permanently. */
     if (viaAdminIdx && !(a.outcome || (a.custom || "").trim())){
       clearSaveErr(doneBtn);
-      showWarnToast("Pehle outcome select karo ya likho");
+      showWarnToast("Please select or type an outcome first");
       return;
     }
     clearSaveErr(doneBtn);
