@@ -634,6 +634,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
 .page-check{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-3)}
 .page-check input{width:18px;height:18px;accent-color:var(--teal-deep);flex:none;cursor:pointer}
 .page-check input:disabled{cursor:not-allowed;opacity:.5}
+.page-check input:disabled:checked{opacity:1}
 .users-err{color:var(--red);font-size:13.5px;font-weight:700;margin:8px 0 0}
 .users-err:empty{display:none}
 .users-ok{color:var(--teal-ink);font-size:13.5px;font-weight:700;margin:8px 0 0}
@@ -1542,7 +1543,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head"><div><h2>Users &amp; Access</h2><p>Invite users, choose exactly which pages each one can see, deactivate or delete accounts. Only the owner can use this page.</p></div></div>
         <div class="panel" style="margin-bottom:22px">
           <h3>Invite a user</h3>
-          <p class="nb-note">They receive an email invite, set their own password from the link, and can only see the pages you tick. No pages are ticked by default. Choose Physio first if this login is for a physio — the physio is picked once here and their My Work pages are ticked for you. Choose Admin for the clinic admin — the operational pages are ticked for you (Admin Today is the admin's work queue and shows only to the admin).</p>
+          <p class="nb-note">They receive an email invite, set their own password from the link, and can only see the pages you tick. No pages are ticked by default. Choose Physio first if this login is for a physio — the physio is picked once here and their My Work pages are ticked for you. Choose Admin for the clinic admin — the operational pages are ticked for you (Admin Today is the admin's work queue and shows only to the admin). If the admin is also a physio, pick them under “Also a physio?” to add their My Work pages. My Work pages are ticked automatically from the physio picked — they can’t be ticked by hand.</p>
           <form id="inviteForm">
             <div class="field"><label>User type</label><div class="invite-type-row">
               <label class="type-opt"><input type="radio" name="invite-type" value="physio" /> Physio</label>
@@ -1553,7 +1554,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
               <div class="field"><label for="inviteEmail">Email</label><input type="email" id="inviteEmail" autocomplete="off" required /></div>
               <div class="field"><label for="inviteName">Display name</label><input type="text" id="inviteName" autocomplete="off" required /></div>
             </div>
-            <div class="field" id="invitePhysioRow" hidden><label for="invitePhysio">Which physio?</label><select id="invitePhysio" aria-label="Which physio"><option value="">— Choose a physio —</option></select><p class="uc-physio-note">Their My Work pages (My Appointments, My Patients, My Tasks) will show only this physio’s data.</p></div>
+            <div class="field" id="invitePhysioRow" hidden><label for="invitePhysio" id="invitePhysioLabel">Which physio?</label><select id="invitePhysio" aria-label="Which physio"><option value="">— Choose a physio —</option></select><p class="uc-physio-note">Their My Work pages (My Appointments, My Patients, My Tasks) will show only this physio’s data.</p></div>
             <div class="field"><label>Pages this user can see</label><div class="page-checks" id="invitePages"></div><div class="page-tools"><span class="pt-label">Pages:</span><button class="btn small" type="button" id="invitePagesAll">Tick all</button><button class="btn small" type="button" id="invitePagesNone">Clear all</button></div></div>
             <p class="users-err" id="inviteErr" role="alert"></p>
             <p class="users-ok" id="inviteOk" role="status"></p>
@@ -7478,10 +7479,10 @@ function userAllowedPages(u){
   else if (src && typeof src === "object") Object.keys(src).forEach(function(k){ if (src[k]) out.add(k); });
   return out;
 }
-function pageChecksHTML(namePrefix, allowedSet, disabled, excludeKeys){
+function pageChecksHTML(namePrefix, allowedSet, disabled, excludeKeys, disabledKeys){
   return PAGE_DEFS.filter(function(p){ return !excludeKeys || excludeKeys.indexOf(p.key) === -1; }).map(function(p){
     var checked = allowedSet && allowedSet.has(p.key) ? " checked" : "";
-    var dis = disabled ? " disabled" : "";
+    var dis = (disabled || (disabledKeys && disabledKeys.indexOf(p.key) !== -1)) ? " disabled" : "";
     return '<label class="page-check"><input type="checkbox" name="' + namePrefix + '" value="' + p.key + '"' + checked + dis + ' />' + esc(p.label) + '</label>';
   }).join("");
 }
@@ -7518,26 +7519,47 @@ function syncInviteTypeHighlight(){
   });
 }
 /* The invite form is user-type-first. Physio: the physio dropdown shows
-   and only the 3 My Work pages are ticked. Admin: only the 14
-   operational pages are ticked (no Owner Overview, no AI Agents, no
-   Users & Access, no My Work pages). Other staff: all grantable
-   pages, none ticked. The AI Agents checkbox is never offered at invite
-   time, for any type — AI is owner-only. Switching type resets the
-   physio selection and the ticks to that type's defaults; the typed
-   email and name are separate inputs, so they are kept. */
+   and only the 3 My Work pages are ticked (the physio is required).
+   Admin: the 14 operational pages are ticked (no Owner Overview, no AI
+   Agents, no Users & Access); the physio dropdown also shows, optional
+   — picking a physio adds the 3 My Work pages on top, clearing it
+   removes them again. Other staff: all grantable pages, none ticked.
+   The AI Agents checkbox is never offered at invite time, for any
+   type — AI is owner-only. The 3 My Work checkboxes are ALWAYS
+   disabled: their ticks are derived from the physio picked, never set
+   by hand — so an admin or other staff can never end up with My pages
+   and no physio linked (they would open an empty "No physio linked"
+   page). Switching type resets the physio selection and the ticks to
+   that type's defaults; the typed email and name are separate inputs,
+   so they are kept. */
+/* My Work ticks are derived from the physio picked in the invite form,
+   never set by hand: checked exactly when a physio is chosen. */
+function deriveInviteMyTicks(){
+  var sel = document.getElementById("invitePhysio");
+  var linked = !!(sel && sel.value !== "");
+  if (!invitePagesEl) return;
+  invitePagesEl.querySelectorAll('input[name="invite-page"]').forEach(function(c){
+    if (MY_PAGE_KEYS.indexOf(c.value) !== -1) c.checked = linked;
+  });
+}
 function renderInvitePages(){
   var type = inviteUserType();
   var row = document.getElementById("invitePhysioRow");
-  if (row) row.hidden = (type !== "physio");
+  if (row) row.hidden = (type !== "physio" && type !== "admin");
+  var lab = document.getElementById("invitePhysioLabel");
+  if (lab) lab.textContent = (type === "admin") ? "Also a physio? (optional)" : "Which physio?";
   if (type === "physio"){
     var sel = document.getElementById("invitePhysio");
     if (sel) sel.value = "";
     refreshInvitePhysioOptions();
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(MY_PAGE_KEYS), false, ["ai"]);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(MY_PAGE_KEYS), false, ["ai"], MY_PAGE_KEYS);
   } else if (type === "admin"){
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(ADMIN_PAGE_KEYS), false, ["ai"]);
+    var selA = document.getElementById("invitePhysio");
+    if (selA) selA.value = "";
+    refreshInvitePhysioOptions();
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(ADMIN_PAGE_KEYS), false, ["ai"], MY_PAGE_KEYS);
   } else {
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(), false, ["ai"]);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(), false, ["ai"], MY_PAGE_KEYS);
   }
   syncInviteTypeHighlight();
 }
@@ -7545,22 +7567,31 @@ if (invitePagesEl) renderInvitePages();
 document.querySelectorAll('input[name="invite-type"]').forEach(function(r){
   r.addEventListener("change", renderInvitePages);
 });
+/* Picking (or clearing) the physio re-derives the My Work ticks: an
+   admin linked to a physio gets the 3 My pages on top of the 14, and
+   clearing back to None takes them away again. */
+var invitePhysioSel = document.getElementById("invitePhysio");
+if (invitePhysioSel) invitePhysioSel.addEventListener("change", deriveInviteMyTicks);
 /* Invite-form Tick all / Clear all. They only touch the checkboxes
    actually rendered in #invitePages (18 in every mode — the AI Agents
    box is not rendered there and can never be ticked by Tick all;
    Physio ticks 3 by default, Admin ticks 14, Other staff ticks none).
-   Switching user type re-renders the grid via renderInvitePages, so
-   the type defaults always win. Buttons are
-   type="button" so they never submit the invite form. */
+   The 3 My Work boxes are always skipped — their ticks are derived
+   from the physio picked, so Tick all / Clear all re-derive them
+   afterwards instead of forcing them. Switching user type re-renders
+   the grid via renderInvitePages, so the type defaults always win.
+   Buttons are type="button" so they never submit the invite form. */
 var invitePagesAllBtn = document.getElementById("invitePagesAll");
 if (invitePagesAllBtn) invitePagesAllBtn.addEventListener("click", function(){
   var el = document.getElementById("invitePages");
-  if (el) el.querySelectorAll('input[type="checkbox"]').forEach(function(c){ c.checked = true; });
+  if (el) el.querySelectorAll('input[type="checkbox"]').forEach(function(c){ if (MY_PAGE_KEYS.indexOf(c.value) === -1) c.checked = true; });
+  deriveInviteMyTicks();
 });
 var invitePagesNoneBtn = document.getElementById("invitePagesNone");
 if (invitePagesNoneBtn) invitePagesNoneBtn.addEventListener("click", function(){
   var el = document.getElementById("invitePages");
-  if (el) el.querySelectorAll('input[type="checkbox"]').forEach(function(c){ c.checked = false; });
+  if (el) el.querySelectorAll('input[type="checkbox"]').forEach(function(c){ if (MY_PAGE_KEYS.indexOf(c.value) === -1) c.checked = false; });
+  deriveInviteMyTicks();
 });
 
 var usersLoadedOnce = false;
@@ -7675,6 +7706,12 @@ function renderUsersList(users){
        the row was unticked). */
     var isAdmin = (u.role === "admin");
     if (isAdmin) allowed.add("admin-today"); else allowed.delete("admin-today");
+    /* My Work ticks are derived from the physio link, never from stored
+       ticks — a user with My pages ticked but no physio linked renders
+       them unchecked, and the next Save pages stores the corrected set. */
+    if (!isOwner){
+      MY_PAGE_KEYS.forEach(function(k){ if (u.practitioner_id != null) allowed.add(k); else allowed.delete(k); });
+    }
     var name = esc(u.display_name || u.name || u.email || "User");
     var email = esc(u.email || "");
     var roleTag = isOwner ? '<span class="tag green">Owner</span>' : (isAdmin ? '<span class="tag blue">Admin</span>' : '<span class="tag blue">User</span>');
@@ -7715,7 +7752,7 @@ function renderUsersList(users){
       + head
       + '<p class="uc-pages-line">Currently can see ' + allowed.size + ' of ' + grantableN + ' pages. Untick a page to remove access, then Save pages.</p>'
       + physioRow
-      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, isAdmin ? ["ai"] : ["ai", "admin-today"]) + '</div>'
+      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, isAdmin ? ["ai"] : ["ai", "admin-today"], MY_PAGE_KEYS) + '</div>'
       + tools
       + actions
       + '<p class="users-err" data-user-err role="alert"></p>'
@@ -7776,7 +7813,9 @@ function renderUsersList(users){
   /* Physio dropdown — saves immediately on change (no separate Save
      button: the mapping is one field, not a set of ticks). The select
      is wired per render, like the tick-all buttons; the two-tap
-     confirm handler stays scoped to <button>, so it never sees this. */
+     confirm handler stays scoped to <button>, so it never sees this.
+     On a successful save the card's My Work ticks re-derive from the
+     new link (ticked when a physio is linked, unticked at None). */
   wrap.querySelectorAll("select[data-user-physio]").forEach(function(sel){
     sel.addEventListener("change", function(){
       var card = sel.closest(".user-card"); if (!card) return;
@@ -7791,6 +7830,9 @@ function renderUsersList(users){
       adminFn({ action: "set_practitioner", user_id: uid, practitioner_id: val }).then(function(){
         u.practitioner_id = val;
         sel.disabled = false;
+        card.querySelectorAll('input[type="checkbox"]').forEach(function(c){
+          if (MY_PAGE_KEYS.indexOf(c.value) !== -1) c.checked = (val != null);
+        });
         if (note) note.textContent = val == null ? "Physio link removed." : "Physio saved — their My Work pages now show only this physio’s data.";
       }).catch(function(e){
         sel.disabled = false; sel.value = prev;
@@ -7802,7 +7844,15 @@ function renderUsersList(users){
     btn.addEventListener("click", function(){
       var card = btn.closest(".user-card"); if (!card) return;
       var on = btn.hasAttribute("data-pages-all");
-      card.querySelectorAll('input[type="checkbox"]').forEach(function(c){ c.checked = on; });
+      var idx2 = parseInt(card.getAttribute("data-user-idx"), 10);
+      var u = users[idx2];
+      var linked = !!(u && u.practitioner_id != null);
+      /* My Work boxes are derived from the physio link, never forced
+         by Tick all / Clear all. */
+      card.querySelectorAll('input[type="checkbox"]').forEach(function(c){
+        if (MY_PAGE_KEYS.indexOf(c.value) !== -1) c.checked = linked;
+        else c.checked = on;
+      });
     });
   });
 }
@@ -7851,11 +7901,11 @@ if (inviteForm) inviteForm.addEventListener("submit", function(e){
   if (!name){ err.textContent = "Enter the user's display name."; return; }
   var type = inviteUserType();
   var physioId = null;
-  if (type === "physio"){
+  if (type === "physio" || type === "admin"){
     var physioSel = document.getElementById("invitePhysio");
     physioId = (physioSel && physioSel.value !== "") ? parseInt(physioSel.value, 10) : null;
-    if (physioId == null){ err.textContent = "Choose which physio this login is for."; return; }
   }
+  if (type === "physio" && physioId == null){ err.textContent = "Choose which physio this login is for."; return; }
   btn.disabled = true; btn.textContent = "Sending invite…";
   /* The Admin type stores role 'admin' (the Edge Function validates
      it); Physio and Other staff store the plain 'user' role. */
@@ -7867,9 +7917,10 @@ if (inviteForm) inviteForm.addEventListener("submit", function(e){
       renderInvitePages();
       loadUsersList();
     }
-    /* A physio invite also saves the mapping in the same flow. If the
-       mapping fails, the invite itself still went out — say so plainly
-       and point at the user card instead of pretending it saved. */
+    /* A physio invite — or an admin linked to a physio — also saves
+       the mapping in the same flow. If the mapping fails, the invite
+       itself still went out — say so plainly and point at the user
+       card instead of pretending it saved. */
     function mapFailed(msg){
       btn.disabled = false; btn.textContent = "Send invite";
       err.textContent = "Invite sent to " + email + ", but the physio could not be linked (" + msg + "). Set it from the user card below.";
@@ -7884,7 +7935,7 @@ if (inviteForm) inviteForm.addEventListener("submit", function(e){
         mapFailed((mex && mex.message) || "could not save the physio link");
       });
     }
-    if (type !== "physio"){ inviteDone(); return; }
+    if (physioId == null){ inviteDone(); return; }
     var uid = res && (res.user_id || res.userId);
     if (uid){ doMap(uid); return; }
     /* Fallback: the invite response carried no user id — find the new
