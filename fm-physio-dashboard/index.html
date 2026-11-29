@@ -1850,6 +1850,13 @@ var FILES = {};
 function kvRow(k, v){
   return '<div style="display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted);font-size:13px;font-weight:700;flex:none">'+k+'</span><span style="font-weight:700;font-size:13.5px;text-align:right">'+v+'</span></div>';
 }
+/* Left-aligned variant of kvRow, for the TASK DETAIL only: long Title /
+   Reason values start at the left and wrap naturally instead of running
+   to the right edge. The patient file ("On file" panel), appointment
+   detail and My Patients rows keep kvRow's right-aligned values. */
+function kvRowLeft(k, v){
+  return '<div style="display:flex;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted);font-size:13px;font-weight:700;flex:none">'+k+'</span><span style="font-weight:700;font-size:13.5px;text-align:left;flex:1;min-width:0">'+v+'</span></div>';
+}
 function filePanels(id, p){
   var f = FILES[id] || {seq:"None active", tasks:[]};
   var tasks = f.tasks.length ? f.tasks.map(function(t, i){
@@ -1875,20 +1882,20 @@ var currentPatientId = null;
    state), and their title in t (patient-file entries) or title. */
 function taskDetailRows(t, patientName){
   var rows = "";
-  rows += kvRow("Title", escHtml(t.t || t.title || ""));
-  rows += kvRow("Type", escHtml(t.typeLabel || t.type));
-  rows += kvRow("Status", escHtml(t.st));
+  rows += kvRowLeft("Title", escHtml(t.t || t.title || ""));
+  rows += kvRowLeft("Type", escHtml(t.typeLabel || t.type));
+  rows += kvRowLeft("Status", escHtml(t.st));
   var withText = taskWithText(t);
-  if (withText) rows += kvRow("Currently with", escHtml(withText));
-  rows += kvRow("Opened", escHtml(t.createdLabel || "—"));
-  rows += kvRow("Priority", escHtml(t.prioLabel || t.p));
-  rows += kvRow("Reason", escHtml(t.reason || "—"));
-  rows += kvRow("Department", escHtml(t.department || "—"));
-  rows += kvRow("Due", escHtml(t.due || "—"));
-  if (t.slaLabel) rows += kvRow("SLA due", escHtml(t.slaLabel));
-  if (t.completedLabel) rows += kvRow("Completed", escHtml(t.completedLabel));
+  if (withText) rows += kvRowLeft("Currently with", escHtml(withText));
+  rows += kvRowLeft("Opened", escHtml(t.createdLabel || "—"));
+  rows += kvRowLeft("Priority", escHtml(t.prioLabel || t.p));
+  rows += kvRowLeft("Reason", escHtml(t.reason || "—"));
+  rows += kvRowLeft("Department", escHtml(t.department || "—"));
+  rows += kvRowLeft("Due", escHtml(t.due || "—"));
+  if (t.slaLabel) rows += kvRowLeft("SLA due", escHtml(t.slaLabel));
+  if (t.completedLabel) rows += kvRowLeft("Completed", escHtml(t.completedLabel));
   var lateText = taskLateText(t);
-  if (lateText) rows += kvRow("Lateness", escHtml(lateText));
+  if (lateText) rows += kvRowLeft("Lateness", escHtml(lateText));
   /* Outcome: for a completed task with nothing recorded, say so
      honestly ("No outcome recorded") instead of a bare dash — task
      2588 is the live case (completed with a null outcome). For an open
@@ -1896,13 +1903,13 @@ function taskDetailRows(t, patientName){
      falls back to the completion time when no outcome_at was stored. */
   var doneNow = taskIsDone(t);
   var outVal = t.outcome || t.savedOutcome || "";
-  rows += kvRow("Outcome", escHtml(outVal || (doneNow ? "No outcome recorded" : "—")));
-  if (t.outcomeAt) rows += kvRow("Outcome time", escHtml(t.outcomeAt));
-  else if (doneNow && t.completedLabel) rows += kvRow("Outcome time", escHtml(t.completedLabel));
-  if (t.outcomeBy) rows += kvRow("Outcome by", escHtml(t.outcomeBy));
-  else if (doneNow) rows += kvRow("Outcome by", "—");
-  rows += kvRow("Patient", escHtml(patientName));
-  rows += kvRow("Linked appointment", escHtml(t.apptLabel || "No appointment linked"));
+  rows += kvRowLeft("Outcome", escHtml(outVal || (doneNow ? "No outcome recorded" : "—")));
+  if (t.outcomeAt) rows += kvRowLeft("Outcome time", escHtml(t.outcomeAt));
+  else if (doneNow && t.completedLabel) rows += kvRowLeft("Outcome time", escHtml(t.completedLabel));
+  if (t.outcomeBy) rows += kvRowLeft("Outcome by", escHtml(t.outcomeBy));
+  else if (doneNow) rows += kvRowLeft("Outcome by", "—");
+  rows += kvRowLeft("Patient", escHtml(patientName));
+  rows += kvRowLeft("Linked appointment", escHtml(t.apptLabel || "No appointment linked"));
   /* History — task_events as recorded in Supabase, newest first.
      Created / Updated / Note only: no handoff event type exists in the
      data, so nothing here claims a journey or a current holder. */
@@ -2467,6 +2474,18 @@ window.EXTRA_PATIENTS = {};
 
 /* ================= ADMIN TODAY ================= */
 var OUTCOME_OPTIONS = ["Resolved, kept patient","Refund issued","No answer","Passed to Stuart"];
+/* Outcome options, role-aware: the owner IS Stuart, so "Passed to
+   Stuart" is meaningless for him — his dropdown offers only the three
+   deciding outcomes. Everyone else (admin, physio) keeps all four.
+   Falls back to the full list before access loads (the login gate
+   covers the screen) or when ACCESS is unavailable. Used by every
+   renderer that builds an outcome dropdown. */
+function outcomeOptions(){
+  if (typeof ACCESS !== "undefined" && ACCESS && ACCESS.isOwner){
+    return OUTCOME_OPTIONS.filter(function(o){ return o !== "Passed to Stuart"; });
+  }
+  return OUTCOME_OPTIONS;
+}
 var ADMIN_ACTIONS = [];
 ADMIN_ACTIONS.forEach(function(a){ a.done=false; a.outcome=""; a.custom=""; });
 /* My Work lists — the signed-in physio's own data, built in
@@ -2519,7 +2538,7 @@ function actionRowHTML(a, kind, idx){
   if(a.pid) name = '<button class="link-btn a-patient" style="padding:0;min-height:0;text-align:left" data-patient-link="'+a.pid+'">'+escHtml(a.patient)+'</button>';
   else if(a.physio) name = '<button class="link-btn a-patient" style="padding:0;min-height:0;text-align:left" data-physio="'+escHtml(a.physio)+'" title="See '+escHtml(a.physio)+'&rsquo;s tasks">'+escHtml(a.patient)+'</button>';
   else name = '<span class="a-patient">'+escHtml(a.patient)+'</span>';
-  var opts = '<option value="">Choose outcome</option>' + OUTCOME_OPTIONS.map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
+  var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
   var canComplete = !!(a.outcome || a.custom.trim());
   /* Admin Today rows (kind admin/extra) open the shared task detail on
      click; My Tasks rows (kind my) already have their own binder, so
@@ -3292,7 +3311,7 @@ function renderOoTaskDetail(a){
   var det = document.getElementById("ooDetail"); if (!det) return;
   var patientName = a.patient || (a.pid ? "Patient" : "No contact linked");
   var idx = (ADMIN_ACTIONS || []).indexOf(a);
-  var opts = '<option value="">Choose outcome</option>' + OUTCOME_OPTIONS.map(function(o){ return '<option' + (a.outcome === o ? ' selected' : '') + '>' + o + '</option>'; }).join("");
+  var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option' + (a.outcome === o ? ' selected' : '') + '>' + o + '</option>'; }).join("");
   var backLabel = OO_DRILL_KEY != null ? "← Back to pending tasks" : "← Back to Owner Overview";
   det.innerHTML = '<button class="btn" id="ooDetailBack" style="margin-bottom:16px">' + backLabel + '</button>'
     + '<div class="panel"><h3>Task detail</h3>' + taskDetailRows(a, patientName) + '</div>'
@@ -5283,7 +5302,7 @@ if (myPatDetailClose) myPatDetailClose.addEventListener("click", function(){
    file, so there is no link out of their own pages. */
 function myTaskRowHTML(a, idx){
   var badge = a.done ? '<span class="tag green">Done</span>' : (taskOverdue(a) ? '<span class="tag red">Overdue</span>' : '<span class="tag amber">Open</span>');
-  var opts = '<option value="">Choose outcome</option>' + OUTCOME_OPTIONS.map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
+  var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
   var canComplete = !!(a.outcome || a.custom.trim());
   return '<div class="action-row" data-action-kind="my" data-action-idx="'+idx+'">'
     + '<input type="checkbox" class="act-check" aria-label="Mark complete" '+(canComplete?"":" disabled")+' />'
