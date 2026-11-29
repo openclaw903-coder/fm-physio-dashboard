@@ -182,6 +182,10 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .list-row:last-child{border-bottom:0}
 .list-row.clickable{cursor:pointer;border-radius:6px}
 .list-row.clickable:hover{background:var(--surface-3)}
+/* Enquiries by source — the row that currently filters the page
+   (29 Nov 2026 table-as-filter): same accent treatment as the
+   selected KPI / journey step. */
+.list-row.enq-src.sel{background:var(--teal-soft);outline:2px solid var(--teal-deep);outline-offset:-2px}
 .cell-main{font-weight:800;font-size:14.5px}
 .cell-sub{font-size:13px;color:var(--muted)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
@@ -1110,7 +1114,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <span class="cell-sub" id="enqRangeNote"></span>
           </div>
           <div class="toolbar"><span class="cell-sub">Source</span><div class="pills" id="enqSourcePills"></div></div>
-          <div class="toolbar"><span class="cell-sub">Outcome</span><div class="pills" id="enqOutcomePills"></div></div>
+          <div class="toolbar"><span class="cell-sub">Outcome</span><select class="select" id="enqOutcomeSelect" aria-label="Filter by outcome"></select></div>
           <h3 style="font-size:19px;margin:0 0 6px">Enquiries by source</h3>
           <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px" id="enqTableNote">New patients</p>
           <div class="list-card" style="margin-bottom:14px">
@@ -1473,9 +1477,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
         <div class="toolbar" id="myApptPillsBar"><div class="pills" id="myApptPills"></div></div>
         <div class="list-card" id="myApptCard">
-          <div class="list-head" style="grid-template-columns:1.5fr 1.2fr .8fr">
-            <span>Patient</span><span>Appointment</span><span style="text-align:right">Status</span>
-          </div>
           <div id="myApptRows"><div class="empty-note">No data yet</div></div>
           <div class="empty-note hidden-row" id="myApptEmpty">No appointments yet.</div>
         </div>
@@ -3097,6 +3098,22 @@ function topOutcomes(rows, n, keyFn){
   return { counts: c, top: top, other: other };
 }
 function fmtCount(n){ return Number(n || 0).toLocaleString("en-GB"); }
+/* Outcome filter as a <select> (29 Nov 2026) — the outcome list is
+   long (All + Booked + top 5 + Other), so pills crowded the page.
+   Same defs/counts/values the pills used; selecting re-renders.
+   Rebuilt on every render from enqOutcomeFilter, so a filter reset
+   (var back to "all" + re-render) shows All at once. onchange is
+   assigned, not added — the select element survives re-renders, so
+   addEventListener would stack a new handler on every render. */
+function renderOutcomeSelect(defs, counts){
+  var sel = document.getElementById("enqOutcomeSelect"); if (!sel) return;
+  sel.innerHTML = defs.map(function(d){
+    var n = counts[d.key] == null ? 0 : counts[d.key];
+    return '<option value="' + escHtml(d.key) + '"' + (d.key === enqOutcomeFilter ? " selected" : "") + '>' + escHtml(d.label) + " (" + fmtCount(n) + ")</option>";
+  }).join("");
+  sel.value = enqOutcomeFilter;
+  sel.onchange = function(){ enqOutcomeFilter = sel.value; renderEnquiries(); };
+}
 /* One shared chip renderer: fills a .pills container with chips
    carrying live counts, marks the active one, re-renders on click. */
 function renderStatusPills(containerId, defs, counts, activeKey, onPick){
@@ -3706,6 +3723,22 @@ var ENQ_REFERRAL = {key:"referrals", name:"Referrals", where:"Referrals live in 
 var ENQUIRIES = [];
 var FIRST_APPT = {};
 
+/* Enquiries "new patient" rule (29 Nov 2026) — Meta speed-to-lead
+   counts as a new-patient enquiry unless the linked contact already
+   had an appointment before the call. Every other source keeps the
+   old summary-text rule exactly. earliestApptByPid maps
+   String(contact_id) -> earliest starts_at date (YYYY-MM-DD); a
+   missing entry means the contact has no appointments, and an
+   unlinked interaction (pid null) has none either — both are new.
+   Dates are UTC calendar dates, the same slice the ENQUIRIES date
+   field uses. */
+function enqIsNew(src, summary, pid, dateISO, earliestApptByPid){
+  if (/new patient/i.test(summary || "")) return true;
+  if (src !== "mastl") return false;
+  var first = (pid == null) ? undefined : earliestApptByPid[pid];
+  return first == null || first >= dateISO;
+}
+
 var enqTab = "new";
 var enqSrc = null;
 function enqPatient(pid){ return PATIENTS[pid] || (window.EXTRA_PATIENTS||{})[pid] || {name: pid ? pid : "No contact linked"}; }
@@ -3936,7 +3969,13 @@ function renderEnquiries(){
     var rows = enqFiltered(s.key);
     var bk = rows.filter(function(e){ return e.booked; }).length;
     var conv = rows.length ? Math.round(bk/rows.length*100) : null;
-    return '<div class="list-row clickable enq-src" data-src="'+s.key+'" style="grid-template-columns:1.6fr .6fr .6fr .6fr .8fr 24px">'
+    /* Row click toggles the source filter on Level 1 (click again
+       clears it); the chevron still drills down to Level 2. The
+       selected row carries .sel so the active filter stays visible,
+       and it re-derives from enqSourceFilter on every render — so
+       picking the same source from the top chips highlights it too. */
+    var sel = (s.key === enqSourceFilter) ? " sel" : "";
+    return '<div class="list-row clickable enq-src' + sel + '" data-src="'+s.key+'" title="Filter by this source" style="grid-template-columns:1.6fr .6fr .6fr .6fr .8fr 24px">'
       + '<div><div class="cell-main">'+s.name+'</div></div>'
       + '<div class="num" style="font-weight:800">'+rows.length+'</div>'
       + '<div class="num">'+bk+'</div>'
@@ -3946,7 +3985,7 @@ function renderEnquiries(){
   }).join("");
   if (enqSourceFilter === "all") {
   html += ENQ_NODATA.map(function(s){
-    return '<div class="list-row clickable enq-src" data-src="'+s.key+'" style="grid-template-columns:1.6fr .6fr .6fr .6fr .8fr 24px">'
+    return '<div class="list-row clickable enq-src" data-src="'+s.key+'" title="View enquiries" style="grid-template-columns:1.6fr .6fr .6fr .6fr .8fr 24px">'
       + '<div><div class="cell-main">'+s.name+'</div><div class="cell-sub">'+s.note+'</div></div>'
       + '<div class="num" style="color:var(--muted)">—</div>'
       + '<div class="num" style="color:var(--muted)">—</div>'
@@ -3963,7 +4002,7 @@ function renderEnquiries(){
     var valid = refs.filter(function(r){ return r.status==="valid"; }).length;
     var conv = refs.length ? Math.round(valid/refs.length*100) : null;
     var sub = refs.length ? (toCheck + " to check · in Supabase") : "In Supabase · none yet";
-    html += '<div class="list-row clickable enq-src" data-src="referrals" style="grid-template-columns:1.6fr .6fr .6fr .6fr .8fr 24px">'
+    html += '<div class="list-row clickable enq-src" data-src="referrals" title="View referrals" style="grid-template-columns:1.6fr .6fr .6fr .6fr .8fr 24px">'
       + '<div><div class="cell-main">Referrals</div><div class="cell-sub">'+sub+'</div></div>'
       + '<div class="num" style="font-weight:800">'+refs.length+'</div>'
       + '<div class="num">'+valid+'</div>'
@@ -3975,14 +4014,30 @@ function renderEnquiries(){
   var wrap = document.getElementById("enqSources");
   wrap.innerHTML = html;
   wrap.querySelectorAll("[data-src]").forEach(function(row){
-    row.addEventListener("click", function(){ openEnqSource(row.getAttribute("data-src")); });
+    var key = row.getAttribute("data-src");
+    /* Chevron (>) drills down to Level 2; stopPropagation so it does
+       not also toggle the filter. The .chev guard is for the test
+       harness fake DOM, which has no real children. */
+    var chev = row.querySelector(".chev");
+    if (chev) chev.addEventListener("click", function(ev){ ev.stopPropagation(); openEnqSource(key); });
+    row.addEventListener("click", function(){ enqSrcRowClick(key); });
   });
   renderStatusPills("enqSourcePills", srcDefs, srcCounts, enqSourceFilter, function(k){ enqSourceFilter = k; renderEnquiries(); });
-  renderStatusPills("enqOutcomePills", ocDefs, ocCounts, enqOutcomeFilter, function(k){ enqOutcomeFilter = k; renderEnquiries(); });
+  renderOutcomeSelect(ocDefs, ocCounts);
   renderNotBooked(tabbed);
   if(enqSrc) renderEnqLevel2();
 }
 var enqScroll1 = 0;
+/* Table-row click on "Enquiries by source" (29 Nov 2026): the row
+   itself toggles the source filter on Level 1 (click again clears
+   it); the chevron still drills down to Level 2. Google ads and
+   Referrals have no ENQUIRIES rows to filter, so their rows stay
+   drill-down-only. */
+function enqSrcRowClick(key){
+  if (key === "googleads" || key === "referrals"){ openEnqSource(key); return; }
+  enqSourceFilter = (enqSourceFilter === key) ? "all" : key;
+  renderEnquiries();
+}
 function openEnqSource(key){
   enqScroll1 = window.scrollY || window.pageYOffset || 0;
   enqSrc = key;
@@ -5969,12 +6024,25 @@ function applyLiveData(data){
   CONV_DATE = {};
   (lists.interactions || []).forEach(function(x){ CONV_DATE["int-" + x.id] = (x.created_at || "").slice(0,10); });
 
+  /* Earliest appointment date per contact (UTC calendar date), for
+     the Enquiries "Meta = new" rule below. Built HERE, before the
+     ENQUIRIES rows — FIRST_APPT is built later in this function and
+     is still stale at this point, so it must not be used here. */
+  var earliestApptByPid = {};
+  (lists.appts || []).forEach(function(a){
+    if (!a || a.contact_id == null) return;
+    var d = (a.starts_at || "").slice(0,10);
+    if (!d) return;
+    var k = String(a.contact_id);
+    if (earliestApptByPid[k] == null || d < earliestApptByPid[k]) earliestApptByPid[k] = d;
+  });
+
   ENQUIRIES = (lists.interactions || []).map(function(x){
     var prov = String(x.provider || "").toLowerCase();
     var src = prov === "vapi" ? "chat" : (prov === "assistant" ? "mastl" : (x.direction === "outbound" ? "reactivation" : "afterhours"));
     return { id: "q" + x.id, pid: pidOf(x.contact_id), src: src, date: (x.created_at || "").slice(0,10),
       when: fmtWhen(x.created_at), ts: x.created_at || "",
-      booked: x.outcome === "appointment_booked", isNew: /new patient/i.test(x.summary || ""),
+      booked: x.outcome === "appointment_booked", isNew: enqIsNew(src, x.summary, pidOf(x.contact_id), (x.created_at || "").slice(0,10), earliestApptByPid),
       outcome: stripMarkup(humanize(x.outcome || "")), tag: outcomeTag(x.outcome), reason: stripMarkup(x.summary || "") };
   });
 
