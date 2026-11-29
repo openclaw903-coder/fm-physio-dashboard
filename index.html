@@ -998,17 +998,18 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head">
           <div><h2>Appointments</h2></div>
         </div>
+        <div id="apptDetail" hidden></div>
         <div class="kpis kpis-5">
-          <div class="kpi"><div class="k-label">Today</div><div class="k-value num" id="apToday">—</div><div class="k-sub">Appointments dated today</div></div>
-          <div class="kpi"><div class="k-label">Processed</div><div class="k-value num" id="apProcessed">—</div></div>
-          <div class="kpi"><div class="k-label">Cancelled</div><div class="k-value num" id="apCancelled">—</div></div>
-          <div class="kpi"><div class="k-label">Pending</div><div class="k-value num" id="apPending">—</div></div>
-          <div class="kpi"><div class="k-label">No-shows (DNA)</div><div class="k-value num" id="apMissed">—</div><div class="k-sub" id="apMissedSub"></div></div>
+          <button class="kpi kpi-link" data-appt-card="today"><div class="k-label">Today</div><div class="k-value num" id="apToday">—</div><div class="k-sub">Appointments dated today</div></button>
+          <button class="kpi kpi-link" data-appt-card="processed"><div class="k-label">Processed</div><div class="k-value num" id="apProcessed">—</div></button>
+          <button class="kpi kpi-link" data-appt-card="cancelled"><div class="k-label">Cancelled</div><div class="k-value num" id="apCancelled">—</div></button>
+          <button class="kpi kpi-link" data-appt-card="pending"><div class="k-label">Pending</div><div class="k-value num" id="apPending">—</div></button>
+          <button class="kpi kpi-link" data-appt-card="missed"><div class="k-label">No-shows (DNA)</div><div class="k-value num" id="apMissed">—</div><div class="k-sub" id="apMissedSub"></div></button>
         </div>
         <div class="kpis kpis-3">
-          <div class="kpi"><div class="k-label">Paid</div><div class="k-value num" id="apDepPaid">—</div><div class="k-sub">all time</div></div>
-          <div class="kpi"><div class="k-label">Slot released</div><div class="k-value num" id="apDepReleased">—</div><div class="k-sub">all time</div></div>
-          <div class="kpi"><div class="k-label">Not paid</div><div class="k-value num" id="apDepNotPaid">—</div><div class="k-sub">all time</div></div>
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Paid</div><div class="k-value num" id="apDepPaid">—</div><div class="k-sub">all time</div></button>
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Slot released</div><div class="k-value num" id="apDepReleased">—</div><div class="k-sub">all time</div></button>
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Not paid</div><div class="k-value num" id="apDepNotPaid">—</div><div class="k-sub">all time</div></button>
         </div>
         <div class="toolbar">
           <div class="pills" id="apptPills">
@@ -1454,6 +1455,12 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div class="task-group-label" style="color:var(--red)">Needs action</div>
           <div id="adminAllTasks"><div class="empty-note">No data yet</div></div>
         </div>
+
+        <div class="panel" style="margin-top:22px">
+          <div class="panel-head"><h3>Passed to Admin</h3><span class="tag blue" id="passedAdminCount"></span></div>
+          <div class="cell-sub" style="margin-bottom:10px">Tasks physios passed up for the admin · all time</div>
+          <div id="passedToAdminList"><div class="empty-note">No data yet</div></div>
+        </div>
       </section>
 
       <!-- ======== MY APPOINTMENTS ======== -->
@@ -1752,8 +1759,6 @@ function applySidebarAccess(){
 </script>
 <script>
 var CHEV = '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>';
-var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></svg>';
-var PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 
 /* ================= DATE FILTER (global, every page) ================= */
 /* Anchor "today" is Wed 25 Nov 2026 — the live snapshot date, as shown in the top bar. */
@@ -1785,7 +1790,6 @@ var LAST_ISO = {};
 /* Dates per conversation from the live snapshot (match the "when" labels). */
 var CONV_DATE = {};
 
-function wave(){ var h=[8,14,20,11,17,22,13,18,9,15,21,12,16,10,19,14,8,13]; var s='<span class="wave" aria-hidden="true">'; for(var i=0;i<h.length;i++) s+='<i style="height:'+h[i]+'px"></i>'; return s+'</span>'; }
 function fmtDur(s){ var m=Math.floor(s/60), r=s%60; return m+":"+(r<10?"0":"")+r; }
 
 /* Live rows: all contacts. Per-contact counts and history come from the full
@@ -1927,7 +1931,121 @@ function taskDetailRows(t, patientName){
     }).join("");
   }
   rows += '</div>';
+  /* Calls & chats — the patient's full comms history, newest first.
+     Transcript / recording load on demand per row (see the shared
+     comms block below); a row with no provider record says so. */
+  rows += commsSectionHTML(t);
   return rows;
+}
+/* ============ CALLS & CHATS — TRANSCRIPT + RECORDING (29 Nov 2026) ==
+   ONE shared path, used by the task detail, the patient file timeline,
+   the patient file Call/Chat history sections, and the inline
+   conversation view — never a second copy:
+   - Rows come from CONVERSATIONS (Supabase interactions, newest first).
+   - Transcript / recording load ON DEMAND per row, via the ai-costs
+     Edge Function's call_detail action (aiCostsFnPost): the function
+     calls Retell/Vapi with the Vault keys server-side and returns the
+     transcript + a fresh recording URL. The browser NEVER calls
+     Retell/Vapi directly and NEVER sees a key.
+   - Voice rows render the transcript text + a real <audio> player on
+     the fresh recording URL. Chat rows render the full message list.
+   - When the provider no longer holds the record (Vapi keeps 14 days),
+     the row says so honestly and keeps the stored summary — nothing
+     is invented. */
+var COMMS_DETAIL_CACHE = {};
+function commsForContact(pid){
+  if (pid == null || pid === "") return [];
+  return (typeof CONVERSATIONS !== "undefined" ? CONVERSATIONS : []).filter(function(c){ return String(c.pid) === String(pid); }).sort(function(a, b){ return (a.ts || "") < (b.ts || "") ? 1 : ((a.ts || "") > (b.ts || "") ? -1 : 0); });
+}
+function commsRowHTML(c, hostPrefix){
+  var label = (c.kind === "voice" ? "Call" : "Chat") + " · " + (c.provider || "") + " · " + (c.when || "");
+  var dur = (c.kind === "voice" && c.duration) ? " · " + fmtDur(c.duration) : "";
+  var sum = c.summary ? '<div style="color:var(--muted);font-weight:400">' + escHtml(c.summary) + '</div>' : "";
+  var tag = c.tagLabel ? '<div class="cell-sub">' + escHtml(c.tagLabel) + '</div>' : "";
+  return '<div class="list-row clickable" data-comms-toggle="' + c.id + '" data-comms-host="' + hostPrefix + c.id + '" role="button" tabindex="0" title="Open transcript / recording"><div><div class="cell-main">' + escHtml(label) + dur + '</div>' + tag + sum + '</div></div>'
+    + '<div id="' + hostPrefix + c.id + '" hidden></div>';
+}
+function commsSectionHTML(t){
+  var list = commsForContact(t.pid);
+  var html = '<div style="margin-top:14px"><div style="font-weight:800;font-size:13px;margin-bottom:6px">Calls &amp; chats</div>';
+  if (!list.length) return html + '<div class="empty-note">No calls or chats on file for this patient.</div></div>';
+  html += list.map(function(c){ return commsRowHTML(c, "comms-task-"); }).join("");
+  return html + '</div>';
+}
+function fetchCallDetail(c){
+  if (!c || !c.callId) return Promise.resolve({ ok: false, error: "no_id", message: "No provider reference for this conversation." });
+  var body = c.kind === "voice"
+    ? { action: "call_detail", provider: String(c.provider || "").toLowerCase(), provider_call_id: c.callId }
+    : { action: "call_detail", provider: "vapi", chat_id: c.callId };
+  if (typeof aiCostsFnPost !== "function") return Promise.resolve({ ok: false, error: "unavailable", message: "Transcript service is not loaded — refresh and try again." });
+  return aiCostsFnPost(body).then(function(res){
+    if (res && res.data && typeof res.data === "object") return res.data;
+    return { ok: false, error: "bad_response", message: "Transcript service returned nothing usable — try again." };
+  }).catch(function(){ return { ok: false, error: "network", message: "Could not reach the transcript service — try again." }; });
+}
+function commsDetailHTML(c, d){
+  if (!d || !d.ok){
+    var msg = (d && d.message) ? d.message : "Transcript not available.";
+    var extra = (d && d.error === "expired") ? " The provider only keeps 14 days of history." : "";
+    return '<div class="empty-note">' + escHtml(msg + extra) + (c && c.summary ? " Summary: " + escHtml(c.summary) : "") + '</div>';
+  }
+  var html = "";
+  if (d.kind === "voice"){
+    if (d.recording_url) html += '<audio controls preload="none" src="' + escHtml(d.recording_url) + '" style="width:100%;margin:8px 0"></audio>';
+    else html += '<div class="empty-note">No recording available.</div>';
+    if (d.transcript) html += '<div style="white-space:pre-wrap;font-size:13px">' + escHtml(d.transcript) + '</div>';
+    else if (d.messages && d.messages.length) html += '<div style="white-space:pre-wrap;font-size:13px">' + escHtml(d.messages.map(function(m){ return (m.role === "agent" || m.role === "assistant" ? "Agent" : "Caller") + ": " + m.content; }).join("\n")) + '</div>';
+    else html += '<div class="empty-note">No transcript available.</div>';
+  } else {
+    if (d.messages && d.messages.length) html += '<div class="chat-body">' + d.messages.map(function(m){ return '<div class="bubble ' + (m.role === "assistant" || m.role === "agent" ? "ai" : "pt") + '"><div class="b-who">' + escHtml(m.role === "assistant" || m.role === "agent" ? "Assistant" : "Patient") + '</div>' + escHtml(m.content) + '</div>'; }).join("") + '</div>';
+    else html += '<div class="empty-note">No chat transcript available.</div>';
+  }
+  return html;
+}
+function loadCommsInto(hostId, c){
+  var host = document.getElementById(hostId);
+  if (!host || !c) return;
+  if (COMMS_DETAIL_CACHE[c.id]){ host.innerHTML = commsDetailHTML(c, COMMS_DETAIL_CACHE[c.id]); host.hidden = false; return; }
+  host.innerHTML = '<div class="empty-note">Loading transcript…</div>'; host.hidden = false;
+  fetchCallDetail(c).then(function(d){
+    COMMS_DETAIL_CACHE[c.id] = d;
+    var h = document.getElementById(hostId);
+    if (h) h.innerHTML = commsDetailHTML(c, d);
+  });
+}
+function toggleCommsDetail(cid, hostId){
+  var host = document.getElementById(hostId);
+  if (!host) return;
+  if (!host.hidden){ host.hidden = true; return; }
+  var c = null;
+  (typeof CONVERSATIONS !== "undefined" ? CONVERSATIONS : []).forEach(function(x){ if (x.id === cid) c = x; });
+  if (!c){ host.innerHTML = '<div class="empty-note">No conversation linked.</div>'; host.hidden = false; return; }
+  loadCommsInto(hostId, c);
+}
+/* One delegated listener (survives every re-render): any row or button
+   carrying data-comms-toggle expands its transcript / player in place. */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var row = t.closest("[data-comms-toggle]");
+  if (!row) return;
+  toggleCommsDetail(row.getAttribute("data-comms-toggle"), row.getAttribute("data-comms-host"));
+});
+/* Patient file Call history + Chat history panels (29 Nov 2026) — two
+   separate sections below the History panel, each newest first. Rows
+   are the same shared comms rows as the task detail (same toggle, same
+   on-demand transcript / player). */
+function patientCommsSectionsHTML(pid){
+  var list = commsForContact(pid);
+  function section(title, kind, emptyText, prefix){
+    var rows = list.filter(function(c){ return c.kind === kind; });
+    var html = '<div class="panel" style="margin-top:14px"><h3>' + title + '</h3>';
+    if (!rows.length) return html + '<div class="empty-note">' + emptyText + '</div></div>';
+    html += rows.map(function(c){ return commsRowHTML(c, prefix); }).join("");
+    return html + '</div>';
+  }
+  return section("Call history", "voice", "No calls on file.", "comms-call-")
+    + section("Chat history", "web", "No chats on file.", "comms-chat-");
 }
 function openTaskDetail(patientId, taskIdx){
   var p = PATIENTS[patientId] || (window.EXTRA_PATIENTS||{})[patientId]; if(!p) return;
@@ -1990,6 +2108,44 @@ function closeMyApptDetail(){
   var det = document.getElementById("myApptDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
   var card = document.getElementById("myApptCard"); if (card) card.hidden = !ACCESS.isOwner && ACCESS.practitionerId == null;
   window.scrollTo({top:0});
+}
+/* Appointments page detail — opened from a row on the Appointments list
+   (29 Nov 2026). Same row set as My Appointments (openMyApptDetail),
+   read from APPOINTMENTS, so the owner and the physios see the same
+   facts. Deposit and payment show "Not recorded" when Supabase holds
+   nothing for them — never invented. The patient name is a link to the
+   patient file; Back hides the detail and returns to the list. */
+function openApptDetail(apptId){
+  var a = null;
+  APPOINTMENTS.forEach(function(x){ if (String(x.id) === String(apptId)) a = x; });
+  if (!a) return;
+  var det = document.getElementById("apptDetail"); if (!det) return;
+  var rows = "";
+  var patCell = a.pid ? '<button class="link-btn" style="padding:0;min-height:0" data-patient-link="' + a.pid + '">' + escHtml(a.patient || "Patient") + '</button>' : escHtml(a.patient || "No contact linked");
+  rows += kvRow("Patient", patCell);
+  rows += kvRow("When", escHtml(a.label));
+  if (a.endsLabel) rows += kvRow("Ends", escHtml(a.endsLabel));
+  rows += kvRow("Status", escHtml(humanize(a.status)));
+  rows += kvRow("Practitioner", escHtml(a.physio));
+  rows += kvRow("Type", escHtml(a.typeName));
+  rows += kvRow("Source", escHtml(a.source || "—"));
+  if (a.ref) rows += kvRow("Reference", escHtml(a.ref));
+  if (a.status === "cancelled"){
+    rows += kvRow("Cancellation reason", escHtml(a.cancelReason || "—"));
+    if (a.cancelDate) rows += kvRow("Cancelled on", escHtml(a.cancelDate));
+    if (a.cancelCat) rows += kvRow("Cancellation category", escHtml(a.cancelCat));
+    if (a.cancelClass) rows += kvRow("Cancellation class", escHtml(a.cancelClass));
+  }
+  rows += kvRow("Deposit status", escHtml(a.deposit || "Not recorded"));
+  rows += kvRow("Payment outcome", escHtml(a.charge || "Not recorded"));
+  det.innerHTML = '<button class="btn" id="apptDetailBack" style="margin-bottom:16px">← Back to Appointments</button><div class="panel"><h3>Appointment detail</h3>' + rows + '</div>';
+  det.hidden = false;
+  document.getElementById("apptDetailBack").addEventListener("click", closeApptDetail);
+  bindPatientClicks(det);
+  window.scrollTo({top:0});
+}
+function closeApptDetail(){
+  var det = document.getElementById("apptDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
 }
 /* AI Agents booked-patients full view — opened from a card's
    "Booked patients (N)" button. Same in-page detail pattern as
@@ -2083,15 +2239,22 @@ function closeMyTaskDetail(){
 }
 
 /* ================= PATIENT PROFILE ================= */
+/* Recording box — REAL player, loaded on demand (29 Nov 2026). The old
+   box only toggled a "playing" class and swapped PLAY/PAUSE icons: no
+   audio ever played, and the transcript line was always empty
+   (CONVERSATIONS carries no transcript text). Now the button fetches
+   the provider record via call_detail (the same shared path as the
+   task detail) and swaps in a real <audio> player + transcript. A
+   chat row has no recording — its button opens the full chat. */
 function recBox(c){
-  if(!c.rec) return '<div class="rec-box"><div class="rec-sub">No recording reference · Transcript: '+escHtml(c.tr)+'</div></div>';
-  return '<div class="rec-box"><div class="rec-row">'
-    + '<button class="play-btn" data-play aria-label="Play recording">'+PLAY+'</button>'
-    + wave()
+  if(!c.callId) return '<div class="rec-box"><div class="rec-sub">No provider reference · '+escHtml(c.summary || "")+'</div></div>';
+  var btnLabel = c.kind === "voice" ? "Play recording & transcript" : "Open full chat";
+  return '<div class="rec-box" data-comms-box="'+c.id+'"><div class="rec-row">'
+    + '<button class="btn small primary" data-comms-toggle="'+c.id+'" data-comms-host="comms-tl-'+c.id+'">'+btnLabel+'</button>'
     + '<div class="rec-meta"><div class="rec-title">Recording · '+escHtml(c.provider)+'</div>'
-    + '<div class="rec-sub">'+fmtDur(c.duration)+' · '+escHtml(c.rec)+'</div></div>'
+    + '<div class="rec-sub">'+(c.duration ? fmtDur(c.duration)+' · ' : '')+escHtml(c.when || "")+'</div></div>'
     + '</div>'
-    + '<div class="rec-note">Transcript: '+escHtml(c.tr)+'</div></div>';
+    + '<div id="comms-tl-'+c.id+'" hidden></div></div>';
 }
 function openPatient(id){
   var p = PATIENTS[id] || (window.EXTRA_PATIENTS||{})[id]; if(!p) return;
@@ -2131,26 +2294,34 @@ function openPatient(id){
     + '<div class="ph-stat"><div class="v num">'+p.interactions+'</div><div class="l">Calls / chats</div></div>'
     + '<div class="ph-stat"><div class="v num">'+p.openTasks+'</div><div class="l">Open tasks</div></div></div></div>'
     + '<div class="panel"><h3>History</h3><div class="timeline">'+tl+'</div></div>'
+    + patientCommsSectionsHTML(id)
     + '<div id="inlineChat" style="margin-top:14px"></div>'
     + filePanels(id, p);
   document.querySelectorAll("#profileWrap .tl-item").forEach(function(item){
     var head = item.querySelector(".tl-head");
-    if(head) head.addEventListener("click", function(){ item.classList.toggle("open"); });
+    if(head) head.addEventListener("click", function(){
+      var opening = !item.classList.contains("open");
+      item.classList.toggle("open");
+      /* Opening a timeline interaction row brings the recording up
+         (29 Nov 2026): load its transcript / player into the row's
+         recBox host. Cached after the first load, so re-opening is
+         instant and never re-fetches. */
+      if (opening){
+        var box = item.querySelector("[data-comms-box]");
+        if (box){
+          var cid = box.getAttribute("data-comms-box");
+          var c = null;
+          (typeof CONVERSATIONS !== "undefined" ? CONVERSATIONS : []).forEach(function(x){ if (x.id === cid) c = x; });
+          if (c) loadCommsInto("comms-tl-" + cid, c);
+        }
+      }
+    });
   });
   document.querySelectorAll("#profileWrap [data-conv-open]").forEach(function(btn){
     btn.addEventListener("click", function(e){ e.stopPropagation(); showInlineConversation(btn.getAttribute("data-conv-open")); });
   });
   document.querySelectorAll("#profileWrap [data-no-conv]").forEach(function(btn){
     btn.addEventListener("click", function(e){ e.stopPropagation(); btn.closest(".tl-item").classList.add("open"); });
-  });
-  document.querySelectorAll("#profileWrap [data-play]").forEach(function(btn){
-    btn.addEventListener("click", function(e){
-      e.stopPropagation();
-      var box = btn.closest(".rec-box");
-      var on = box.classList.toggle("playing");
-      btn.innerHTML = on ? PAUSE : PLAY;
-      btn.setAttribute("aria-label", on ? "Pause recording" : "Play recording");
-    });
   });
   document.querySelectorAll("#profileWrap [data-task-detail]").forEach(function(el){
     el.addEventListener("click", function(){ openTaskDetail(currentPatientId, parseInt(el.getAttribute("data-task-detail"), 10)); });
@@ -2321,7 +2492,11 @@ function renderAppts(more){
   matches.slice(0, apptShowN).forEach(function(a){
     var p = a.pid ? PATIENTS[a.pid] : null;
     var nm = p ? escHtml(p.name) : "No contact linked";
-    var attrs = p ? ' clickable" data-patient="'+a.pid+'"' : '"';
+    /* Rows open the APPOINTMENT detail (29 Nov 2026), not the patient
+       file — the patient file is one click away from inside the detail
+       (patient name link). The detail renderer is openApptDetail below,
+       the same row set as My Appointments. */
+    var attrs = ' clickable" data-appt-detail="'+a.id+'" role="button" tabindex="0" title="Open appointment detail"';
     /* Reason column — shared rule (apptReasonCell): cancelled and missed
        rows show the stored reason or "No reason given"; processed and
        pending rows show "—". */
@@ -2342,7 +2517,13 @@ function renderAppts(more){
   }
   var ac = document.getElementById("apptCount");
   if(ac) ac.textContent = shown ? ("Showing 1\u2013"+visible+" of "+shown+" \u00b7 "+rangeText()) : ("0 shown \u00b7 "+rangeText());
-  bindPatientClicks(wrap);
+  bindApptDetailClicks(wrap);
+}
+function bindApptDetailClicks(scope){
+  (scope||document).querySelectorAll("[data-appt-detail]").forEach(function(el){
+    el.addEventListener("click", function(){ openApptDetail(el.getAttribute("data-appt-detail")); });
+    el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); openApptDetail(el.getAttribute("data-appt-detail")); } });
+  });
 }
 document.getElementById("apptMoreBtn").addEventListener("click", function(){ apptShowN += 120; renderAppts(true); });
 document.querySelectorAll("#apptPills .pill").forEach(function(b){
@@ -2353,6 +2534,34 @@ document.querySelectorAll("#apptPills .pill").forEach(function(b){
 });
 document.getElementById("physioFilter").addEventListener("change", function(){ renderAppts(); });
 renderAppts();
+
+/* Appointments KPI cards are filters, not decoration (29 Nov 2026):
+   Today sets the GLOBAL date filter to Today and the status pill to
+   All; a status card sets the matching status pill (the date range is
+   left alone). The deposit cards are event counts from
+   vw_journey_metrics_plus, not appointments — appointments carry no
+   payment status in Supabase — so they navigate to Payments instead
+   (data-goto="payments" on the markup, handled by the existing
+   [data-goto] listener). No filtering logic is duplicated here: the
+   pills and the date filter do the work, exactly as their own clicks. */
+function applyApptCardFilter(kind){
+  if (kind === "today"){
+    document.querySelectorAll("#apptPills .pill").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-appt") === "all"); });
+    document.querySelectorAll("#datePills .pill").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-range") === "today"); });
+    var rb = document.getElementById("rangeBtn"); if (rb) rb.classList.remove("active");
+    if (typeof closeCal === "function") closeCal();
+    DATE_STATE.preset = "today";
+    applyDateFilter();
+  } else {
+    document.querySelectorAll("#apptPills .pill").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-appt") === kind); });
+    renderAppts();
+  }
+  var list = document.getElementById("apptList");
+  if (list && list.scrollIntoView) list.scrollIntoView({behavior:"smooth", block:"start"});
+}
+document.querySelectorAll("[data-appt-card]").forEach(function(b){
+  b.addEventListener("click", function(){ applyApptCardFilter(b.getAttribute("data-appt-card")); });
+});
 
 /* ================= PROGRESS LIST ================= */
 /* Was an IIFE that ran ONCE at page load from PATIENTS before the live
@@ -2421,7 +2630,11 @@ searchBox.addEventListener("input", function(e){
    No transcript text is stored, so no chat turns are shown. */
 var CONVERSATIONS = [];
 
-/* Inline conversation — opens inside the patient file (no separate page). */
+/* Inline conversation — opens inside the patient file (no separate page).
+   Transcript / recording come from the SAME shared comms path as the
+   task detail (call_detail, on demand): the old version rendered
+   c.turns, which applyLiveData always leaves empty, and a fake play
+   button — so it showed an empty chat pane. */
 function showInlineConversation(cid){
   var host = document.getElementById("inlineChat");
   if(!host) return;
@@ -2429,42 +2642,20 @@ function showInlineConversation(cid){
   CONVERSATIONS.forEach(function(x){ if(x.id===cid) c = x; });
   if(!c){ host.innerHTML = '<div class="panel"><h3>Conversation</h3><div class="empty-note">No conversation linked.</div></div>'; return; }
   var p = PATIENTS[c.pid] || (window.EXTRA_PATIENTS||{})[c.pid] || {name:"Patient", initials:"", av:""};
-  var bubbles = c.turns.map(function(t){
-    var who = t.who==="ai" ? "ai" : "pt";
-    var label = t.who==="ai" ? c.agent : (p.name||"Patient").split(" ")[0];
-    return '<div class="bubble '+who+'"><div class="b-who">'+escHtml(label)+'</div>'+escHtml(t.text)+'</div>';
-  }).join("");
-  var recHtml = "";
-  if(c.kind==="voice" && c.rec){
-    recHtml = '<div class="rec-box"><div class="rec-row">'
-      + '<button class="play-btn" data-play aria-label="Play recording">'+PLAY+'</button>'
-      + wave()
-      + '<div class="rec-meta"><div class="rec-title">Recording</div>'
-      + '<div class="rec-sub">'+fmtDur(c.duration)+' \u00b7 '+escHtml(c.rec)+'</div></div>'
-      + '</div>'
-      + '</div>';
-  }
   host.innerHTML = '<div class="chat-pane">'
     + '<div class="chat-head"><span class="avatar '+p.av+'">'+p.initials+'</span>'
     + '<div class="ch-main"><div class="row-title">Conversation \u00b7 '+escHtml(p.name)+' <span class="tag '+c.tagCls+'">'+escHtml(c.tagLabel)+'</span></div>'
     + '<div class="row-sub">'+escHtml(c.agent)+' \u00b7 '+c.when+'</div></div>'
     + '<button class="btn small" id="inlineChatClose">Close</button></div>'
-    + '<div class="chat-body">'+bubbles+'</div>'
+    + '<div id="comms-inline-'+c.id+'"><div class="empty-note">Loading transcript…</div></div>'
     + '<div class="chat-meta">'
     + '<div class="cm-row"><b>Summary:</b> '+escHtml(c.summary)+'</div>'
     + '<div class="cm-row"><b>AI reason:</b> '+escHtml(c.reason)+'</div>'
     + '<div class="cm-row"><b>Outcome:</b> '+escHtml(c.tagText)+'</div>'
-    + recHtml + '</div></div>';
+    + '</div></div>';
   var closeBtn = document.getElementById("inlineChatClose");
   if(closeBtn) closeBtn.addEventListener("click", function(){ host.innerHTML = ""; });
-  host.querySelectorAll("[data-play]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var box = btn.closest(".rec-box");
-      var on = box.classList.toggle("playing");
-      btn.innerHTML = on ? PAUSE : PLAY;
-      btn.setAttribute("aria-label", on ? "Pause recording" : "Play recording");
-    });
-  });
+  loadCommsInto("comms-inline-" + c.id, c);
   if(host.scrollIntoView) host.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
@@ -2474,15 +2665,22 @@ window.EXTRA_PATIENTS = {};
 
 /* ================= ADMIN TODAY ================= */
 var OUTCOME_OPTIONS = ["Resolved, kept patient","Refund issued","No answer","Passed to Stuart"];
-/* Outcome options, role-aware: the owner IS Stuart, so "Passed to
-   Stuart" is meaningless for him — his dropdown offers only the three
-   deciding outcomes. Everyone else (admin, physio) keeps all four.
-   Falls back to the full list before access loads (the login gate
-   covers the screen) or when ACCESS is unavailable. Used by every
-   renderer that builds an outcome dropdown. */
+/* Outcome options, role-aware (29 Nov 2026): the owner IS Stuart, so
+   "Passed to Stuart" is meaningless for him — his dropdown offers only
+   the three deciding outcomes. The admin escalates up to Stuart (the
+   four). A physio escalates to Admin or to Stuart (five — "Passed to
+   Admin" is the new outcome string; it is stored verbatim as
+   metadata.outcome by the same generic save path, and the Admin Today
+   inbox below lists tasks that arrive with it). Other staff keep the
+   four, as before. Falls back to the full list before access loads
+   (the login gate covers the screen) or when ACCESS is unavailable.
+   Used by every renderer that builds an outcome dropdown. */
 function outcomeOptions(){
   if (typeof ACCESS !== "undefined" && ACCESS && ACCESS.isOwner){
     return OUTCOME_OPTIONS.filter(function(o){ return o !== "Passed to Stuart"; });
+  }
+  if (typeof ACCESS !== "undefined" && ACCESS && ACCESS.practitionerId != null){
+    return OUTCOME_OPTIONS.concat(["Passed to Admin"]);
   }
   return OUTCOME_OPTIONS;
 }
@@ -3087,6 +3285,24 @@ function renderAdmin(){
     return '<div class="list-row" style="grid-template-columns:1fr .7fr .7fr"><div>'+nameCell+'</div><div class="num">'+p.r+'</div><div class="num" style="text-align:right;'+(p.c<p.r?"color:var(--red);font-weight:800":"")+'">'+p.c+'</div></div>';
   }).join("") : '<div class="empty-note">No tasks recorded this week.</div>';
   bindPhysioClicks(document.getElementById("physioWeek"));
+
+  /* Passed to Admin inbox (29 Nov 2026) — completed tasks physios
+     escalated to the admin (metadata.outcome "Passed to Admin"),
+     newest first, ALL TIME (mirrors the owner's "Needs your decision"
+     list, which is also all-time — the date filter does not apply).
+     Rows are the same read-only completed rows as the bottom list, so
+     a click opens the same task detail with History. */
+  var passedAdmin = passedToAdminTasks();
+  var paHost = document.getElementById("passedToAdminList");
+  if (paHost){
+    paHost.innerHTML = passedAdmin.length
+      ? passedAdmin.slice(0, 60).map(function(a){ return adminDoneRowHTML(a, "completed"); }).join("") + (passedAdmin.length > 60 ? '<div class="load-more-row"><span class="cell-sub">Showing 60 of ' + passedAdmin.length + '</span></div>' : "")
+      : '<div class="empty-note">Nothing passed to Admin.</div>';
+    bindPatientClicks(paHost);
+    bindAdminTaskDetail(paHost);
+  }
+  var paCount = document.getElementById("passedAdminCount");
+  if (paCount) paCount.textContent = passedAdmin.length ? (passedAdmin.length + " passed up") : "";
 }
 function renderAdminCountsOnly(){
   /* Update only the KPI boxes + journey — never re-render the rows while typing. */
@@ -3153,6 +3369,15 @@ function ownerDecisionReason(a){
   if (a.type === "complaint") return "Complaint";
   if (a.type === "refund") return "Refund";
   return "";
+}
+/* Passed to Admin inbox derivation — pure, so the harness can test it:
+   completed tasks physios escalated to the admin (metadata.outcome
+   "Passed to Admin"), newest first, all time. Mirrors the owner's
+   "Needs your decision" list, which is also all-time. */
+function passedToAdminTasks(){
+  var out = (typeof COMPLETED_TASKS !== "undefined" ? COMPLETED_TASKS : []).filter(function(t){ return t.savedOutcome === "Passed to Admin"; });
+  out.sort(function(x, y){ var dx = x.doneISO || x.createdAt || ""; var dy = y.doneISO || y.createdAt || ""; return dx < dy ? 1 : (dx > dy ? -1 : 0); });
+  return out;
 }
 /* Which person/team an open task sits with, from the backend routing
    truth only. A "Physiotherapy team" task splits by the patient's
@@ -5074,11 +5299,11 @@ function fetchAll(){
     gated(["patients","overview","owner-overview","enquiries","dnc","admin-today"], function(){ return listAll("contacts","id,first_name,last_name,email,phone_e164,dnc,human_takeover,ghl_contact_id,practicehub_patient_id,created_at","created_at",false).then(function(d){ lists.contacts = d; }); }, function(d){ lists.contacts = d; }),
     gated(["admin-today","overview","owner-overview","team","complaints"], function(){ return listAll("tasks",TASK_COLS,"created_at",false).then(function(d){ lists.tasks = d; }); }, function(d){ lists.tasks = d; }),
     gated(["appointments","overview","owner-overview","admin-today","unprocessed","patients","cancellations","team","performance","progress"], function(){ return listAll("appointments",APPT_COLS,"starts_at",false).then(function(d){ lists.appts = d; }); }, function(d){ lists.appts = d; }),
-    gated(["enquiries","ai","overview","patients"], function(){ return listAll("interactions","id,contact_id,provider,channel,direction,outcome,summary,created_at","created_at",false).then(function(d){ lists.interactions = d; }); }, function(d){ lists.interactions = d; }),
+    gated(["enquiries","ai","overview","patients","admin-today","my-tasks","owner-overview"], function(){ return listAll("interactions","id,contact_id,provider,channel,direction,outcome,summary,created_at,provider_interaction_id","created_at",false).then(function(d){ lists.interactions = d; }); }, function(d){ lists.interactions = d; }),
     /* Supabase call records (durations) for the one aggregate line on the
        AI Agents page. Cost is NULL on all rows, so this line is minutes
        only and never a second cost source. */
-    gated(["ai"], function(){ return listAll("calls","id,duration_seconds,interaction_id,provider_call_id","created_at",false).then(function(d){ lists.calls = d; }).catch(function(){ lists.calls = []; }); }, function(d){ lists.calls = d; }),
+    gated(["ai","enquiries","overview","patients","admin-today","my-tasks","owner-overview"], function(){ return listAll("calls","id,duration_seconds,interaction_id,provider_call_id","created_at",false).then(function(d){ lists.calls = d; }).catch(function(){ lists.calls = []; }); }, function(d){ lists.calls = d; }),
     gated(["patients","enquiries","overview","owner-overview"], function(){ return listAll("referrals","id,contact_id,referred_by,detail,status,created_at","created_at",false).then(function(d){ lists.referrals = d; }); }, function(d){ lists.referrals = d; }),
     gated(["performance","progress","overview","owner-overview"], function(){ return listQ("dashboard_monthly_performance","report_month,attended,no_shows,cancellations","report_month",true,12).then(function(d){ lists.monthly = d; }); }, function(d){ lists.monthly = d; }),
     gated(["patients","discharged","cancellations"], function(){ return listAll("sequence_instances","id,contact_id,sequence_key,status,current_stage,started_at,created_at","created_at",false).then(function(d){ lists.sequences = d; }); }, function(d){ lists.sequences = d; }),
@@ -5587,8 +5812,19 @@ function applyLiveData(data){
 
   /* Appointments */
   APPOINTMENTS = (lists.appts || []).map(function(a){
-    return { pid: pidOf(a.contact_id), dateISO: (a.starts_at || "").slice(0,10), label: fmtWhen(a.starts_at),
+    return { id: a.id, pid: pidOf(a.contact_id), patient: nameOf(a.contact_id), dateISO: (a.starts_at || "").slice(0,10), label: fmtWhen(a.starts_at),
       physio: pracName[a.practitioner_id] || "\u2014", status: a.status || "pending", type: "Appointment", loc: "Liverpool clinic",
+      /* Same detail fields as MY_APPTS (29 Nov 2026) so the Appointments
+         page rows can open the full appointment detail: type name,
+         end, source, reference, cancellation facts, deposit / charge —
+         all from Supabase, "Not recorded" when the column is empty. */
+      typeName: (a.appointment_type_id != null && apptTypeName[a.appointment_type_id]) ? apptTypeName[a.appointment_type_id] : "—",
+      endsLabel: a.ends_at ? fmtWhen(a.ends_at) : "",
+      source: a.source_channel || "",
+      cancelReason: a.cancel_reason || "", cancelDate: a.cancel_date ? fmtWhen(a.cancel_date) : "",
+      cancelCat: a.cancel_reason_category || "", cancelClass: a.cancellation_class || "",
+      deposit: a.deposit_status || "", charge: a.charge_outcome || "",
+      ref: a.practicehub_appointment_id || "",
       /* Stored cancel_reason carried through raw (empty when none) — the
          Appointments list renders it for cancelled rows only. Free text;
          cancel_reason_category is null on every appointment, so no
@@ -5596,13 +5832,22 @@ function applyLiveData(data){
       reason: stripMarkup(a.cancel_reason || "") };
   });
 
-  /* Conversations + enquiries from interactions */
+  /* Conversations + enquiries from interactions. CONVERSATIONS carries
+     the provider reference (callId) and the call duration (from the
+     calls table, joined on interaction_id) so the "Calls & chats"
+     sections (task detail + patient file) can fetch the real
+     transcript / recording on demand via the ai-costs call_detail
+     action — nothing is fetched up front, and nothing is invented
+     when the provider no longer holds the record. */
+  var callDurByInt = {};
+  (lists.calls || []).forEach(function(cc){ if (cc.interaction_id != null) callDurByInt[cc.interaction_id] = cc.duration_seconds || 0; });
   CONVERSATIONS = (lists.interactions || []).map(function(x){
     var prov = String(x.provider || "").toLowerCase();
     var agent = prov === "vapi" ? "Inbound Chat Agent" : (prov === "retell" ? (x.direction === "outbound" ? "Outbound Voice Agent" : "Voice Agent") : (prov === "assistant" ? "Outbound Voice Agent" : humanize(x.provider || "Agent")));
-    return { id: "int-" + x.id, pid: pidOf(x.contact_id), agent: stripMarkup(agent), provider: stripMarkup(humanize(x.provider || "")),
-      kind: x.channel === "voice" ? "voice" : "web", when: fmtWhen(x.created_at),
-      tag: tagHtml(x.outcome), tagCls: outcomeTag(x.outcome), tagLabel: stripMarkup(humanize(x.outcome || "")), tagText: stripMarkup(x.outcome || ""), duration: 0,
+    return { id: "int-" + x.id, intId: x.id, pid: pidOf(x.contact_id), agent: stripMarkup(agent), provider: stripMarkup(humanize(x.provider || "")),
+      kind: x.channel === "voice" ? "voice" : "web", when: fmtWhen(x.created_at), ts: x.created_at || "",
+      callId: stripMarkup(x.provider_interaction_id || ""),
+      tag: tagHtml(x.outcome), tagCls: outcomeTag(x.outcome), tagLabel: stripMarkup(humanize(x.outcome || "")), tagText: stripMarkup(x.outcome || ""), duration: callDurByInt[x.id] || 0,
       summary: stripMarkup(x.summary || ""), reason: "Not recorded", rec: "", tr: "", turns: [] };
   });
   CONV_DATE = {};
@@ -5924,7 +6169,11 @@ function applyLiveData(data){
     var ints = (lists.interactions || []).filter(function(x){ return String(x.contact_id) === id; });
     var tasks = (lists.tasks || []).filter(function(t){ return String(t.contact_id) === id; });
     var acts = [];
-    tasks.forEach(function(t){ acts.push({ ts: t.created_at, dot: t.priority === "urgent" || t.priority === "high" ? "red" : "grey", title: "Task \u2014 " + stripMarkup(humanize(t.task_type || "")), brief: stripMarkup(trunc(t.title || "", 130)), detail: "Status: " + stripMarkup(t.status || "") + " \u00b7 Priority: " + stripMarkup(t.priority || "") + " \u00b7 Created " + fmtDay(t.created_at) + "." }); });
+    /* Tasks are NOT in the timeline (29 Nov 2026, user decision): the
+       filePanels Tasks box below is the one place tasks live, so the
+       same task never appears twice on the file. The timeline keeps
+       appointments + interactions only. `tasks` is still used below
+       for the Tasks box and the open-tasks count. */
     ints.forEach(function(x){ acts.push({ ts: x.created_at, dot: outcomeTag(x.outcome) === "red" ? "red" : (outcomeTag(x.outcome) === "green" ? "green" : "violet"), title: "Interaction \u2014 " + stripMarkup(humanize(x.outcome || "")), brief: stripMarkup(trunc(x.summary || "", 130)), detail: stripMarkup(x.summary || ""), convId: "int-" + x.id, conv: null }); });
     appts.forEach(function(a){ acts.push({ ts: a.starts_at, dot: a.status === "cancelled" ? "red" : (a.status === "missed" ? "amber" : "blue"), title: "Appointment \u2014 " + stripMarkup(humanize(a.status || "")), brief: fmtWhen(a.starts_at) + " \u00b7 " + (pracName[a.practitioner_id] || ""), reason: (a.status === "cancelled" || a.status === "missed") ? stripMarkup(a.cancel_reason || "No reason given") : "", detail: "Status: " + stripMarkup(a.status || "") + "." }); });
     acts.sort(function(p, q){ return String(q.ts) < String(p.ts) ? -1 : 1; });
@@ -5951,7 +6200,7 @@ function applyLiveData(data){
         var md = t.metadata || {};
         var slaRow = slaMap ? slaMap[String(t.id)] : null;
         var appt = (md.appointment_id != null) ? apptById[String(md.appointment_id)] : null;
-        return { id: t.id,
+        return { id: t.id, pid: id,
           t: stripMarkup(trunc(t.title || "", 110)), type: stripMarkup(t.task_type || ""), typeLabel: humanize(t.task_type || "Task"),
           st: t.status === "open" ? "Open" : (t.status === "completed" ? "Done" : (t.status === "cancelled" ? "Cancelled" : humanize(t.status || ""))),
           p: t.priority === "high" || t.priority === "urgent" ? "high" : (t.priority === "low" ? "low" : "med"),
