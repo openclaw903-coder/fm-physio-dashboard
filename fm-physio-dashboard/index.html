@@ -1512,6 +1512,12 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div class="empty-note">No physio linked to this account — ask the owner.</div>
         </div>
         <div class="toolbar" id="myTaskPillsBar"><div class="pills" id="myTaskPills"></div></div>
+        <div class="panel urgent-panel" id="myTaskUrgentPanel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Urgent — needs action first</h3><span class="tag red">Separate list</span></div>
+          <div class="action-head"><span></span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
+          <div id="myTaskUrgentRows"></div>
+          <div class="empty-note hidden-row" id="myTaskUrgentEmpty">Nothing urgent.</div>
+        </div>
         <div class="panel" id="myTaskOpenPanel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Pending tasks</h3></div>
           <div class="action-head"><span></span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
@@ -2904,6 +2910,13 @@ function journeyHTML(s){
 var adminShowN = 60;
 var adminAllShowN = 120;
 var urgShowN = 60;
+/* Collapsed by default: the Urgent panel shows the first 5 only, so
+   Today's actions + All admin tasks sit close below instead of after
+   a 60-row wall. "Show all N urgent" expands to the full filtered
+   list (with the existing Load more +60 once expanded); "Show less"
+   collapses back and resets the batch to 60. */
+var urgExpanded = false;
+var URGENT_COLLAPSED_N = 5;
 var ptShowN = 50;
 /* ================= STATUS FILTER CHIPS ================= */
 /* Clickable status filters (28 Nov): every list page with a real,
@@ -3180,8 +3193,19 @@ function renderAdmin(){
     var idx = ADMIN_ACTIONS.indexOf(a);
     return idx !== -1 ? [a, "admin", idx] : [a, "extra", URGENT_EXTRA.indexOf(a)];
   });
-  var urgHtml = urgItems.slice(0, urgShowN).map(function(it){ return actionRowHTML(it[0], it[1], it[2]); }).join("");
-  if(urgFiltered.length > urgShowN) urgHtml += '<div class="load-more-row"><button class="btn" id="urgMore">Load more · '+(urgFiltered.length - urgShowN)+' more</button></div>';
+  /* Collapsed: first 5 urgent tasks only + "Show all N urgent", so the
+     panel no longer pushes Today's actions and All admin tasks down a
+     60-row wall. Expanded: the full filtered list with the existing
+     Load more (+60) behaviour, plus "Show less" to collapse back. The
+     counts come from urgFiltered, so the physio filter + signal chips
+     keep narrowing the collapsed view too. */
+  var urgLimit = urgExpanded ? urgShowN : Math.min(urgShowN, URGENT_COLLAPSED_N);
+  var urgHtml = urgItems.slice(0, urgLimit).map(function(it){ return actionRowHTML(it[0], it[1], it[2]); }).join("");
+  if(!urgExpanded && urgFiltered.length > URGENT_COLLAPSED_N) urgHtml += '<div class="load-more-row"><button class="btn" id="urgShowAll">Show all '+urgFiltered.length+' urgent</button></div>';
+  if(urgExpanded){
+    if(urgFiltered.length > urgShowN) urgHtml += '<div class="load-more-row"><button class="btn" id="urgMore">Load more · '+(urgFiltered.length - urgShowN)+' more</button></div>';
+    urgHtml += '<div class="load-more-row"><button class="btn" id="urgShowLess">Show less</button></div>';
+  }
   document.getElementById("urgentList").innerHTML = urgCount
     ? (urgFiltered.length ? urgHtml : '<div class="empty-note">No urgent tasks match this filter.</div>')
     : '<div class="empty-note">Nothing urgent in this date range.</div>';
@@ -3189,6 +3213,10 @@ function renderAdmin(){
   bindAdminTaskDetail(document.getElementById("urgentList"));
   var umb = document.getElementById("urgMore");
   if(umb) umb.addEventListener("click", function(){ urgShowN += 60; renderAdmin(); });
+  var usa = document.getElementById("urgShowAll");
+  if(usa) usa.addEventListener("click", function(){ urgExpanded = true; renderAdmin(); });
+  var usl = document.getElementById("urgShowLess");
+  if(usl) usl.addEventListener("click", function(){ urgExpanded = false; urgShowN = 60; renderAdmin(); });
 
   /* Today's actions — every task due today, and nothing else. A due-today
      task shows here even when it also carries urgent signals, so this list
@@ -5527,6 +5555,9 @@ if (myPatDetailClose) myPatDetailClose.addEventListener("click", function(){
    file, so there is no link out of their own pages. */
 function myTaskRowHTML(a, idx){
   var badge = a.done ? '<span class="tag green">Done</span>' : (taskOverdue(a) ? '<span class="tag red">Overdue</span>' : '<span class="tag amber">Open</span>');
+  /* Same urgentSignals rule as Admin Today — the badge is what makes
+     urgency visible in the main list below the Urgent section. */
+  if (urgentSignals(a).length) badge += ' <span class="tag red">Urgent</span>';
   var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
   var canComplete = !!(a.outcome || a.custom.trim());
   return '<div class="action-row" data-action-kind="my" data-action-idx="'+idx+'">'
@@ -5612,6 +5643,34 @@ function renderMyTasks(){
       rows.innerHTML = openIdx.map(function(i){ return myTaskRowHTML(MY_TASKS[i], i); }).join("");
       bindActionRows(rows);
       bindMyTaskDetail(rows);
+    }
+  }
+  /* Urgent section — the viewer's urgent OPEN tasks, same urgentSignals
+     rule as Admin Today, from the same scoped MY_TASKS list (owner: all;
+     physio: their own). Rows are the same myTaskRowHTML with their
+     ORIGINAL indexes, so the outcome dropdown + Mark done use the one
+     verified save path and the detail opens the same task. Follows the
+     status filter: hidden for completed/cancelled, and under the
+     overdue filter only urgent + overdue tasks show. */
+  var urgPanel = document.getElementById("myTaskUrgentPanel");
+  var urgRowsEl = document.getElementById("myTaskUrgentRows");
+  var urgEmpty = document.getElementById("myTaskUrgentEmpty");
+  if (urgPanel) urgPanel.hidden = myUnmapped() || myTaskFilter === "completed" || myTaskFilter === "cancelled";
+  if (urgRowsEl){
+    var urgIdx = [];
+    MY_TASKS.forEach(function(a, i){
+      if (!urgentSignals(a).length) return;
+      if (myTaskFilter === "overdue" && !taskOverdue(a)) return;
+      urgIdx.push(i);
+    });
+    if (!urgIdx.length){
+      urgRowsEl.innerHTML = "";
+      if (urgEmpty) urgEmpty.classList.remove("hidden-row");
+    } else {
+      if (urgEmpty) urgEmpty.classList.add("hidden-row");
+      urgRowsEl.innerHTML = urgIdx.map(function(i){ return myTaskRowHTML(MY_TASKS[i], i); }).join("");
+      bindActionRows(urgRowsEl);
+      bindMyTaskDetail(urgRowsEl);
     }
   }
   renderMyTasksDone();
