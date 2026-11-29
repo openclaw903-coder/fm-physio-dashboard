@@ -2202,7 +2202,11 @@ function openAiBookedDetail(key){
   AI_BOOKED_SHOW_N = 20;
   renderAiBookedDetail(key);
   det.hidden = false;
-  window.scrollTo({top:0});
+  /* The detail sits BELOW the KPI cards, so scrollTo top leaves it
+     below the fold (29 Nov 2026: click showed only a sliver of the
+     Back button — same class as the My Patients panel bug). Scroll
+     the detail itself into view instead. */
+  if (det.scrollIntoView) det.scrollIntoView({behavior:"smooth", block:"start"});
 }
 function closeAiBookedDetail(){
   window.AI_BOOKED_OPEN = null;
