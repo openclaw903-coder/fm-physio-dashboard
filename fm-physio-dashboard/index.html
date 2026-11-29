@@ -4506,11 +4506,11 @@ function paySlotRows(){ return (PAY_SLOTS || []).filter(function(r){ return r &&
    practicehub_appointment_id, already formatted with fmtWhen by
    applyLiveData). Unresolvable refs come back null and the caller
    shows them raw, never as an invented name. */
-function payPatientName(ref){
+function payPatient(ref){
   var id = String(ref || "").replace(/^ph-patient:/, "");
   if (!id || id === String(ref || "")) return null;
   var found = null;
-  Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ph || "") === id) found = p.name; });
+  Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ph || "") === id) found = { name: p.name, id: k }; });
   return found;
 }
 /* "ghl-contact:<id>" -> contact name via the live PATIENTS map (entries
@@ -4518,11 +4518,11 @@ function payPatientName(ref){
    carry a contact_ref, but only ~38 join to a contact in the table —
    the rest read "Not linked" honestly. Unresolvable refs come back
    null and the caller shows "Not linked", never an invented name. */
-function payDepositPatientName(ref){
+function payDepositPatient(ref){
   var id = String(ref || "").replace(/^ghl-contact:/, "");
   if (!id || id === String(ref || "")) return null;
   var found = null;
-  Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ghl || "").trim() === id.trim()) found = p.name; });
+  Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ghl || "").trim() === id.trim()) found = { name: p.name, id: k }; });
   return found;
 }
 function payApptLabel(ref){
@@ -4536,19 +4536,44 @@ function payApptLabel(ref){
    inside the live-data IIFE and would throw ReferenceError here — the
    28 Nov cross-script lesson). */
 function payDate(iso){ var s = String(iso || "").slice(0, 10); return s ? fmtISO(s) : "—"; }
+/* London calendar date of a timestamp — a script-2 copy of the live-data
+   script's londonISO (script 3's IIFE keeps its own private; script-2
+   code calling it would throw ReferenceError). Falls back to slicing
+   the stored string, as londonISO does. */
+function payLondonISO(ts){
+  if (!ts) return "";
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts));
+  } catch(e){
+    return String(ts).slice(0,10);
+  }
+}
+/* The event date the date filter reasons about: payment_status rows by
+   occurred_at, slot-release rows by native_updated_at (the release
+   time) falling back to occurred_at. */
+function payRowDateISO(r){
+  if (!r) return "";
+  var m = payMeta(r);
+  if (r.event_type === "unpaid_deposit_slot_release") return payLondonISO(m.native_updated_at || r.occurred_at);
+  return payLondonISO(r.occurred_at);
+}
+/* The range label for a detail heading / foot-note: "All time" when no
+   filter is active, else the dashboard's own range label (rangeText). */
+function payRangeLabel(){ var b = rangeBounds(); return b ? rangeText() : "All time"; }
 function payMoney(n){ return fmtGBP(Number(n) || 0); }
 /* Pure row builders (no document access) so the node harness can run
-   them on fixtures. Deposit rows: status, invoice (name + ref +
-   patient name resolved from contact_ref where the contact is in the
-   system, honest "Patient: Not linked" otherwise), amounts, dates. */
+   them on fixtures. Deposit rows: status, invoice (name + ref on one
+   line, patient on the line below — the name is a link-btn opening the
+   patient file where the contact resolves, honest "Patient: Not linked"
+   otherwise), amounts, dates. */
 function payDepositRowHTML(r){
   var m = payMeta(r);
   var status = payMetricKey(r) === "deposit_paid" ? "Paid" : "Pending";
   var inv = String(m.invoice_ref || "").replace(/^ghl-invoice:/, "");
-  var pat = payDepositPatientName(m.contact_ref);
+  var pat = payDepositPatient(m.contact_ref);
   return '<div class="list-row" style="grid-template-columns:.6fr 1.6fr .7fr .7fr .9fr .9fr">'
     + '<div class="cell-main">' + status + '</div>'
-    + '<div><div class="cell-main">' + escHtml(m.name || "Session Deposit") + '</div><div class="cell-sub">' + (inv ? "Invoice " + escHtml(inv) : "No invoice ref") + ' · Patient: ' + escHtml(pat || "Not linked") + '</div></div>'
+    + '<div><div class="cell-main">' + escHtml(m.name || "Session Deposit") + '</div><div class="cell-sub">' + (inv ? "Invoice " + escHtml(inv) : "No invoice ref") + '</div><div class="cell-sub">Patient: ' + (pat ? '<button type="button" class="link-btn" style="padding:0;min-height:0" data-patient-link="' + escHtml(pat.id) + '">' + escHtml(pat.name) + '</button>' : "Not linked") + '</div></div>'
     + '<div style="font-size:14px">' + payMoney(m.amount_paid) + '</div>'
     + '<div style="font-size:14px">' + payMoney(m.amount_due) + '</div>'
     + '<div class="cell-sub">' + payDate(m.issue_date) + '</div>'
@@ -4556,13 +4581,13 @@ function payDepositRowHTML(r){
 }
 function paySlotRowHTML(r){
   var m = payMeta(r);
-  var pat = payPatientName(m.patient_ref);
+  var pat = payPatient(m.patient_ref);
   var ap = payApptLabel(m.appointment_ref);
   var exp = String(m.expected_start || "");
   var expLabel = exp ? (fmtISO(exp.slice(0, 10)) + (exp.length > 10 ? " · " + exp.slice(11, 16) : "")) : "";
   return '<div class="list-row" style="grid-template-columns:.7fr 1.2fr 1.3fr 1.2fr .9fr">'
     + '<div class="cell-main">Released</div>'
-    + '<div><div class="cell-main">' + escHtml(pat || String(m.patient_ref || "—")) + '</div>' + (pat ? '<div class="cell-sub">' + escHtml(String(m.patient_ref || "")) + '</div>' : "") + '</div>'
+    + '<div><div class="cell-main">' + (pat ? '<button type="button" class="link-btn cell-main" style="padding:0;min-height:0;text-align:left" data-patient-link="' + escHtml(pat.id) + '">' + escHtml(pat.name) + '</button>' : escHtml(String(m.patient_ref || "—"))) + '</div>' + (pat ? '<div class="cell-sub">' + escHtml(String(m.patient_ref || "")) + '</div>' : "") + '</div>'
     + '<div><div class="cell-main">' + escHtml(ap || String(m.appointment_ref || "—")) + '</div>' + (expLabel ? '<div class="cell-sub">Expected ' + escHtml(expLabel) + '</div>' : "") + '</div>'
     + '<div class="cell-sub">' + escHtml(String(m.invoice_id || "—")) + '</div>'
     + '<div class="cell-sub">' + payDate(m.native_updated_at || r.occurred_at) + '</div></div>';
@@ -4572,21 +4597,31 @@ function payDetailTitle(kind){
 }
 function renderPayDetail(kind){
   var host = document.getElementById("payBody"); if (!host) return;
-  var rows = kind === "released" ? paySlotRows() : payDepositRows(kind);
+  /* The detail lists respect the dashboard's active date filter (the
+     3 KPI cards stay all-time — only the lists filter). Rows are
+     filtered by their event date in Europe/London; a missing date
+     stays visible, matching inRange's own convention. */
+  var all = kind === "released" ? paySlotRows() : payDepositRows(kind);
+  var rows = all.filter(function(r){ return inRange(payRowDateISO(r)); });
   var shown = rows.slice(0, PAY_SHOW_N);
+  var rangeLabel = payRangeLabel();
   var head = kind === "released"
     ? '<div class="list-head" style="grid-template-columns:.7fr 1.2fr 1.3fr 1.2fr .9fr"><span>Status</span><span>Patient</span><span>Appointment</span><span>Invoice</span><span>Released</span></div>'
     : '<div class="list-head" style="grid-template-columns:.6fr 1.6fr .7fr .7fr .9fr .9fr"><span>Status</span><span>Invoice</span><span>Amount paid</span><span>Amount due</span><span>Issue date</span><span>Due date</span></div>';
   var body = rows.length
     ? shown.map(function(r){ return kind === "released" ? paySlotRowHTML(r) : payDepositRowHTML(r); }).join("")
-    : '<div class="empty-note">No records loaded for this list.</div>';
+    : '<div class="empty-note">' + (all.length ? "No records in this date range." : "No records loaded for this list.") + '</div>';
   var more = rows.length > PAY_SHOW_N
     ? '<div class="load-more-row"><button class="btn" id="payMore">Load more · ' + (rows.length - PAY_SHOW_N) + ' more</button></div>' : "";
   host.innerHTML = '<button class="btn" id="payDetailBack" style="margin-bottom:16px">← Back to Payments</button>'
-    + '<h3 style="margin:2px 0 12px">' + escHtml(payDetailTitle(kind)) + ' <span class="cell-sub">· All time</span></h3>'
+    + '<h3 style="margin:2px 0 12px">' + escHtml(payDetailTitle(kind)) + ' <span class="cell-sub">· ' + escHtml(rangeLabel) + '</span></h3>'
     + '<div class="list-card">' + head + body + '</div>'
-    + '<p class="foot-note" style="text-align:left">Showing ' + shown.length + ' of ' + rows.length + ' · All time' + (kind === "released" ? "" : ' · Patient name shows where the contact is in the system.') + '</p>'
+    + '<p class="foot-note" style="text-align:left">Showing ' + shown.length + ' of ' + rows.length + ' · ' + escHtml(rangeLabel) + (kind === "released" ? "" : ' · Patient name shows where the contact is in the system.') + '</p>'
     + more;
+  /* Patient names are link-btns opening the patient file — bind them
+     after every render of the detail (same pattern as the Owner
+     drill-down), so a data refresh re-binding them too. */
+  bindPatientClicks(host);
 }
 function openPayDetail(kind){
   if (kind !== "paid" && kind !== "pending" && kind !== "released") return;
