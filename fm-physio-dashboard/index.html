@@ -4569,6 +4569,7 @@ function renderPayDetail(kind){
   var more = rows.length > PAY_SHOW_N
     ? '<div class="load-more-row"><button class="btn" id="payMore">Load more · ' + (rows.length - PAY_SHOW_N) + ' more</button></div>' : "";
   host.innerHTML = '<button class="btn" id="payDetailBack" style="margin-bottom:16px">← Back to Payments</button>'
+    + '<h3 style="margin:2px 0 12px">' + escHtml(payDetailTitle(kind)) + ' <span class="cell-sub">· All time</span></h3>'
     + '<div class="list-card">' + head + body + '</div>'
     + '<p class="foot-note" style="text-align:left">Showing ' + shown.length + ' of ' + rows.length + ' · All time' + (kind === "released" ? "" : ' · Patient is not linked on deposit events in Supabase, so no patient name is shown.') + '</p>'
     + more;
