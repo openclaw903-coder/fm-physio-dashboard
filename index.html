@@ -1006,9 +1006,9 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div class="kpi"><div class="k-label">No-shows (DNA)</div><div class="k-value num" id="apMissed">—</div><div class="k-sub" id="apMissedSub"></div></div>
         </div>
         <div class="kpis kpis-3">
-          <div class="kpi"><div class="k-label">Paid</div><div class="k-value num" id="apDepPaid">—</div><div class="k-sub">GHL payment workflow events · all time</div></div>
-          <div class="kpi"><div class="k-label">Slot released</div><div class="k-value num" id="apDepReleased">—</div><div class="k-sub">GHL payment workflow events · all time</div></div>
-          <div class="kpi"><div class="k-label">Not paid</div><div class="k-value num" id="apDepNotPaid">—</div><div class="k-sub">GHL payment workflow events · all time</div></div>
+          <div class="kpi"><div class="k-label">Paid</div><div class="k-value num" id="apDepPaid">—</div><div class="k-sub">all time</div></div>
+          <div class="kpi"><div class="k-label">Slot released</div><div class="k-value num" id="apDepReleased">—</div><div class="k-sub">all time</div></div>
+          <div class="kpi"><div class="k-label">Not paid</div><div class="k-value num" id="apDepNotPaid">—</div><div class="k-sub">all time</div></div>
         </div>
         <div class="toolbar">
           <div class="pills" id="apptPills">
@@ -3979,7 +3979,7 @@ function renderPayments(){
     return '<div class="kpi"><div class="k-label">' + label + '</div><div class="k-value num">' + all + '</div><div class="k-sub">' + d30 + ' in the last 30 days</div></div>';
   }
   host.innerHTML = '<div class="kpis kpis-3">' + card("Deposits paid", paid) + card("Deposits pending", pend) + card("Slots released", rel) + '</div>'
-    + '<p class="foot-note" style="text-align:left">GHL payment workflow events · all time. Appointments carry no payment status in Supabase, so per-appointment payment data is not available.</p>';
+    + '<p class="foot-note" style="text-align:left">All time. Appointments carry no payment status in Supabase, so per-appointment payment data is not available.</p>';
 }
 
 /* ================= TEAM & PACKAGES + PHYSIO PERFORMANCE ================= */
