@@ -807,8 +807,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
     </nav>
 
     <div class="sidebar-foot">
-      <strong>Stuart Goldfinch</strong>
-      Owner
+      <strong id="sidebarUserName">Stuart Goldfinch</strong>
+      <div id="sidebarUserRole">Owner</div>
       <div id="sidebarUserEmail" style="margin-top:2px"></div>
       <div class="sidebar-actions">
         <button class="logout-btn" id="changePwToggle" type="button">Change password</button>
@@ -849,7 +849,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
       <button class="theme-btn" id="themeToggle" aria-label="Switch to dark theme">Dark</button>
       <button class="theme-btn" id="liveRefresh" type="button">Refresh</button>
       <span id="liveStatus" role="status"></span>
-      <div class="avatar-chip"><span class="avatar">SG</span><span class="who">Stuart G.</span></div>
+      <div class="avatar-chip"><span class="avatar" id="topbarAvatar">SG</span><span class="who" id="topbarWho">Stuart G.</span></div>
     </header>
 
     <div class="datebar" id="dateBar" role="group" aria-label="Date filter — applies to every page">
@@ -1705,7 +1705,7 @@ var GRANTABLE_PAGE_KEYS = ALL_PAGE_KEYS.filter(function(k){ return k !== "ai"; }
 /* Session access state — filled after login from admin_users +
    user_page_access by the live-data script. Until loaded, nothing is
    gated (the login gate covers the screen anyway). */
-var ACCESS = { loaded:false, role:null, active:true, isOwner:false, userId:null, email:"", allowed:new Set(ALL_PAGE_KEYS), practitionerId:null, practitionerName:"" };
+var ACCESS = { loaded:false, role:null, active:true, isOwner:false, userId:null, email:"", displayName:"", allowed:new Set(ALL_PAGE_KEYS), practitionerId:null, practitionerName:"" };
 function canAccessPage(id){
   if(!ACCESS.loaded) return true;
   if(id==="denied") return true;
@@ -1735,6 +1735,56 @@ function roleHomePage(){
   if (ACCESS.practitionerId) return canAccessPage("my-tasks") ? "my-tasks" : null;
   return null;
 }
+/* ---------- signed-in identity (sidebar + top bar) ----------
+   The sidebar name/role and the top-right initials/short name used to
+   be hardcoded "Stuart Goldfinch / Owner / SG / Stuart G." — every
+   non-Stuart login (e.g. a new admin) saw Stuart's identity while the
+   pages themselves were correctly role-gated. These helpers derive
+   everything from the signed-in user instead. Name source, in order:
+   admin_users.display_name (set at invite) -> auth
+   user_metadata.display_name -> prettified email local-part.
+   Role: Owner / Admin / Physio (role 'user' + physio linked) / Staff
+   (an admin who is also a physio shows Admin — their primary role).
+   Rendered on every dashboard entry (enterDashboard) and on every
+   access change (applySidebarAccess), so switching users in the same
+   tab can never leave a stale identity behind. */
+function prettyLocalName(email){
+  var local = String(email || "").split("@")[0] || "";
+  var parts = local.split(/[._\-+]+/).filter(function(w){ return !!w; });
+  if (!parts.length) return "";
+  return parts.map(function(w){ return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+}
+function identityInitials(name){
+  var words = String(name || "").split(/\s+/).filter(function(w){ return !!w; });
+  if (!words.length) return "?";
+  return (words[0].charAt(0) + (words[1] ? words[1].charAt(0) : "")).toUpperCase();
+}
+function identityShortName(name){
+  var words = String(name || "").split(/\s+/).filter(function(w){ return !!w; });
+  if (!words.length) return "";
+  if (words.length === 1) return words[0];
+  return words[0] + " " + words[1].charAt(0).toUpperCase() + ".";
+}
+function identityRoleLabel(){
+  if (ACCESS.isOwner || ACCESS.role === "owner") return "Owner";
+  if (ACCESS.role === "admin") return "Admin";
+  if (ACCESS.role === "user" && ACCESS.practitionerId != null) return "Physio";
+  return "Staff";
+}
+function identityDisplayName(){
+  var n = String(ACCESS.displayName || "").trim();
+  if (n) return n;
+  var em = String(ACCESS.email || "").trim();
+  if (!em){ var emEl = document.getElementById("sidebarUserEmail"); if (emEl) em = String(emEl.textContent || "").trim(); }
+  return prettyLocalName(em) || "User";
+}
+function renderSidebarIdentity(){
+  var name = identityDisplayName();
+  setText("sidebarUserName", name);
+  setText("sidebarUserRole", identityRoleLabel());
+  setText("topbarAvatar", identityInitials(name));
+  setText("topbarWho", identityShortName(name));
+}
 function applySidebarAccess(){
   document.querySelectorAll(".nav-item[data-page]").forEach(function(b){
     var p = b.getAttribute("data-page");
@@ -1762,6 +1812,8 @@ function applySidebarAccess(){
      non-admin must never see a path to the denied page. Re-applied on
      every data render by applyAdminTodayLinkVisibility. */
   if (typeof applyAdminTodayLinkVisibility === "function") applyAdminTodayLinkVisibility();
+  /* Signed-in identity follows the current user (see renderSidebarIdentity). */
+  if (typeof renderSidebarIdentity === "function") renderSidebarIdentity();
 }
 </script>
 <script>
@@ -3727,6 +3779,18 @@ document.addEventListener("click", function(e){
   var r = t.closest("[data-oo-task]");
   if (r){ openOwnerTaskDetail(r.getAttribute("data-oo-task")); return; }
 });
+/* Payments drill-down clicks (29 Nov 2026) — one delegated listener, so
+   it survives every re-render of #payBody (same pattern as the Owner
+   drill-down above): the cards open the detail, Back returns to the
+   cards, Load more reveals the next 60 rows. */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var card = t.closest("[data-pay-detail]");
+  if (card){ openPayDetail(card.getAttribute("data-pay-detail")); return; }
+  if (t.closest("#payDetailBack")){ closePayDetail(); return; }
+  if (t.closest("#payMore")){ PAY_SHOW_N += 60; renderPayments(); return; }
+});
 /* Row clicks for Admin Today lists — same guard as My Tasks: a click on
    an input, select, textarea, button or link never opens the detail. */
 function bindAdminTaskDetail(container){
@@ -4406,9 +4470,122 @@ function renderDischarged(){
 /* ================= PAYMENTS ================= */
 /* Live deposit events from vw_journey_metrics_plus (GHL payment workflow
    events, all time). Appointments carry no payment status in Supabase, so
-   there is no per-appointment payment data — only these event counts. */
+   there is no per-appointment payment data — only these event counts.
+   Drill-down (29 Nov 2026): the three cards are clickable and open the
+   underlying integration_events rows for that card — Deposits paid /
+   pending from event_type='payment_status' filtered by
+   metadata.metric_key, Slots released from
+   event_type='unpaid_deposit_slot_release'. The list is all-time,
+   capped at 60 + Load more (the audit-fix pattern). Deposit rows carry
+   NO patient link (metadata.contact_ref is null on every row checked
+   live) — the patient cell honestly says "Not linked" and no name is
+   ever invented. Slot-release rows carry patient_ref
+   "ph-patient:<id>" and appointment_ref "ph-appointment:<id>",
+   resolved against the live PATIENTS / APPOINTMENTS maps; unresolvable
+   refs are shown raw. */
+var PAY_EVENTS = null;   /* payment_status rows, published by applyLiveData */
+var PAY_SLOTS = null;    /* unpaid_deposit_slot_release rows, published by applyLiveData */
+var PAY_DETAIL = null;   /* null = cards view; "paid" | "pending" | "released" = drill-down */
+var PAY_SHOW_N = 60;
+
+function payMeta(r){ return (r && r.metadata) || {}; }
+function payMetricKey(r){ return String(payMeta(r).metric_key || ""); }
+/* Deposit rows for one card, by metric_key. The server fetch already
+   filters event_type='payment_status'; this metric_key filter is what
+   makes the list match the card count exactly — 25 of the 186
+   payment_status rows carry another (or no) metric_key and must never
+   appear in either list. */
+function payDepositRows(kind){
+  var want = kind === "paid" ? "deposit_paid" : "deposit_pending";
+  return (PAY_EVENTS || []).filter(function(r){ return r && r.event_type === "payment_status" && payMetricKey(r) === want; });
+}
+function paySlotRows(){ return (PAY_SLOTS || []).filter(function(r){ return r && r.event_type === "unpaid_deposit_slot_release"; }); }
+/* "ph-patient:4941" -> contact name via the live PATIENTS map (entries
+   carry ph = practicehub_patient_id); "ph-appointment:12229" ->
+   appointment label via APPOINTMENTS (ref =
+   practicehub_appointment_id, already formatted with fmtWhen by
+   applyLiveData). Unresolvable refs come back null and the caller
+   shows them raw, never as an invented name. */
+function payPatientName(ref){
+  var id = String(ref || "").replace(/^ph-patient:/, "");
+  if (!id || id === String(ref || "")) return null;
+  var found = null;
+  Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ph || "") === id) found = p.name; });
+  return found;
+}
+function payApptLabel(ref){
+  var id = String(ref || "").replace(/^ph-appointment:/, "");
+  if (!id || id === String(ref || "")) return null;
+  var found = null;
+  (APPOINTMENTS || []).forEach(function(a){ if (String(a.ref || "") === id) found = a.label; });
+  return found;
+}
+/* Script-2-safe date: fmtISO is a script-2 global (fmtWhen/fmtDay live
+   inside the live-data IIFE and would throw ReferenceError here — the
+   28 Nov cross-script lesson). */
+function payDate(iso){ var s = String(iso || "").slice(0, 10); return s ? fmtISO(s) : "—"; }
+function payMoney(n){ return fmtGBP(Number(n) || 0); }
+/* Pure row builders (no document access) so the node harness can run
+   them on fixtures. Deposit rows: status, invoice (name + ref +
+   honest "Patient: Not linked"), amounts, dates. */
+function payDepositRowHTML(r){
+  var m = payMeta(r);
+  var status = payMetricKey(r) === "deposit_paid" ? "Paid" : "Pending";
+  var inv = String(m.invoice_ref || "").replace(/^ghl-invoice:/, "");
+  return '<div class="list-row" style="grid-template-columns:.6fr 1.6fr .7fr .7fr .9fr .9fr">'
+    + '<div class="cell-main">' + status + '</div>'
+    + '<div><div class="cell-main">' + escHtml(m.name || "Session Deposit") + '</div><div class="cell-sub">' + (inv ? "Invoice " + escHtml(inv) : "No invoice ref") + ' · Patient: Not linked</div></div>'
+    + '<div style="font-size:14px">' + payMoney(m.amount_paid) + '</div>'
+    + '<div style="font-size:14px">' + payMoney(m.amount_due) + '</div>'
+    + '<div class="cell-sub">' + payDate(m.issue_date) + '</div>'
+    + '<div class="cell-sub">' + payDate(m.due_date) + '</div></div>';
+}
+function paySlotRowHTML(r){
+  var m = payMeta(r);
+  var pat = payPatientName(m.patient_ref);
+  var ap = payApptLabel(m.appointment_ref);
+  var exp = String(m.expected_start || "");
+  var expLabel = exp ? (fmtISO(exp.slice(0, 10)) + (exp.length > 10 ? " · " + exp.slice(11, 16) : "")) : "";
+  return '<div class="list-row" style="grid-template-columns:.7fr 1.2fr 1.3fr 1.2fr .9fr">'
+    + '<div class="cell-main">Released</div>'
+    + '<div><div class="cell-main">' + escHtml(pat || String(m.patient_ref || "—")) + '</div>' + (pat ? '<div class="cell-sub">' + escHtml(String(m.patient_ref || "")) + '</div>' : "") + '</div>'
+    + '<div><div class="cell-main">' + escHtml(ap || String(m.appointment_ref || "—")) + '</div>' + ((ap && expLabel) ? '<div class="cell-sub">Expected ' + escHtml(expLabel) + '</div>' : "") + '</div>'
+    + '<div class="cell-sub">' + escHtml(String(m.invoice_id || "—")) + '</div>'
+    + '<div class="cell-sub">' + payDate(m.native_updated_at || r.occurred_at) + '</div></div>';
+}
+function payDetailTitle(kind){
+  return kind === "paid" ? "Deposits paid" : kind === "pending" ? "Deposits pending" : "Slots released";
+}
+function renderPayDetail(kind){
+  var host = document.getElementById("payBody"); if (!host) return;
+  var rows = kind === "released" ? paySlotRows() : payDepositRows(kind);
+  var shown = rows.slice(0, PAY_SHOW_N);
+  var head = kind === "released"
+    ? '<div class="list-head" style="grid-template-columns:.7fr 1.2fr 1.3fr 1.2fr .9fr"><span>Status</span><span>Patient</span><span>Appointment</span><span>Invoice</span><span>Released</span></div>'
+    : '<div class="list-head" style="grid-template-columns:.6fr 1.6fr .7fr .7fr .9fr .9fr"><span>Status</span><span>Invoice</span><span>Amount paid</span><span>Amount due</span><span>Issue date</span><span>Due date</span></div>';
+  var body = rows.length
+    ? shown.map(function(r){ return kind === "released" ? paySlotRowHTML(r) : payDepositRowHTML(r); }).join("")
+    : '<div class="empty-note">No records loaded for this list.</div>';
+  var more = rows.length > PAY_SHOW_N
+    ? '<div class="load-more-row"><button class="btn" id="payMore">Load more · ' + (rows.length - PAY_SHOW_N) + ' more</button></div>' : "";
+  host.innerHTML = '<button class="btn" id="payDetailBack" style="margin-bottom:16px">← Back to Payments</button>'
+    + '<div class="list-card">' + head + body + '</div>'
+    + '<p class="foot-note" style="text-align:left">Showing ' + shown.length + ' of ' + rows.length + ' · All time' + (kind === "released" ? "" : ' · Patient is not linked on deposit events in Supabase, so no patient name is shown.') + '</p>'
+    + more;
+}
+function openPayDetail(kind){
+  if (kind !== "paid" && kind !== "pending" && kind !== "released") return;
+  PAY_DETAIL = kind; PAY_SHOW_N = 60; renderPayments();
+  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo({ top: 0 });
+}
+function closePayDetail(){ PAY_DETAIL = null; PAY_SHOW_N = 60; renderPayments(); }
+
 function renderPayments(){
   var host = document.getElementById("payBody"); if (!host) return;
+  /* A data refresh while a drill-down is open re-renders the detail
+     from the fresh lists (same pattern as the Owner drill-down) — the
+     detail is all-time, so the date filter never closes it. */
+  if (PAY_DETAIL){ renderPayDetail(PAY_DETAIL); return; }
   var rows = JOURNEY_ROWS;
   function metric(key){
     var found = null;
@@ -4417,12 +4594,12 @@ function renderPayments(){
   }
   var paid = metric("deposit_paid"), pend = metric("deposit_pending"), rel = metric("slot_released");
   if (!paid && !pend && !rel){ host.innerHTML = '<div class="empty-state"><div class="big">No data yet</div></div>'; return; }
-  function card(label, m){
+  function card(label, m, kind){
     var all = m ? fmtNum(m.all_time_count || 0) : "—";
     var d30 = m ? fmtNum(m.current_30d_count || 0) : "—";
-    return '<div class="kpi"><div class="k-label">' + label + '</div><div class="k-value num">' + all + '</div><div class="k-sub">' + d30 + ' in the last 30 days</div></div>';
+    return '<button type="button" class="kpi kpi-link" data-pay-detail="' + kind + '"><div class="k-label">' + label + '</div><div class="k-value num">' + all + '</div><div class="k-sub">' + d30 + ' in the last 30 days</div></button>';
   }
-  host.innerHTML = '<div class="kpis kpis-3">' + card("Deposits paid", paid) + card("Deposits pending", pend) + card("Slots released", rel) + '</div>'
+  host.innerHTML = '<div class="kpis kpis-3">' + card("Deposits paid", paid, "paid") + card("Deposits pending", pend, "pending") + card("Slots released", rel, "released") + '</div>'
     + '<p class="foot-note" style="text-align:left">All time. Appointments carry no payment status in Supabase, so per-appointment payment data is not available.</p>';
 }
 
@@ -5742,6 +5919,17 @@ function fetchAll(){
        and the detail shows "No history recorded". */
     gated(["admin-today","my-tasks","patients"], function(){ return listAll("task_events","id,task_id,event_type,occurred_at,from_status,to_status,details,actor_user_id","occurred_at",false).then(function(d){ lists.taskEvents = d; }).catch(function(){ lists.taskEvents = []; }); }, function(d){ lists.taskEvents = d; }),
     gated(["appointments","overview","owner-overview","discharged","payments"], function(){ return fetchViewRows("vw_journey_metrics_plus","*",null).then(function(d){ lists.journey = d; }); }, function(d){ lists.journey = null; }),
+    /* Payments drill-down rows (29 Nov 2026) — the raw integration_events
+       behind the three Payments cards. payment_status rows are filtered
+       by metric_key in renderPayments (25 of 186 carry another/no key);
+       slot releases are their own event_type. Both jobs are
+       failure-safe: if the authenticated role cannot read
+       integration_events directly (no RLS policy for it is recorded in
+       the 29 Nov schema snapshot — only the view is proven readable),
+       the lists stay empty and the detail shows an honest empty state
+       instead of breaking the whole load. */
+    gated(["payments"], function(){ return listAll("integration_events","id,event_type,occurred_at,metadata","occurred_at",false,[["event_type","payment_status"]]).then(function(d){ lists.payEvents = d; }).catch(function(){ lists.payEvents = []; }); }, function(d){ lists.payEvents = d; }),
+    gated(["payments"], function(){ return listAll("integration_events","id,event_type,occurred_at,metadata","occurred_at",false,[["event_type","unpaid_deposit_slot_release"]]).then(function(d){ lists.paySlots = d; }).catch(function(){ lists.paySlots = []; }); }, function(d){ lists.paySlots = d; }),
     /* Package sales (29 Nov 2026) — the agency views
        dashboard_package_sales_summary (per physio per month: sold +
        total value) and vw_package_pipeline_health (feed freshness).
@@ -6594,6 +6782,9 @@ function applyLiveData(data){
   /* Publish the journey rows for the Payments page renderer (global —
      it cannot see this script's LIVE object). */
   JOURNEY_ROWS = lists.journey || null;
+  /* Payments drill-down rows — same publish pattern (29 Nov 2026). */
+  PAY_EVENTS = lists.payEvents || null;
+  PAY_SLOTS = lists.paySlots || null;
   var dcJm = {};
   (lists.journey || []).forEach(function(r){ if (r && r.metric_key) dcJm[String(r.metric_key)] = r.all_time_count; });
   DC_FOOT = "Reactivation events: " + fmtNum(dcJm.reactivation_sequence || 0)
@@ -7379,6 +7570,9 @@ function loadUserAccess(){
       ACCESS.active = !(activeVal === false || activeVal === "false" || activeVal === 0);
       ACCESS.userId = row.user_id || row.id || user.id;
       ACCESS.email = user.email || row.email || "";
+      /* Display name for the sidebar/top-bar identity: the admin_users
+         row (set at invite) first, then the auth profile name. */
+      ACCESS.displayName = String((row && row.display_name) || (user && user.user_metadata && user.user_metadata.display_name) || "").trim();
       /* Which physio this login is (admin_users.practitioner_id, set by
          the owner in Users & Access). Null for the owner and for users
          with no mapping — their My Work pages show the unmapped note
@@ -7431,7 +7625,8 @@ function loadUserAccess(){
         if (!me) return null;
         return withRow({ user_id: me.user_id || me.id || user.id, role: me.role,
           active: (me.active != null ? me.active : me.is_active),
-          practitioner_id: (me.practitioner_id == null ? null : me.practitioner_id) });
+          practitioner_id: (me.practitioner_id == null ? null : me.practitioner_id),
+          display_name: me.display_name });
       }).catch(function(){ return null; });
     }
     return sb.from("admin_users").select("*").eq("user_id", user.id).maybeSingle().then(function(r){
@@ -7440,6 +7635,7 @@ function loadUserAccess(){
         if (ok != null) return ok;
         /* No admin_users row at all — keep the existing no-access path. */
         ACCESS.loaded = true; ACCESS.role = "user"; ACCESS.isOwner = false; ACCESS.allowed = new Set();
+        ACCESS.displayName = String((user && user.user_metadata && user.user_metadata.display_name) || "").trim();
         applySidebarAccess();
         return true;
       });
@@ -7965,6 +8161,9 @@ function enterDashboard(){
     return;
   }
   if (ACCESS.loaded && !ACCESS.active){ document.body.classList.add("locked"); showView("noaccess"); return; }
+  /* Signed-in identity (sidebar name/role + top-right initials/short
+     name) follows the current user — never the hardcoded defaults. */
+  if (typeof renderSidebarIdentity === "function") renderSidebarIdentity();
   /* Landing page by role — the owner opens on the bird's-eye view,
      the admin on the work queue, a physio on My Tasks. roleHomePage
      returns null when no role home applies, and the existing
