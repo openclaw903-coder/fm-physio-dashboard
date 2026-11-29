@@ -1991,7 +1991,7 @@ function commsDetailHTML(c, d){
   }
   var html = "";
   if (d.kind === "voice"){
-    if (d.recording_url) html += '<audio controls preload="none" src="' + escHtml(d.recording_url) + '" style="width:100%;margin:8px 0"></audio>';
+    if (d.recording_url) html += '<audio controls preload="metadata" src="' + escHtml(d.recording_url) + '" style="width:100%;margin:8px 0"></audio>';
     else html += '<div class="empty-note">No recording available.</div>';
     if (d.transcript) html += '<div style="white-space:pre-wrap;font-size:13px">' + escHtml(d.transcript) + '</div>';
     else if (d.messages && d.messages.length) html += '<div style="white-space:pre-wrap;font-size:13px">' + escHtml(d.messages.map(function(m){ return (m.role === "agent" || m.role === "assistant" ? "Agent" : "Caller") + ": " + m.content; }).join("\n")) + '</div>';
