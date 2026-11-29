@@ -944,7 +944,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <div class="row-item ai-row" data-goto="ai"><div class="row-main"><div class="row-title">Outbound Calling</div><div class="row-sub">Reactivation &amp; follow-up calls</div></div><div class="ai-num num" id="ovAiOutBooked">—</div><div class="ai-num num" id="ovAiOutCalls">—</div><div class="ai-num num" id="ovAiOutMins">—</div><div class="ai-num num" id="ovAiOutCost">—</div></div>
             <div class="row-item ai-row" data-goto="ai"><div class="row-main"><div class="row-title">Inbound Chat</div><div class="row-sub">Website chat</div></div><div class="ai-num num" id="ovAiChatBooked">—</div><div class="ai-num num" id="ovAiChatCalls">—</div><div class="ai-num num" id="ovAiChatMins">—</div><div class="ai-num num" id="ovAiChatCost">—</div></div>
           </div>
-          <div class="cell-sub" id="ovAiCostTotal" style="margin-top:10px">AI call costs · —</div>
         </div>
       </section>
 
@@ -4078,16 +4077,6 @@ function renderAiCosts(){
       setText("aiTotalMinutes", fmtMins(tot.minutes));
       setText("aiCostSub", "Retell/Vapi billing · " + rangeText() + aiCostCoverageSuffix());
       setText("aiMinutesSub", "Retell/Vapi billing · " + rangeText() + aiCostCoverageSuffix());
-    }
-  }
-  /* Overview panel — combined total only, never the per-agent breakdown. */
-  var ov = document.getElementById("ovAiCostTotal");
-  if(ov && st){
-    if(bothUnconf){ ov.textContent = "AI call costs — add the Retell/Vapi keys in Supabase to see totals."; }
-    else if(AI_COSTS.loadError || !d){ ov.textContent = "AI call costs — couldn't load. Check the keys in Supabase."; }
-    else {
-      var t2 = d.totals || { minutes: 0, cost: 0, calls: 0 };
-      ov.textContent = "AI call costs · " + fmtMins(t2.minutes) + " · " + fmtMoney(t2.cost) + " · " + (t2.calls || 0) + " calls · " + rangeText() + aiCostCoverageSuffix();
     }
   }
 }
