@@ -4513,6 +4513,18 @@ function payPatientName(ref){
   Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ph || "") === id) found = p.name; });
   return found;
 }
+/* "ghl-contact:<id>" -> contact name via the live PATIENTS map (entries
+   carry ghl = ghl_contact_id). Live: 171 of 186 payment_status rows
+   carry a contact_ref, but only ~38 join to a contact in the table —
+   the rest read "Not linked" honestly. Unresolvable refs come back
+   null and the caller shows "Not linked", never an invented name. */
+function payDepositPatientName(ref){
+  var id = String(ref || "").replace(/^ghl-contact:/, "");
+  if (!id || id === String(ref || "")) return null;
+  var found = null;
+  Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ghl || "").trim() === id.trim()) found = p.name; });
+  return found;
+}
 function payApptLabel(ref){
   var id = String(ref || "").replace(/^ph-appointment:/, "");
   if (!id || id === String(ref || "")) return null;
@@ -4527,14 +4539,16 @@ function payDate(iso){ var s = String(iso || "").slice(0, 10); return s ? fmtISO
 function payMoney(n){ return fmtGBP(Number(n) || 0); }
 /* Pure row builders (no document access) so the node harness can run
    them on fixtures. Deposit rows: status, invoice (name + ref +
-   honest "Patient: Not linked"), amounts, dates. */
+   patient name resolved from contact_ref where the contact is in the
+   system, honest "Patient: Not linked" otherwise), amounts, dates. */
 function payDepositRowHTML(r){
   var m = payMeta(r);
   var status = payMetricKey(r) === "deposit_paid" ? "Paid" : "Pending";
   var inv = String(m.invoice_ref || "").replace(/^ghl-invoice:/, "");
+  var pat = payDepositPatientName(m.contact_ref);
   return '<div class="list-row" style="grid-template-columns:.6fr 1.6fr .7fr .7fr .9fr .9fr">'
     + '<div class="cell-main">' + status + '</div>'
-    + '<div><div class="cell-main">' + escHtml(m.name || "Session Deposit") + '</div><div class="cell-sub">' + (inv ? "Invoice " + escHtml(inv) : "No invoice ref") + ' · Patient: Not linked</div></div>'
+    + '<div><div class="cell-main">' + escHtml(m.name || "Session Deposit") + '</div><div class="cell-sub">' + (inv ? "Invoice " + escHtml(inv) : "No invoice ref") + ' · Patient: ' + escHtml(pat || "Not linked") + '</div></div>'
     + '<div style="font-size:14px">' + payMoney(m.amount_paid) + '</div>'
     + '<div style="font-size:14px">' + payMoney(m.amount_due) + '</div>'
     + '<div class="cell-sub">' + payDate(m.issue_date) + '</div>'
@@ -4571,7 +4585,7 @@ function renderPayDetail(kind){
   host.innerHTML = '<button class="btn" id="payDetailBack" style="margin-bottom:16px">← Back to Payments</button>'
     + '<h3 style="margin:2px 0 12px">' + escHtml(payDetailTitle(kind)) + ' <span class="cell-sub">· All time</span></h3>'
     + '<div class="list-card">' + head + body + '</div>'
-    + '<p class="foot-note" style="text-align:left">Showing ' + shown.length + ' of ' + rows.length + ' · All time' + (kind === "released" ? "" : ' · Patient is not linked on deposit events in Supabase, so no patient name is shown.') + '</p>'
+    + '<p class="foot-note" style="text-align:left">Showing ' + shown.length + ' of ' + rows.length + ' · All time' + (kind === "released" ? "" : ' · Patient name shows where the contact is in the system.') + '</p>'
     + more;
 }
 function openPayDetail(kind){
