@@ -1743,6 +1743,11 @@ function applySidebarAccess(){
     if(lab) lab.style.display = anyVisible ? "" : "none";
     g.style.display = anyVisible ? "" : "none";
   });
+  /* Overview links into Admin Today (needs strip, Open tasks KPI, Live
+     Today head + Due today row) follow the same admin-only gate — a
+     non-admin must never see a path to the denied page. Re-applied on
+     every data render by applyAdminTodayLinkVisibility. */
+  if (typeof applyAdminTodayLinkVisibility === "function") applyAdminTodayLinkVisibility();
 }
 </script>
 <script>
@@ -4105,6 +4110,7 @@ function applyDateFilter(){
      refuses to run for them — the summary must not leak through the
      card when the page is denied. */
   applyOvAiCardVisibility();
+  applyAdminTodayLinkVisibility();
   if (typeof fetchAiCosts === "function") fetchAiCosts();
 }
 document.querySelectorAll("#datePills .pill").forEach(function(b){
@@ -4281,6 +4287,18 @@ function applyOvAiCardVisibility(){
   if (!card) return;
   var show = (typeof canAccessPage === "function") ? canAccessPage("ai") : true;
   card.style.display = show ? "" : "none";
+}
+/* Overview links into Admin Today — admin-only, same gate as the page
+   itself. The sidebar entry is hidden for non-admins, but these in-page
+   links (needs strip "Overdue tasks", "Open tasks" KPI, "Live Today"
+   head + "Due today" row) would otherwise still lead a non-admin to
+   the denied view. Runs on every data render (applyDateFilter), so the
+   links appear/disappear with the access state. */
+function applyAdminTodayLinkVisibility(){
+  var show = (typeof canAccessPage === "function") ? canAccessPage("admin-today") : true;
+  document.querySelectorAll('[data-goto="admin-today"]').forEach(function(el){
+    el.style.display = show ? "" : "none";
+  });
 }
 function renderAiCosts(){
   var st = AI_COSTS.status, d = AI_COSTS.data;
