@@ -203,6 +203,11 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .journey .j-step.selected{outline:2px solid var(--teal-deep);outline-offset:2px}
 #page-admin-today.detail-open > *{display:none}
 #page-admin-today.detail-open > #adminTaskDetail{display:block}
+/* Owner Overview drill-down + task detail share one container (#ooDetail,
+   same pattern as Admin Today's detail): while it is open the KPIs and
+   panels hide and only the detail shows. */
+#page-owner-overview.detail-open > *{display:none}
+#page-owner-overview.detail-open > #ooDetail{display:block}
 .task-body{flex:1;min-width:0}
 .task-title{font-weight:700;font-size:14.5px}
 .task-title.is-done{color:var(--muted);text-decoration:line-through}
@@ -936,7 +941,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div id="ovTrend"></div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="ovAiCard">
           <div class="panel-head"><h3>AI agents</h3><button class="link-btn" data-goto="ai">AI page →</button></div>
           <div class="rows">
             <div class="ai-cols-head" aria-hidden="true"><span></span><span>Booked</span><span>Calls</span><span>Minutes</span><span>Cost</span></div>
@@ -954,8 +959,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
 
         <div class="kpis">
-          <button class="kpi kpi-link" data-goto="admin-today"><div class="k-label">Overdue from yesterday</div><div class="k-value num alert" id="ooOverdue">—</div><div class="k-sub">Tasks past due</div></button>
-          <button class="kpi kpi-link" data-goto="admin-today"><div class="k-label">Actions due today</div><div class="k-value num" id="ooDueToday">—</div><div class="k-sub">Admin actions due today</div></button>
+          <button class="kpi kpi-link" data-goto="my-tasks"><div class="k-label">Overdue from yesterday</div><div class="k-value num alert" id="ooOverdue">—</div><div class="k-sub">Tasks past due</div></button>
+          <button class="kpi kpi-link" data-goto="my-tasks"><div class="k-label">Actions due today</div><div class="k-value num" id="ooDueToday">—</div><div class="k-sub">Admin actions due today</div></button>
           <button class="kpi kpi-link" data-goto="team"><div class="k-label">Waiting on physios</div><div class="k-value num" id="ooWaiting">—</div><div class="k-sub" id="ooWaitingSub">Open tasks linked to a physio</div></button>
           <button class="kpi kpi-link" data-goto="unprocessed"><div class="k-label">Unprocessed appointments</div><div class="k-value num" id="ooUnproc">—</div><div class="k-sub">Appointments pending</div></button>
           <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Open refunds and complaints</div><div class="k-value num" id="ooCompRef">—</div><div class="k-sub">Complaints / refunds · all time</div></button>
@@ -974,6 +979,18 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Payment issues</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
           <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Complaints / refunds</div><div class="k-value num" id="ooCompRef2">—</div><div class="k-sub">Complaints / refunds · all time</div></button>
         </div>
+
+        <div class="panel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Needs your decision</h3><span class="cell-sub" id="ooDecisionSub"></span></div>
+          <div class="rows" id="ooDecisionList"></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Pending by person</h3><span class="cell-sub" id="ooPendingSub"></span></div>
+          <div class="rows" id="ooPendingList"></div>
+        </div>
+
+        <div id="ooDetail" hidden></div>
       </section>
 
       <!-- ======== APPOINTMENTS ======== -->
@@ -1512,10 +1529,11 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head"><div><h2>Users &amp; Access</h2><p>Invite users, choose exactly which pages each one can see, deactivate or delete accounts. Only the owner can use this page.</p></div></div>
         <div class="panel" style="margin-bottom:22px">
           <h3>Invite a user</h3>
-          <p class="nb-note">They receive an email invite, set their own password from the link, and can only see the pages you tick. No pages are ticked by default. Choose Physio first if this login is for a physio — the physio is picked once here and their My Work pages are ticked for you.</p>
+          <p class="nb-note">They receive an email invite, set their own password from the link, and can only see the pages you tick. No pages are ticked by default. Choose Physio first if this login is for a physio — the physio is picked once here and their My Work pages are ticked for you. Choose Admin for the clinic admin — the operational pages are ticked for you (Admin Today is the admin's work queue and shows only to the admin).</p>
           <form id="inviteForm">
             <div class="field"><label>User type</label><div class="invite-type-row">
               <label class="type-opt"><input type="radio" name="invite-type" value="physio" /> Physio</label>
+              <label class="type-opt"><input type="radio" name="invite-type" value="admin" /> Admin</label>
               <label class="type-opt"><input type="radio" name="invite-type" value="other" checked /> Other staff</label>
             </div></div>
             <div class="invite-grid">
@@ -1677,6 +1695,12 @@ var ACCESS = { loaded:false, role:null, active:true, isOwner:false, userId:null,
 function canAccessPage(id){
   if(!ACCESS.loaded) return true;
   if(id==="denied") return true;
+  /* Admin Today is the admin's work queue — only the admin role sees
+     it. The owner follows the clinic from Owner Overview + My Tasks
+     (which show everything for the owner); physios and other staff
+     never see it. Checked before the owner early-return on purpose:
+     the owner is NOT an admin. */
+  if(id==="admin-today") return ACCESS.role === "admin";
   if(ACCESS.isOwner) return true;
   /* AI is owner-only — even if a stale user_page_access row says
      otherwise. The assistant reads everything via service role. */
@@ -1685,10 +1709,23 @@ function canAccessPage(id){
   if(id==="patient" || id==="physio") return ACCESS.allowed.has("patients");
   return ACCESS.allowed.has(id);
 }
+/* Landing page after login, by role. The owner lands on the bird's-eye
+   view, the admin on the work queue, a physio on My Tasks. Anyone else
+   lands on their first allowed page (the existing fallback in
+   enterDashboard). Returns null when no role home applies or the home
+   page itself is not accessible — the caller falls back. */
+function roleHomePage(){
+  if (!ACCESS.loaded) return null;
+  if (ACCESS.isOwner) return canAccessPage("owner-overview") ? "owner-overview" : null;
+  if (ACCESS.role === "admin") return canAccessPage("admin-today") ? "admin-today" : null;
+  if (ACCESS.practitionerId) return canAccessPage("my-tasks") ? "my-tasks" : null;
+  return null;
+}
 function applySidebarAccess(){
   document.querySelectorAll(".nav-item[data-page]").forEach(function(b){
     var p = b.getAttribute("data-page");
     if(p==="users" || p==="ai"){ b.hidden = !(ACCESS.loaded && ACCESS.isOwner); return; }
+    if(p==="admin-today"){ b.hidden = !(ACCESS.loaded && ACCESS.role === "admin"); return; }
     b.hidden = ACCESS.loaded && !ACCESS.isOwner && !ACCESS.allowed.has(p);
   });
   /* The AI assistant widget is owner-only too — same data access as
@@ -1782,7 +1819,7 @@ function showPage(id, restoreY){
   closeSidebar();
   window.scrollTo({top:(typeof restoreY==="number" ? restoreY : 0)});
 }
-document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "admin-today") closeAdminTaskDetail(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
+document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "admin-today") closeAdminTaskDetail(); if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
 document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-goto"); showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
 /* Urgent-list physio dropdown (Admin Today) — bound once; renderAdmin
    reads its value each render, and resetStatusFilters restores "all". */
@@ -3060,6 +3097,236 @@ function closeAdminTaskDetail(){
   var sec = document.getElementById("page-admin-today"); if (sec) sec.classList.remove("detail-open");
   window.scrollTo({top:0});
 }
+
+/* ================= OWNER OVERVIEW — decision queue + pending by person =================
+   The owner's queue is DERIVED from backend signals only — nothing here
+   invents assignment or routing. Tasks carry no assignee
+   (tasks.assigned_to is null on every row), so "who sits with what"
+   comes from task_sla_rules.owner_label via slaRuleFor(), and a
+   physio comes from the patient's most recent appointment
+   (CONTACT_PHYSIO). The decision queue is: tasks the admin passed to
+   Stuart (metadata.outcome "Passed to Stuart"), plus every open
+   complaint and every open refund — refunds go to the owner even
+   though the SLA label says Monique; the user's word wins for the
+   queue. Professional requests are tasks like any other and reach
+   this queue the same way (Passed to Stuart) — no separate feature. */
+function ownerDecisionTasks(){
+  var seen = {}, out = [];
+  (ADMIN_ACTIONS || []).forEach(function(a){
+    if (!a || a.done) return;
+    var passed = a.savedOutcome === "Passed to Stuart";
+    var isComplaint = a.type === "complaint";
+    var isRefund = a.type === "refund";
+    if (passed || isComplaint || isRefund){
+      if (!seen[a.id]){ seen[a.id] = true; out.push(a); }
+    }
+  });
+  out.sort(function(x, y){ return (x.createdAt || "") < (y.createdAt || "") ? -1 : (x.createdAt || "") > (y.createdAt || "") ? 1 : 0; });
+  return out;
+}
+function ownerDecisionReason(a){
+  if (a.savedOutcome === "Passed to Stuart") return "Passed to Stuart";
+  if (a.type === "complaint") return "Complaint";
+  if (a.type === "refund") return "Refund";
+  return "";
+}
+/* Which person/team an open task sits with, from the backend routing
+   truth only. A "Physiotherapy team" task splits by the patient's
+   physio; every other rule label groups under the label itself
+   ("Monique" shows as "Admin (Monique)"). No rule, or a team task
+   with no physio to attribute, goes to Unassigned. */
+function ownerPendingGroup(a){
+  var r = slaRuleFor(a.type);
+  var label = r ? (r.owner || "") : "";
+  if (label === "Physiotherapy team"){
+    var ph = (a.pid && typeof CONTACT_PHYSIO !== "undefined" && CONTACT_PHYSIO) ? CONTACT_PHYSIO[a.pid] : null;
+    if (ph) return { key: "physio:" + ph, name: ph, kind: "physio" };
+    return { key: "unassigned", name: "Unassigned", kind: "unassigned" };
+  }
+  if (label){
+    var name = label === "Monique" ? "Admin (Monique)" : label;
+    return { key: "label:" + label, name: name, kind: "label", label: label };
+  }
+  return { key: "unassigned", name: "Unassigned", kind: "unassigned" };
+}
+function ownerPendingGroups(){
+  var map = {}, order = [];
+  (ADMIN_ACTIONS || []).forEach(function(a){
+    if (!a || a.done) return;
+    var g = ownerPendingGroup(a);
+    if (!map[g.key]){ map[g.key] = { key: g.key, name: g.name, kind: g.kind, label: g.label || "", pending: 0, overdue: 0, tasks: [] }; order.push(g.key); }
+    map[g.key].pending++;
+    if (taskOverdue(a)) map[g.key].overdue++;
+    map[g.key].tasks.push(a);
+  });
+  var out = order.map(function(k){ return map[k]; });
+  out.forEach(function(g){ g.tasks.sort(function(x, y){ return (x.createdAt || "") < (y.createdAt || "") ? -1 : (x.createdAt || "") > (y.createdAt || "") ? 1 : 0; }); });
+  function rank(g){
+    if (g.kind === "physio") return 0;
+    if (g.label === "Monique") return 1;
+    if (g.label === "Stuart Goldfinch") return 2;
+    if (g.kind === "label") return 3;
+    return 4;
+  }
+  out.sort(function(x, y){ var r = rank(x) - rank(y); return r !== 0 ? r : (x.name < y.name ? -1 : x.name > y.name ? 1 : 0); });
+  return out;
+}
+/* Pure row builders (no document access) so the node harness can run
+   them on fixtures. Rows are clickable via the delegated [data-oo-*]
+   listener below. */
+function ooDecisionRows(tasks){
+  if (!tasks || !tasks.length) return '<div class="empty-note">Nothing needs your decision.</div>';
+  return tasks.map(function(a){
+    return '<div class="list-row clickable" data-oo-task="' + a.id + '" style="grid-template-columns:1.5fr 1fr .9fr">'
+      + '<div><div class="cell-main">' + escHtml(a.t || a.action || "") + '</div><div class="cell-sub">' + escHtml(a.typeLabel || a.type || "") + ' · ' + escHtml(ownerDecisionReason(a)) + '</div></div>'
+      + '<div>' + escHtml(a.patient || "No contact linked") + '</div>'
+      + '<div style="text-align:right"><div class="cell-sub">' + escHtml(a.createdLabel || "") + '</div></div></div>';
+  }).join("");
+}
+function ooPendingRows(groups){
+  if (!groups || !groups.length) return '<div class="empty-note">No open tasks.</div>';
+  return groups.map(function(g){
+    return '<div class="list-row clickable" data-oo-group="' + escHtml(g.key) + '" style="grid-template-columns:1.4fr .7fr .7fr">'
+      + '<div class="cell-main">' + escHtml(g.name) + '</div>'
+      + '<div class="num">' + g.pending + ' pending</div>'
+      + '<div class="num" style="text-align:right;' + (g.overdue ? 'color:var(--red);font-weight:800' : '') + '">' + g.overdue + ' overdue</div></div>';
+  }).join("");
+}
+function ooDrillRows(tasks){
+  if (!tasks || !tasks.length) return '<div class="empty-note">No pending tasks for this group.</div>';
+  return tasks.map(function(a){
+    return '<div class="list-row clickable" data-oo-task="' + a.id + '" style="grid-template-columns:1.5fr 1fr .8fr">'
+      + '<div><div class="cell-main">' + escHtml(a.t || a.action || "") + '</div><div class="cell-sub">' + escHtml(a.typeLabel || a.type || "") + '</div></div>'
+      + '<div>' + escHtml(a.patient || "No contact linked") + '</div>'
+      + '<div style="text-align:right"><div class="cell-sub">' + escHtml(a.createdLabel || "") + '</div>' + (taskOverdue(a) ? ' <span class="tag red">Overdue</span>' : '') + '</div></div>';
+  }).join("");
+}
+/* Owner Overview panels + drill-down / task detail state. The detail
+   lives in one shared container (#ooDetail, same pattern as Admin
+   Today's detail): the panels hide while it is open. OO_TASK_ID /
+   OO_DRILL_KEY are task ids and group keys — never list indexes — so a
+   data refresh can re-resolve them from the fresh lists and the
+   Mark done index never goes stale. */
+var OO_DRILL_KEY = null;
+var OO_TASK_ID = null;
+var OO_DRILL_SHOW_N = 20;
+function renderOwnerPanels(){
+  var dec = ownerDecisionTasks();
+  var groups = ownerPendingGroups();
+  var decList = document.getElementById("ooDecisionList");
+  if (decList) decList.innerHTML = ooDecisionRows(dec);
+  var penList = document.getElementById("ooPendingList");
+  if (penList) penList.innerHTML = ooPendingRows(groups);
+  var decSub = document.getElementById("ooDecisionSub");
+  if (decSub){
+    var passed = dec.filter(function(a){ return a.savedOutcome === "Passed to Stuart"; }).length;
+    var comp = dec.filter(function(a){ return a.type === "complaint"; }).length;
+    var ref = dec.filter(function(a){ return a.type === "refund"; }).length;
+    decSub.textContent = dec.length ? (dec.length + " open · " + passed + " passed to Stuart · " + comp + " complaints · " + ref + " refunds") : "";
+  }
+  var penSub = document.getElementById("ooPendingSub");
+  if (penSub){
+    var total = groups.reduce(function(s, g){ return s + g.pending; }, 0);
+    var od = groups.reduce(function(s, g){ return s + g.overdue; }, 0);
+    penSub.textContent = total ? (total + " open · " + od + " overdue · all open tasks, not filtered by date") : "";
+  }
+  /* A data refresh while a drill-down or task detail is open:
+     re-render it from the fresh lists (fresh Mark done index, fresh
+     outcome state). A task that is gone or done closes the detail. */
+  if (OO_TASK_ID != null){
+    var t = null;
+    (ADMIN_ACTIONS || []).forEach(function(x){ if (String(x.id) === String(OO_TASK_ID)) t = x; });
+    if (t && !t.done) renderOoTaskDetail(t);
+    else closeOwnerDetails();
+  } else if (OO_DRILL_KEY != null){
+    renderOoDrill(OO_DRILL_KEY);
+  }
+}
+function openOwnerPendingDrill(key){
+  OO_DRILL_KEY = key; OO_TASK_ID = null; OO_DRILL_SHOW_N = 20;
+  var sec = document.getElementById("page-owner-overview"); if (sec) sec.classList.add("detail-open");
+  renderOoDrill(key);
+  window.scrollTo({top:0});
+}
+function renderOoDrill(key){
+  var det = document.getElementById("ooDetail"); if (!det) return;
+  var groups = ownerPendingGroups();
+  var g = null;
+  groups.forEach(function(x){ if (x.key === key) g = x; });
+  if (!g){ closeOwnerDetails(); return; }
+  var tasks = g.tasks || [];
+  var rows = ooDrillRows(tasks.slice(0, OO_DRILL_SHOW_N));
+  var more = tasks.length > OO_DRILL_SHOW_N
+    ? '<div class="load-more-row"><button class="btn" id="ooDrillMore">Load more · ' + (tasks.length - OO_DRILL_SHOW_N) + ' more</button></div>' : "";
+  det.innerHTML = '<button class="btn" id="ooDetailBack" style="margin-bottom:16px">← Back to Owner Overview</button>'
+    + '<div class="panel"><div class="panel-head"><h3>' + escHtml(g.name) + ' — pending tasks</h3><span class="cell-sub">' + g.pending + ' pending · ' + g.overdue + ' overdue</span></div>'
+    + '<div class="rows">' + rows + '</div>' + more + '</div>';
+  det.hidden = false;
+  var bb = document.getElementById("ooDetailBack");
+  if (bb) bb.addEventListener("click", closeOwnerDetails);
+  var mb = document.getElementById("ooDrillMore");
+  if (mb) mb.addEventListener("click", function(){ OO_DRILL_SHOW_N += 20; renderOoDrill(key); });
+}
+/* Owner task detail — the same shared detail rows as the patient file
+   and My Tasks, plus the outcome picker + Mark done guarded exactly
+   like the Admin Today bottom list: the button carries data-admin-idx
+   into ADMIN_ACTIONS, so the ONE delegated save-control listener
+   blocks the save with "Choose an outcome first" until an outcome
+   (or free text) is chosen, and writes through the same saveTaskDone.
+   No second action path. */
+function openOwnerTaskDetail(taskId){
+  var a = null;
+  (ADMIN_ACTIONS || []).forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
+  if (!a) return;
+  OO_TASK_ID = a.id;
+  var sec = document.getElementById("page-owner-overview"); if (sec) sec.classList.add("detail-open");
+  renderOoTaskDetail(a);
+  window.scrollTo({top:0});
+}
+function renderOoTaskDetail(a){
+  var det = document.getElementById("ooDetail"); if (!det) return;
+  var patientName = a.patient || (a.pid ? "Patient" : "No contact linked");
+  var idx = (ADMIN_ACTIONS || []).indexOf(a);
+  var opts = '<option value="">Choose outcome</option>' + OUTCOME_OPTIONS.map(function(o){ return '<option' + (a.outcome === o ? ' selected' : '') + '>' + o + '</option>'; }).join("");
+  var backLabel = OO_DRILL_KEY != null ? "← Back to pending tasks" : "← Back to Owner Overview";
+  det.innerHTML = '<button class="btn" id="ooDetailBack" style="margin-bottom:16px">' + backLabel + '</button>'
+    + '<div class="panel"><h3>Task detail</h3>' + taskDetailRows(a, patientName) + '</div>'
+    + '<div class="panel" style="margin-top:14px"><h3>Outcome</h3>'
+    + '<div class="list-row oo-detail-actions" style="grid-template-columns:1fr"><div>'
+    + '<div class="a-outcome"><select class="act-outcome" aria-label="Outcome">' + opts + '</select>'
+    + '<input type="text" class="act-custom" placeholder="Or type an outcome…" value="' + String(a.custom || "").replace(/"/g, "&quot;") + '" aria-label="Type your own outcome" /></div>'
+    + '<div style="margin-top:10px"><button class="btn small task-done" data-admin-idx="' + idx + '">Mark done</button></div>'
+    + '</div></div></div>';
+  det.hidden = false;
+  var bb = document.getElementById("ooDetailBack");
+  if (bb) bb.addEventListener("click", function(){
+    if (OO_DRILL_KEY != null){ OO_TASK_ID = null; renderOoDrill(OO_DRILL_KEY); }
+    else closeOwnerDetails();
+  });
+  /* Outcome sync — same shape as bindActionRows: the picker's value
+     lives on the ADMIN_ACTIONS item until the delegated Mark done
+     reads it, so the guard and the save see exactly what was chosen. */
+  var sel = det.querySelector(".act-outcome"), txt = det.querySelector(".act-custom");
+  if (sel) sel.addEventListener("change", function(){ a.outcome = sel.value; a.custom = txt ? txt.value : ""; });
+  if (txt) txt.addEventListener("input", function(){ a.outcome = sel ? sel.value : ""; a.custom = txt.value; });
+}
+function closeOwnerDetails(){
+  OO_TASK_ID = null; OO_DRILL_KEY = null; OO_DRILL_SHOW_N = 20;
+  var det = document.getElementById("ooDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
+  var sec = document.getElementById("page-owner-overview"); if (sec) sec.classList.remove("detail-open");
+}
+/* Delegated owner-panel clicks — one listener on document, so it
+   survives every re-render of the panels (same pattern as the
+   save-control listeners). Group rows open the drill-down; task rows
+   open the task detail. */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var g = t.closest("[data-oo-group]");
+  if (g){ openOwnerPendingDrill(g.getAttribute("data-oo-group")); return; }
+  var r = t.closest("[data-oo-task]");
+  if (r){ openOwnerTaskDetail(r.getAttribute("data-oo-task")); return; }
+});
 /* Row clicks for Admin Today lists — same guard as My Tasks: a click on
    an input, select, textarea, button or link never opens the detail. */
 function bindAdminTaskDetail(container){
@@ -3824,6 +4091,7 @@ function applyDateFilter(){
   renderPatients(patientFilter, document.getElementById("globalSearch").value);
   renderTeam(); renderPerformance();
   renderAdmin();
+  renderOwnerPanels();
   renderEnquiries();
   renderCancellations();
   renderComplaints();
@@ -3831,7 +4099,12 @@ function applyDateFilter(){
   renderPayments();
   if (typeof window.refreshUsersDateFilter === "function") window.refreshUsersDateFilter();
   /* AI call costs follow the same date range — re-fetch only when the
-     range actually changed (guarded inside fetchAiCosts). */
+     range actually changed (guarded inside fetchAiCosts). The Overview
+     AI agents card is owner-only: a user without AI page access never
+     sees the card (or its "AI page →" link), and fetchAiCosts itself
+     refuses to run for them — the summary must not leak through the
+     card when the page is denied. */
+  applyOvAiCardVisibility();
   if (typeof fetchAiCosts === "function") fetchAiCosts();
 }
 document.querySelectorAll("#datePills .pill").forEach(function(b){
@@ -3998,6 +4271,17 @@ function aiCostCoverageSuffix(){
   if(vapiOk && d && d.providers && d.providers.vapi && d.providers.vapi.range_clamped) s += " · Vapi last 14 days";
   return s;
 }
+/* Overview AI agents card visibility — owner-only, same gate as the AI
+   page itself. Hiding the card (not just the page) is the leak fix: a
+   user with Overview access but no AI access must not see the AI
+   summary, its costs, or the "AI page →" link. Runs on every data
+   render, so the card appears/disappears with the access state. */
+function applyOvAiCardVisibility(){
+  var card = document.getElementById("ovAiCard");
+  if (!card) return;
+  var show = (typeof canAccessPage === "function") ? canAccessPage("ai") : true;
+  card.style.display = show ? "" : "none";
+}
 function renderAiCosts(){
   var st = AI_COSTS.status, d = AI_COSTS.data;
   var bothUnconf = !!(st && !st.retell_configured && !st.vapi_configured);
@@ -4089,6 +4373,11 @@ function fetchAiCostStatus(){
     .catch(function(){ AI_COSTS.status = {}; renderAiCosts(); });
 }
 function fetchAiCosts(force){
+  /* Owner-only data: the AI page is owner-only and the Overview card
+     hides for everyone else — never fetch costs for a user who cannot
+     see them. The typeof guard keeps standalone harnesses (which run
+     the function without the access globals) on the old behaviour. */
+  if (typeof canAccessPage === "function" && !canAccessPage("ai")) return;
   if(AI_COSTS.fetching) return;
   var rg = aiCostRange();
   if(!force && AI_COSTS.data && AI_COSTS.lastFrom === rg.from && AI_COSTS.lastTo === rg.to){ renderAiCosts(); return; }
@@ -4634,6 +4923,10 @@ document.addEventListener("click", function(e){
           if (row){ var tt = row.querySelector(".task-title"); if (tt) tt.classList.add("is-done"); }
           doneBtn.textContent = "Done ✓"; doneBtn.classList.add("done-state"); doneBtn.disabled = true;
         }
+        /* The owner's task detail (Owner Overview drill-down) uses this
+           same Mark done path — close it on success so it never shows
+           a completed task as open. No-op when no owner detail is open. */
+        if (typeof closeOwnerDetails === "function"){ try { closeOwnerDetails(); } catch(e){} }
         fetchLive(false);
       } else {
         doneBtn.disabled = false; doneBtn.textContent = "Mark done"; showSaveErr(doneBtn);
@@ -4678,11 +4971,15 @@ function fetchAll(){
   var APPT_COLS = "id,contact_id,practitioner_id,appointment_type_id,practicehub_appointment_id,status,starts_at,ends_at,source_channel,cancel_reason,cancel_date,cancel_reason_category,cancellation_class,deposit_status,charge_outcome";
   /* Per-page data gating — a list is only fetched when at least one
      page that uses it is allowed for the signed-in user. A hidden
-     page's data is never requested at all. The owner (and the brief
-     pre-load state) fetch everything, exactly as before. */
+     page's data is never requested at all. The gate is canAccessPage,
+     not the raw tick set: a stale user_page_access row (e.g. Admin
+     Today ticked for a non-admin, or for the owner) must never trigger
+     a fetch on that page's account. The owner still fetches every
+     shared list — they reach the owner through Owner Overview,
+     Overview and My Tasks, never through Admin Today. */
   function canFetch(pageKeys){
-    if (!ACCESS.loaded || ACCESS.isOwner) return true;
-    return pageKeys.some(function(k){ return ACCESS.allowed.has(k); });
+    if (!ACCESS.loaded) return true;
+    return pageKeys.some(function(k){ return canAccessPage(k); });
   }
   function gated(pageKeys, makeJob, assign){
     /* makeJob is a thunk: when the pages are not allowed it is never
@@ -6323,6 +6620,19 @@ function pageChecksHTML(namePrefix, allowedSet, disabled, excludeKeys){
 }
 var invitePagesEl = document.getElementById("invitePages");
 var MY_PAGE_KEYS = ["my-appointments", "my-patients", "my-tasks"];
+/* The admin's pages: every operational page, and nothing else. Owner
+   Overview, AI Agents and Users & Access stay owner-only, and the
+   My Work pages belong to physios, not to the admin. Admin Today is
+   in this list — and it is also role-gated (canAccessPage), so the
+   tick alone could never grant it to a non-admin. */
+var ADMIN_PAGE_KEYS = ["overview", "admin-today", "appointments", "unprocessed", "patients", "progress", "enquiries", "cancellations", "complaints", "dnc", "discharged", "team", "performance", "payments"];
+/* Pure default tick set per user type (no document access) so the node
+   harness can assert the invite defaults on fixtures. */
+function inviteDefaultPages(type){
+  if (type === "physio") return MY_PAGE_KEYS.slice();
+  if (type === "admin") return ADMIN_PAGE_KEYS.slice();
+  return [];
+}
 function inviteUserType(){
   var r = document.querySelector('input[name="invite-type"]:checked');
   return r ? r.value : "other";
@@ -6341,9 +6651,11 @@ function syncInviteTypeHighlight(){
   });
 }
 /* The invite form is user-type-first. Physio: the physio dropdown shows
-   and only the 3 My Work pages are ticked. Other staff: all grantable
+   and only the 3 My Work pages are ticked. Admin: only the 14
+   operational pages are ticked (no Owner Overview, no AI Agents, no
+   Users & Access, no My Work pages). Other staff: all grantable
    pages, none ticked. The AI Agents checkbox is never offered at invite
-   time, for either type — AI is owner-only. Switching type resets the
+   time, for any type — AI is owner-only. Switching type resets the
    physio selection and the ticks to that type's defaults; the typed
    email and name are separate inputs, so they are kept. */
 function renderInvitePages(){
@@ -6355,6 +6667,8 @@ function renderInvitePages(){
     if (sel) sel.value = "";
     refreshInvitePhysioOptions();
     if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(MY_PAGE_KEYS), false, ["ai"]);
+  } else if (type === "admin"){
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(ADMIN_PAGE_KEYS), false, ["ai"]);
   } else {
     if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(), false, ["ai"]);
   }
@@ -6365,10 +6679,11 @@ document.querySelectorAll('input[name="invite-type"]').forEach(function(r){
   r.addEventListener("change", renderInvitePages);
 });
 /* Invite-form Tick all / Clear all. They only touch the checkboxes
-   actually rendered in #invitePages (18 in Physio mode — the AI Agents
+   actually rendered in #invitePages (18 in every mode — the AI Agents
    box is not rendered there and can never be ticked by Tick all;
-   19 in Other staff mode). Switching user type re-renders the grid via
-   renderInvitePages, so the type defaults always win. Buttons are
+   Physio ticks 3 by default, Admin ticks 14, Other staff ticks none).
+   Switching user type re-renders the grid via renderInvitePages, so
+   the type defaults always win. Buttons are
    type="button" so they never submit the invite form. */
 var invitePagesAllBtn = document.getElementById("invitePagesAll");
 if (invitePagesAllBtn) invitePagesAllBtn.addEventListener("click", function(){
@@ -6487,9 +6802,15 @@ function renderUsersList(users){
        row still allows it — the guard in canAccessPage blocks it anyway,
        and Save can never re-grant it from here. */
     if (!isOwner) allowed.delete("ai");
+    /* Admin Today is role-gated, not tick-gated — same pattern: never
+       show it on a non-admin's card (a stale row can't grant it), and
+       always show it on an admin's card (the role grants it even if
+       the row was unticked). */
+    var isAdmin = (u.role === "admin");
+    if (isAdmin) allowed.add("admin-today"); else allowed.delete("admin-today");
     var name = esc(u.display_name || u.name || u.email || "User");
     var email = esc(u.email || "");
-    var roleTag = isOwner ? '<span class="tag green">Owner</span>' : '<span class="tag blue">User</span>';
+    var roleTag = isOwner ? '<span class="tag green">Owner</span>' : (isAdmin ? '<span class="tag blue">Admin</span>' : '<span class="tag blue">User</span>');
     var statusTag = isActive ? '<span class="tag green">Active</span>' : '<span class="tag red">Inactive</span>';
     var addedISO = londonISO(u.created_at || "");
     var addedLine = addedISO ? '<div class="uc-added">Added on ' + esc(fmtISO(addedISO)) + '</div>' : "";
@@ -6500,7 +6821,7 @@ function renderUsersList(users){
          which is what made page editing look broken. */
       return '<div class="user-card owner-card" data-user-idx="' + idx + '" data-user-id="' + esc(String(uid)) + '" data-user-state="' + (isActive ? "1" : "0") + '">'
         + head
-        + '<p class="uc-pages-line">Can see all ' + ALL_PAGE_KEYS.length + ' pages. The owner always has all pages and cannot be deactivated or deleted.</p>'
+        + '<p class="uc-pages-line">Can see ' + (ALL_PAGE_KEYS.length - 1) + ' of ' + ALL_PAGE_KEYS.length + ' pages — everything except Admin Today, the admin\u2019s work queue. The owner always has these pages and cannot be deactivated or deleted.</p>'
         + '</div>';
     }
     var actions = '<div class="user-actions">'
@@ -6520,11 +6841,14 @@ function renderUsersList(users){
     var physioRow = '<div class="field" style="margin:12px 0 4px"><label>Physio linked to this account</label>'
       + '<select class="physio-select" data-user-physio="' + idx + '" aria-label="Physio for this user"><option value="">— None —</option>' + practitionerOptions(u.practitioner_id) + '</select>'
       + '<p class="uc-physio-note" data-user-physio-note>' + physioNote + '</p></div>';
+    /* Admin Today is not grantable to non-admins (role-gated), so it
+       does not count in their denominator; for an admin it does. */
+    var grantableN = isAdmin ? GRANTABLE_PAGE_KEYS.length : GRANTABLE_PAGE_KEYS.length - 1;
     return '<div class="user-card" data-user-idx="' + idx + '" data-user-id="' + esc(String(uid)) + '" data-user-state="' + (isActive ? "1" : "0") + '">'
       + head
-      + '<p class="uc-pages-line">Currently can see ' + allowed.size + ' of ' + GRANTABLE_PAGE_KEYS.length + ' pages. Untick a page to remove access, then Save pages.</p>'
+      + '<p class="uc-pages-line">Currently can see ' + allowed.size + ' of ' + grantableN + ' pages. Untick a page to remove access, then Save pages.</p>'
       + physioRow
-      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, ["ai"]) + '</div>'
+      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, isAdmin ? ["ai"] : ["ai", "admin-today"]) + '</div>'
       + tools
       + actions
       + '<p class="users-err" data-user-err role="alert"></p>'
@@ -6666,7 +6990,9 @@ if (inviteForm) inviteForm.addEventListener("submit", function(e){
     if (physioId == null){ err.textContent = "Choose which physio this login is for."; return; }
   }
   btn.disabled = true; btn.textContent = "Sending invite…";
-  adminFn({ action: "invite", email: email, display_name: name, pages: pages }).then(function(res){
+  /* The Admin type stores role 'admin' (the Edge Function validates
+     it); Physio and Other staff store the plain 'user' role. */
+  adminFn({ action: "invite", email: email, display_name: name, pages: pages, role: (type === "admin" ? "admin" : "user") }).then(function(res){
     function inviteDone(){
       btn.disabled = false; btn.textContent = "Send invite";
       ok.textContent = "Invite sent to " + email + " — they set their own password from the email link.";
@@ -6721,6 +7047,14 @@ function enterDashboard(){
     return;
   }
   if (ACCESS.loaded && !ACCESS.active){ document.body.classList.add("locked"); showView("noaccess"); return; }
+  /* Landing page by role — the owner opens on the bird's-eye view,
+     the admin on the work queue, a physio on My Tasks. roleHomePage
+     returns null when no role home applies, and the existing
+     first-allowed fallback below handles everyone else. */
+  if (ACCESS.loaded){
+    var homePage = (typeof roleHomePage === "function") ? roleHomePage() : null;
+    if (homePage) showPage(homePage);
+  }
   /* If the current page is not allowed for this user, land on the
      first allowed page instead of a denied screen. */
   if (ACCESS.loaded && !ACCESS.isOwner && !canAccessPage(activePage)){
