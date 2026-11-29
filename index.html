@@ -5532,8 +5532,26 @@ function renderMyPatients(){
     return '<div class="list-row" style="grid-template-columns:1.5fr 1fr .8fr"><div class="cell-main">' + escHtml(p.name) + dnc + '</div><div class="cell-sub">' + escHtml(p.lastSeen) + '</div><div style="text-align:right"><button class="btn small primary" type="button" data-my-patient="' + p.id + '">View history</button></div></div>';
   }).join("");
   rows.querySelectorAll("[data-my-patient]").forEach(function(btn){
-    btn.addEventListener("click", function(){ openMyPatient(btn.getAttribute("data-my-patient")); });
+    btn.addEventListener("click", function(){ openMyPatientHistory(btn.getAttribute("data-my-patient")); });
   });
+}
+/* "View history" on My Patients opens the SAME full patient file as the
+   Patients page — but only for viewers the Patients page is open to.
+   A physio has no "patients" page ticked: the global PATIENTS map is
+   never fetched for them (the contacts fetch is gated on the patients /
+   overview / owner-overview pages), and showPage("patient") would land
+   on the Access-not-granted page. They keep the scoped panel, which
+   reads their own MY_PATIENTS rows + fn_patient_history. The PATIENTS
+   check is the safety net: if the file has no row for this patient
+   (data still loading, RLS narrower than the My Patients list), the
+   panel opens instead of a silent no-op. */
+function openMyPatientHistory(cid){
+  if (typeof canAccessPage === "function" && canAccessPage("patient")
+      && (PATIENTS[cid] || (window.EXTRA_PATIENTS || {})[cid])) {
+    openPatient(cid);
+  } else {
+    openMyPatient(cid);
+  }
 }
 function openMyPatient(cid){
   var p = null;
