@@ -221,12 +221,18 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .prio.med{background:var(--amber-bg);color:var(--amber)}
 .prio.low{background:var(--surface-2);color:var(--ink-2)}
 
-/* Save toast (29 Nov 2026) — one small confirmation banner at the top
+/* Save toast (29 Nov 2026) — one small confirmation card at the TOP-RIGHT
    of the page after a task really saves (detail Mark done button + row
-   Mark done button). Charcoal + terracotta to match the palette; never green.
-   Hidden by default; .show fades it in, the timer fades it out. */
-.save-toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:200;background:var(--ink);color:var(--surface);border:1px solid var(--line-strong);border-left:4px solid var(--teal);border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:90vw;text-align:center}
-.save-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+   Mark done button), and the same card as a warning when Mark done is
+   tapped with no outcome. Warm-white card on a charcoal text, terracotta
+   left border for success, amber for the warning; never green or purple.
+   Fixed below the sticky header (topbar ~62px), so it never covers the
+   search box or the user chip. Hidden by default; .show slides it in,
+   the single timer slides it out. All colours are theme vars, so it reads
+   in light and dark mode. */
+.save-toast{position:fixed;top:76px;right:20px;transform:translateX(16px);z-index:200;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-left:4px solid var(--teal);border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:min(420px,calc(100vw - 40px));text-align:left}
+.save-toast.show{opacity:1;transform:translateX(0);pointer-events:auto}
+.save-toast.warn{border-left-color:var(--amber)}
 .agent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}
 .agent-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
 .agent-top{display:flex;gap:12px;align-items:center;margin-bottom:4px}
@@ -2758,7 +2764,6 @@ function actionRowHTML(a, kind, idx){
   else if(a.physio) name = '<button class="link-btn a-patient" style="padding:0;min-height:0;text-align:left" data-physio="'+escHtml(a.physio)+'" title="See '+escHtml(a.physio)+'&rsquo;s tasks">'+escHtml(a.patient)+'</button>';
   else name = '<span class="a-patient">'+escHtml(a.patient)+'</span>';
   var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
-  var canComplete = !!(a.outcome || a.custom.trim());
   /* Admin Today rows (kind admin/extra) open the shared task detail on
      click; My Tasks rows (kind my) already have their own binder, so
      they get no data-admin-task here. */
@@ -2766,7 +2771,7 @@ function actionRowHTML(a, kind, idx){
   return '<div class="action-row'+(a.done?" is-done":"")+'" data-action-kind="'+kind+'" data-action-idx="'+idx+'"'+detailAttr+'>'
     + (a.done
       ? '<button class="btn small task-done done-state" type="button" disabled>Done ✓</button>'
-      : '<button class="btn small task-done" type="button"'+(canComplete?"":" disabled")+'>Mark done</button>')
+      : '<button class="btn small task-done" type="button">Mark done</button>')
     + '<div>'+badge+'</div>'
     + '<div>'+name+'</div>'
     + '<div class="a-action">'+escHtml(a.action)+'</div>'
@@ -2783,12 +2788,11 @@ function bindActionRows(container){
     var list = kind==="extra" ? URGENT_EXTRA : (kind==="my" ? MY_TASKS : ADMIN_ACTIONS);
     var a = list[parseInt(row.getAttribute("data-action-idx"),10)];
     if(!a) return;
-    var sel = row.querySelector(".act-outcome"), txt = row.querySelector(".act-custom"), btn = row.querySelector(".task-done");
+    var sel = row.querySelector(".act-outcome"), txt = row.querySelector(".act-custom");
     function sync(){
       a.outcome = sel.value; a.custom = txt.value;
-      /* A done row keeps its disabled "Done ✓" button — sync must never
-         re-enable it. */
-      if (btn && !a.done) btn.disabled = !(a.outcome || a.custom.trim());
+      /* The row Mark done button stays clickable even with no outcome —
+         tapping it shows the warning toast instead of doing nothing. */
       renderAdminCountsOnly();
     }
     sel.addEventListener("change", sync);
@@ -3601,7 +3605,7 @@ function renderOoDrill(key){
    and My Tasks, plus the outcome picker + Mark done guarded exactly
    like the Admin Today bottom list: the button carries data-admin-idx
    into ADMIN_ACTIONS, so the ONE delegated save-control listener
-   blocks the save with "Choose an outcome first" until an outcome
+   blocks the save with the warning toast until an outcome
    (or free text) is chosen, and writes through the same saveTaskDone.
    No second action path. */
 function openOwnerTaskDetail(taskId){
@@ -5156,9 +5160,9 @@ function showSaveErr(anchor){
   var s = saveErrEl(anchor);
   if (s) s.textContent = "Save failed — try again";
 }
-/* Inline row message (same placement and style as the save error) — used
-   when a save is refused before any write, e.g. Mark done with no
-   outcome chosen. It is not a failure: nothing was sent to Supabase. */
+/* Inline row message (same placement and style as the save error).
+   Kept as a helper; the Mark done no-outcome guard now uses the warning
+   toast instead (29 Nov 2026). */
 function showSaveMsg(anchor, msg){
   var s = saveErrEl(anchor);
   if (s) s.textContent = msg;
@@ -5169,24 +5173,33 @@ function clearSaveErr(anchor){
   var s = row.nextElementSibling;
   if (s && s.classList && s.classList.contains("save-err")) s.remove();
 }
-/* Save toast (29 Nov 2026) — one small confirmation banner at the top
+/* Save toast (29 Nov 2026) — one small confirmation card at the top-right
    of the page after a task really saves. Called ONLY on a successful
    save from the two delegated handlers below (detail Mark done button +
    row Mark done button), never on a failed save. Shows the saved outcome
    label; auto-hides after ~4s. The Done state itself already exists
    after save (green "Done" tag / "Done ✓" button) — the toast is only
-   the moment's confirmation, not a second Done state. */
+   the moment's confirmation, not a second Done state. The warning
+   variant reuses the same card and the same timer: a new toast always
+   replaces the one showing. */
 var saveToastTimer = null;
-function showSaveToast(outcomeLabel){
+function showToast(text, isWarn){
   var t = document.getElementById("saveToast");
   if (!t) return;
-  t.textContent = outcomeLabel ? ("✓ Task completed — " + outcomeLabel) : "✓ Task completed";
+  t.textContent = text;
+  if (isWarn) t.classList.add("warn"); else t.classList.remove("warn");
   t.classList.add("show");
   if (saveToastTimer){ clearTimeout(saveToastTimer); saveToastTimer = null; }
   saveToastTimer = setTimeout(function(){
     t.classList.remove("show");
     saveToastTimer = null;
   }, 4000);
+}
+function showSaveToast(outcomeLabel){
+  showToast(outcomeLabel ? ("✓ Task completed — " + outcomeLabel) : "✓ Task completed", false);
+}
+function showWarnToast(msg){
+  showToast(msg, true);
 }
 
 /* The ONE task-completion helper, shared by the Admin Today row
@@ -5308,7 +5321,7 @@ document.addEventListener("click", function(e){
       if (!rTask || rTask.done) return;
       if (!(rTask.outcome || (rTask.custom || "").trim())){
         clearSaveErr(doneBtn);
-        showSaveMsg(doneBtn, "Choose an outcome first");
+        showWarnToast("Pehle outcome select karo ya likho");
         return;
       }
       clearSaveErr(doneBtn);
@@ -5344,7 +5357,7 @@ document.addEventListener("click", function(e){
        permanently. */
     if (viaAdminIdx && !(a.outcome || (a.custom || "").trim())){
       clearSaveErr(doneBtn);
-      showSaveMsg(doneBtn, "Choose an outcome first");
+      showWarnToast("Pehle outcome select karo ya likho");
       return;
     }
     clearSaveErr(doneBtn);
@@ -5720,11 +5733,10 @@ function myTaskRowHTML(a, idx){
      urgency visible in the main list below the Urgent section. */
   if (urgentSignals(a).length) badge += ' <span class="tag red">Urgent</span>';
   var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
-  var canComplete = !!(a.outcome || a.custom.trim());
   return '<div class="action-row" data-action-kind="my" data-action-idx="'+idx+'">'
     + (a.done
       ? '<button class="btn small task-done done-state" type="button" disabled>Done ✓</button>'
-      : '<button class="btn small task-done" type="button"'+(canComplete?"":" disabled")+'>Mark done</button>')
+      : '<button class="btn small task-done" type="button">Mark done</button>')
     + '<div>'+badge+'</div>'
     + '<div><span class="a-patient">'+escHtml(a.patient)+'</span></div>'
     + '<div class="a-action">'+escHtml(a.action)+'</div>'
