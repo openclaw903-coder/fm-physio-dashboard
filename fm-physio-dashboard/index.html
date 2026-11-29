@@ -221,15 +221,15 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .prio.med{background:var(--amber-bg);color:var(--amber)}
 .prio.low{background:var(--surface-2);color:var(--ink-2)}
 
+/* Save toast (29 Nov 2026) — one small confirmation banner at the top
+   of the page after a task really saves (Mark done button + outcome
+   checkbox). Charcoal + terracotta to match the palette; never green.
+   Hidden by default; .show fades it in, the timer fades it out. */
+.save-toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:200;background:var(--ink);color:var(--surface);border:1px solid var(--line-strong);border-left:4px solid var(--teal);border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:90vw;text-align:center}
+.save-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 .agent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}
 .agent-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
 .agent-top{display:flex;gap:12px;align-items:center;margin-bottom:4px}
-.agent-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
-.agent-ic svg{width:23px;height:23px}
-.agent-ic.chat{background:var(--teal-soft);color:var(--teal-ink)}
-.agent-ic.voice{background:var(--blue-bg);color:var(--blue)}
-.agent-ic.night{background:var(--violet-bg);color:var(--violet)}
-.agent-ic.meta{background:var(--amber-bg);color:var(--amber)}
 .agent-card h3{font-size:18.5px}
 .agent-card .a-sub{font-size:12.5px;color:var(--muted);font-weight:700}
 .agent-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:16px}
@@ -656,6 +656,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body class="locked">
+<div id="saveToast" class="save-toast" role="status" aria-live="polite"></div>
 <!-- ============ LOGIN GATE ============ -->
 <div class="gate" id="authGate">
   <div class="gate-card">
@@ -967,7 +968,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="kpi kpi-link" data-goto="my-tasks"><div class="k-label">Actions due today</div><div class="k-value num" id="ooDueToday">—</div><div class="k-sub">Admin actions due today</div></button>
           <button class="kpi kpi-link" data-goto="team"><div class="k-label">Waiting on physios</div><div class="k-value num" id="ooWaiting">—</div><div class="k-sub" id="ooWaitingSub">Open tasks linked to a physio</div></button>
           <button class="kpi kpi-link" data-goto="unprocessed"><div class="k-label">Unprocessed appointments</div><div class="k-value num" id="ooUnproc">—</div><div class="k-sub">Appointments pending</div></button>
-          <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Open refunds and complaints</div><div class="k-value num" id="ooCompRef">—</div><div class="k-sub">Complaints / refunds · all time</div></button>
+          <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Complaints</div><div class="k-value num" id="ooCompRef">—</div><div class="k-sub">All time</div></button>
           <button class="kpi kpi-link" data-goto="patients"><div class="k-label">Referrals to check</div><div class="k-value num" id="ooRefCount">0</div><div class="k-sub" id="ooRefSub">From Supabase</div></button>
           <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Revenue</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
           <button class="kpi kpi-link" data-goto="enquiries"><div class="k-label">New patients</div><div class="k-value num" id="ooNewPatients">—</div><div class="k-sub" id="ooNewPatientsSub">New contacts</div></button>
@@ -981,7 +982,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Late cancellation fees</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
           <button class="kpi kpi-link" data-goto="enquiries"><div class="k-label">Lost leads</div><div class="k-value num" id="ooLost">—</div><div class="k-sub">Enquiries not booked</div></button>
           <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Payment issues</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
-          <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Complaints / refunds</div><div class="k-value num" id="ooCompRef2">—</div><div class="k-sub">Complaints / refunds · all time</div></button>
+          <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Refunds</div><div class="k-value num" id="ooCompRef2">—</div><div class="k-sub">All time</div></button>
         </div>
 
         <div class="panel" style="margin-bottom:22px">
@@ -1113,7 +1114,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <span class="spacer"></span>
             <span class="cell-sub" id="enqRangeNote"></span>
           </div>
-          <div class="toolbar"><span class="cell-sub">Source</span><div class="pills" id="enqSourcePills"></div></div>
           <h3 style="font-size:19px;margin:0 0 6px">Enquiries by source</h3>
           <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px" id="enqTableNote">New patients</p>
           <div class="list-card" style="margin-bottom:14px">
@@ -1295,7 +1295,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="agent-grid" id="aiAgentGrid">
           <div class="agent-card">
             <div class="agent-top">
-              <span class="agent-ic voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
               <div><h3>Inbound Calling</h3><div class="a-sub">After-hours calls</div></div>
             </div>
             <div class="agent-stats">
@@ -1308,7 +1307,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           </div>
           <div class="agent-card">
             <div class="agent-top">
-              <span class="agent-ic voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
               <div><h3>Outbound Calling</h3><div class="a-sub">Reactivation &amp; follow-up calls</div></div>
             </div>
             <div class="agent-stats">
@@ -1321,7 +1319,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           </div>
           <div class="agent-card">
             <div class="agent-top">
-              <span class="agent-ic chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
               <div><h3>Inbound Chat</h3><div class="a-sub">Website chat</div></div>
             </div>
             <div class="agent-stats">
@@ -2224,14 +2221,22 @@ function openMyTaskDetail(taskId){
   if (!a) MY_TASKS_DONE.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
   if (!a) MY_TASKS_CANCELLED.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
   if (!a) return;
+  var urgPanel = document.getElementById("myTaskUrgentPanel");
   var openPanel = document.getElementById("myTaskOpenPanel");
   var donePanel = document.getElementById("myTaskDonePanel");
   var cancPanel = document.getElementById("myTaskCancPanel");
   var det = document.getElementById("myTaskDetail");
   if (!det) return;
+  /* The Urgent panel sits ABOVE the detail (29 Nov 2026: clicking a row
+     looked dead — the detail opened below the still-visible panel with
+     no scroll into view). Hide it like the other three panels; the
+     myTaskDetailOpen flag keeps renderMyTasks from re-showing it on a
+     re-render while the detail is open. */
+  if (urgPanel) urgPanel.hidden = true;
   if (openPanel) openPanel.hidden = true;
   if (donePanel) donePanel.hidden = true;
   if (cancPanel) cancPanel.hidden = true;
+  myTaskDetailOpen = true;
   det.innerHTML = '<button class="btn" id="myTaskDetailBack" style="margin-bottom:16px">← Back to My Tasks</button><div class="panel"><h3>Task detail</h3>' + taskDetailRows(a, a.patient) + '</div>';
   det.hidden = false;
   document.getElementById("myTaskDetailBack").addEventListener("click", closeMyTaskDetail);
@@ -2239,6 +2244,8 @@ function openMyTaskDetail(taskId){
 }
 function closeMyTaskDetail(){
   var det = document.getElementById("myTaskDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
+  myTaskDetailOpen = false;
+  var urgPanel = document.getElementById("myTaskUrgentPanel"); if (urgPanel) urgPanel.hidden = false;
   var openPanel = document.getElementById("myTaskOpenPanel"); if (openPanel) openPanel.hidden = false;
   var donePanel = document.getElementById("myTaskDonePanel"); if (donePanel) donePanel.hidden = false;
   var cancPanel = document.getElementById("myTaskCancPanel"); if (cancPanel) cancPanel.hidden = false;
@@ -3140,6 +3147,12 @@ var urgentChipFilter = "all";
    would set the global while the IIFE kept its own stale value. */
 var myTaskFilter = "all";
 var myApptFilter = "all";
+/* My Tasks detail open-state (29 Nov 2026): renderMyTasks (script 3)
+   re-decides the Urgent panel's visibility on every render, so the
+   detail opener alone cannot keep it hidden across a re-render
+   (auto-refresh / fetchLive after a save). While this is true the
+   Urgent panel stays hidden; closeMyTaskDetail clears it. */
+var myTaskDetailOpen = false;
 var enqOutcomeFilter = "all";
 var enqBucketFilter = "all";
 var enqSourceFilter = "all";
@@ -4022,7 +4035,6 @@ function renderEnquiries(){
     if (chev) chev.addEventListener("click", function(ev){ ev.stopPropagation(); openEnqSource(key); });
     row.addEventListener("click", function(){ enqSrcRowClick(key); });
   });
-  renderStatusPills("enqSourcePills", srcDefs, srcCounts, enqSourceFilter, function(k){ enqSourceFilter = k; renderEnquiries(); });
   renderOutcomeSelect(ocDefs, ocCounts);
   renderNotBooked(tabbed);
   if(enqSrc) renderEnqLevel2();
@@ -5150,6 +5162,26 @@ function clearSaveErr(anchor){
   var s = row.nextElementSibling;
   if (s && s.classList && s.classList.contains("save-err")) s.remove();
 }
+/* Save toast (29 Nov 2026) — one small confirmation banner at the top
+   of the page after a task really saves. Called ONLY on a successful
+   save from the two delegated handlers below (Mark done button +
+   outcome checkbox), never on a failed save. Shows the saved outcome
+   label; auto-hides after ~4s. The Done state itself already exists
+   after save (green "Done" tag / "Done ✓" button) — the toast is only
+   the moment's confirmation, not a second Done state. */
+var saveToastTimer = null;
+function showSaveToast(outcomeLabel){
+  var t = document.getElementById("saveToast");
+  if (!t) return;
+  t.textContent = outcomeLabel ? ("✓ Task completed — " + outcomeLabel) : "✓ Task completed";
+  t.classList.add("show");
+  if (saveToastTimer){ clearTimeout(saveToastTimer); saveToastTimer = null; }
+  saveToastTimer = setTimeout(function(){
+    t.classList.remove("show");
+    saveToastTimer = null;
+  }, 4000);
+}
+
 /* The ONE task-completion helper, shared by the Admin Today outcome
    checkbox, the Admin Today "Mark done" button and the Overview
    "Mark done" button. Tasks have no outcome column, so the outcome is
@@ -5278,6 +5310,7 @@ document.addEventListener("click", function(e){
     saveTaskDone(a.id, a.outcome || a.custom || null).then(function(ok){
       if (ok){
         a.done = true;
+        showSaveToast(a.outcome || a.custom || null);
         if (viaAdminIdx){ renderAdmin(); }
         else {
           var row = doneBtn.closest(".task-row");
@@ -5309,7 +5342,7 @@ document.addEventListener("change", function(e){
   clearSaveErr(chk);
   chk.disabled = true;
   saveTaskDone(a.id, a.outcome || a.custom || null).then(function(ok){
-    if (ok){ a.done = true; renderAdmin(); fetchLive(false); }
+    if (ok){ a.done = true; showSaveToast(a.outcome || a.custom || null); renderAdmin(); fetchLive(false); }
     else { chk.checked = false; chk.disabled = !(a.outcome || a.custom.trim()); showSaveErr(chk); }
   });
 });
@@ -5754,7 +5787,7 @@ function renderMyTasks(){
   var urgPanel = document.getElementById("myTaskUrgentPanel");
   var urgRowsEl = document.getElementById("myTaskUrgentRows");
   var urgEmpty = document.getElementById("myTaskUrgentEmpty");
-  if (urgPanel) urgPanel.hidden = myUnmapped() || myTaskFilter === "completed" || myTaskFilter === "cancelled";
+  if (urgPanel) urgPanel.hidden = myUnmapped() || myTaskFilter === "completed" || myTaskFilter === "cancelled" || myTaskDetailOpen;
   if (urgRowsEl){
     var urgIdx = [];
     MY_TASKS.forEach(function(a, i){
@@ -6590,7 +6623,7 @@ function updateLiveTotals(counts, lists){
   setText("nsDnc", fmtNum(counts.contactsDnc));
   setText("ovUnproc", fmtNum(counts.apptsPending));
   setText("ooUnproc", fmtNum(counts.apptsPending));
-  setText("ooCompRef", fmtNum(counts.tasksComplaint) + " / " + fmtNum(counts.tasksRefund));
+  setText("ooCompRef", fmtNum(counts.tasksComplaint));
   var apptsToday = (lists.appts || []).filter(function(a){ return (a.starts_at || "").slice(0,10) === TODAY_ISO; }).length;
   setText("apToday", fmtNum(apptsToday));
   setText("apProcessed", fmtNum(counts.apptsProcessed));
@@ -6650,7 +6683,7 @@ function updateLiveTotals(counts, lists){
   setText("ovNewPatients", fmtNum(newThisMonth));
   setText("ovNewSub", "New contacts \u00b7 " + (lp2 ? lp2.mon + " " + lp2.year : ""));
   if (lm){ setText("ovAttended", fmtNum(lm.attended)); setText("ovAttendedSub", lab); }
-  setText("ooCompRef2", fmtNum(counts.tasksComplaint) + " / " + fmtNum(counts.tasksRefund));
+  setText("ooCompRef2", fmtNum(counts.tasksRefund));
   setText("ooDna", fmtNum(counts.apptsMissed));
   if (lm) setText("ooDnaSub", "All time \u00b7 " + fmtNum(lm.no_shows) + " in " + lab);
   setText("ooLost", fmtNum(lost));
