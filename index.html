@@ -3779,6 +3779,18 @@ document.addEventListener("click", function(e){
   var r = t.closest("[data-oo-task]");
   if (r){ openOwnerTaskDetail(r.getAttribute("data-oo-task")); return; }
 });
+/* Payments drill-down clicks (29 Nov 2026) — one delegated listener, so
+   it survives every re-render of #payBody (same pattern as the Owner
+   drill-down above): the cards open the detail, Back returns to the
+   cards, Load more reveals the next 60 rows. */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var card = t.closest("[data-pay-detail]");
+  if (card){ openPayDetail(card.getAttribute("data-pay-detail")); return; }
+  if (t.closest("#payDetailBack")){ closePayDetail(); return; }
+  if (t.closest("#payMore")){ PAY_SHOW_N += 60; renderPayments(); return; }
+});
 /* Row clicks for Admin Today lists — same guard as My Tasks: a click on
    an input, select, textarea, button or link never opens the detail. */
 function bindAdminTaskDetail(container){
@@ -4557,6 +4569,7 @@ function renderPayDetail(kind){
   var more = rows.length > PAY_SHOW_N
     ? '<div class="load-more-row"><button class="btn" id="payMore">Load more · ' + (rows.length - PAY_SHOW_N) + ' more</button></div>' : "";
   host.innerHTML = '<button class="btn" id="payDetailBack" style="margin-bottom:16px">← Back to Payments</button>'
+    + '<h3 style="margin:2px 0 12px">' + escHtml(payDetailTitle(kind)) + ' <span class="cell-sub">· All time</span></h3>'
     + '<div class="list-card">' + head + body + '</div>'
     + '<p class="foot-note" style="text-align:left">Showing ' + shown.length + ' of ' + rows.length + ' · All time' + (kind === "released" ? "" : ' · Patient is not linked on deposit events in Supabase, so no patient name is shown.') + '</p>'
     + more;
@@ -5907,6 +5920,17 @@ function fetchAll(){
        and the detail shows "No history recorded". */
     gated(["admin-today","my-tasks","patients"], function(){ return listAll("task_events","id,task_id,event_type,occurred_at,from_status,to_status,details,actor_user_id","occurred_at",false).then(function(d){ lists.taskEvents = d; }).catch(function(){ lists.taskEvents = []; }); }, function(d){ lists.taskEvents = d; }),
     gated(["appointments","overview","owner-overview","discharged","payments"], function(){ return fetchViewRows("vw_journey_metrics_plus","*",null).then(function(d){ lists.journey = d; }); }, function(d){ lists.journey = null; }),
+    /* Payments drill-down rows (29 Nov 2026) — the raw integration_events
+       behind the three Payments cards. payment_status rows are filtered
+       by metric_key in renderPayments (25 of 186 carry another/no key);
+       slot releases are their own event_type. Both jobs are
+       failure-safe: if the authenticated role cannot read
+       integration_events directly (no RLS policy for it is recorded in
+       the 29 Nov schema snapshot — only the view is proven readable),
+       the lists stay empty and the detail shows an honest empty state
+       instead of breaking the whole load. */
+    gated(["payments"], function(){ return listAll("integration_events","id,event_type,occurred_at,metadata","occurred_at",false,[["event_type","payment_status"]]).then(function(d){ lists.payEvents = d; }).catch(function(){ lists.payEvents = []; }); }, function(d){ lists.payEvents = d; }),
+    gated(["payments"], function(){ return listAll("integration_events","id,event_type,occurred_at,metadata","occurred_at",false,[["event_type","unpaid_deposit_slot_release"]]).then(function(d){ lists.paySlots = d; }).catch(function(){ lists.paySlots = []; }); }, function(d){ lists.paySlots = d; }),
     /* Package sales (29 Nov 2026) — the agency views
        dashboard_package_sales_summary (per physio per month: sold +
        total value) and vw_package_pipeline_health (feed freshness).
@@ -6759,6 +6783,9 @@ function applyLiveData(data){
   /* Publish the journey rows for the Payments page renderer (global —
      it cannot see this script's LIVE object). */
   JOURNEY_ROWS = lists.journey || null;
+  /* Payments drill-down rows — same publish pattern (29 Nov 2026). */
+  PAY_EVENTS = lists.payEvents || null;
+  PAY_SLOTS = lists.paySlots || null;
   var dcJm = {};
   (lists.journey || []).forEach(function(r){ if (r && r.metric_key) dcJm[String(r.metric_key)] = r.all_time_count; });
   DC_FOOT = "Reactivation events: " + fmtNum(dcJm.reactivation_sequence || 0)
