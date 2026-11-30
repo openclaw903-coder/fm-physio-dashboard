@@ -792,6 +792,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <button class="nav-item" data-page="my-appointments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>My Appointments</button>
         <button class="nav-item" data-page="my-patients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>My Patients</button>
         <button class="nav-item" data-page="my-tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>My Tasks</button>
+        <button class="nav-item" data-page="team-tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team Tasks</button>
       </div>
 
       <div class="nav-group">
@@ -985,8 +986,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
 
         <div class="kpis">
-          <button class="kpi kpi-link" data-goto="my-tasks"><div class="k-label">Overdue from yesterday</div><div class="k-value num alert" id="ooOverdue">—</div><div class="k-sub">Tasks past due</div></button>
-          <button class="kpi kpi-link" data-goto="my-tasks"><div class="k-label">Actions due today</div><div class="k-value num" id="ooDueToday">—</div><div class="k-sub">Admin actions due today</div></button>
+          <button class="kpi kpi-link" data-goto="team-tasks"><div class="k-label">Overdue from yesterday</div><div class="k-value num alert" id="ooOverdue">—</div><div class="k-sub">Tasks past due</div></button>
+          <button class="kpi kpi-link" data-goto="team-tasks"><div class="k-label">Actions due today</div><div class="k-value num" id="ooDueToday">—</div><div class="k-sub">Admin actions due today</div></button>
           <button class="kpi kpi-link" data-goto="team"><div class="k-label">Waiting on physios</div><div class="k-value num" id="ooWaiting">—</div><div class="k-sub" id="ooWaitingSub">Open tasks linked to a physio</div></button>
           <button class="kpi kpi-link" data-goto="unprocessed"><div class="k-label">Unprocessed appointments</div><div class="k-value num" id="ooUnproc">—</div><div class="k-sub">Appointments pending</div></button>
           <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Complaints</div><div class="k-value num" id="ooCompRef">—</div><div class="k-sub">All time</div></button>
@@ -1053,7 +1054,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <option>Aadyaa Madhu</option>
             <option>Lucy Byott</option>
             <option>Arek Rogozinski</option>
-            <option>Stuart Goldfinch</option>
             <option>Kate Bennett</option>
           </select>
         </div>
@@ -1089,7 +1089,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <option>Aadyaa Madhu</option>
             <option>Lucy Byott</option>
             <option>Arek Rogozinski</option>
-            <option>Stuart Goldfinch</option>
             <option>Kate Bennett</option>
           </select>
         </div>
@@ -1218,17 +1217,15 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div class="kpi"><div class="k-label">Rebooked</div><div class="k-value num" id="cxRebooked">—</div><div class="k-sub">Of cancellations &amp; DNAs in this date range</div></div>
         </div>
         <p class="nb-note">If a patient rebooks, their recovery sequence updates and stops.</p>
-        <div class="panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Cancellation reasons</h3><span class="cell-sub">Grouped from free-text cancel_reason</span></div>
-          <div id="cxReasons"></div>
-        </div>
-        <div class="panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Cancellation reasons — as written</h3><span class="cell-sub" id="cxCancReasonCount"></span></div>
-          <div id="cxCancReasons"></div>
-        </div>
-        <div class="panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>DNA reasons — as written</h3><span class="cell-sub" id="cxDnaReasonCount"></span></div>
-          <div id="cxDnaReasons"></div>
+        <div class="grid-2eq">
+          <div class="panel">
+            <div class="panel-head"><h3>Cancellation reasons</h3><span class="cell-sub">Grouped from free-text cancel_reason</span></div>
+            <div id="cxReasons"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>DNA reasons</h3><span class="cell-sub">Grouped from free-text cancel_reason</span></div>
+            <div id="cxDnaReasons"></div>
+          </div>
         </div>
         <div class="toolbar">
           <div class="pills" id="cxPills"></div>
@@ -1239,7 +1236,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <option>Aadyaa Madhu</option>
             <option>Lucy Byott</option>
             <option>Arek Rogozinski</option>
-            <option>Stuart Goldfinch</option>
             <option>Kate Bennett</option>
           </select>
         </div>
@@ -1419,7 +1415,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
         <div class="panel">
           <h3>Per patient</h3>
-          <div class="toolbar" style="margin-bottom:10px"><span class="cell-sub">Physio</span><select class="select" id="progressPhysioFilter" aria-label="Filter patients by physiotherapist"><option value="all">All physios</option><option>Ethan Redmond</option><option>Aadyaa Madhu</option><option>Lucy Byott</option><option>Arek Rogozinski</option><option>Stuart Goldfinch</option><option>Kate Bennett</option><option value="Not assigned">Not assigned</option></select><span class="spacer"></span><span class="cell-sub">Grouped by most recent appointment &middot; all time</span></div>
+          <div class="toolbar" style="margin-bottom:10px"><span class="cell-sub">Physio</span><select class="select" id="progressPhysioFilter" aria-label="Filter patients by physiotherapist"><option value="all">All physios</option><option>Ethan Redmond</option><option>Aadyaa Madhu</option><option>Lucy Byott</option><option>Arek Rogozinski</option><option>Kate Bennett</option></select><span class="spacer"></span><span class="cell-sub">Grouped by most recent appointment &middot; all time</span></div>
           <div id="progressList"></div>
         </div>
       </section>
@@ -1434,13 +1430,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="kpis-6" id="adminKpis"></div>
 
         <div class="journey" id="journeySteps" aria-label="Today's journey"></div>
-
-        <div class="panel urgent-panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Urgent — needs action first</h3><span class="tag red">Separate list</span></div>
-          <div class="toolbar"><div class="pills" id="urgentPills"></div><span class="spacer"></span><select class="select" id="urgentPhysioFilter" aria-label="Filter urgent tasks by physiotherapist"><option value="all">All physios</option><option>Ethan Redmond</option><option>Aadyaa Madhu</option><option>Lucy Byott</option><option>Arek Rogozinski</option><option>Stuart Goldfinch</option><option>Kate Bennett</option><option value="Not assigned">Not assigned</option></select></div>
-          <div class="action-head" id="urgentHead"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Due</span><span>Outcome</span></div>
-          <div id="urgentList"></div>
-        </div>
 
         <div class="panel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Today&rsquo;s actions</h3><span class="tag blue">Admin only</span></div>
@@ -1481,6 +1470,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="toolbar"><div class="pills" id="adminTaskPills"></div></div>
         <div class="panel">
           <div class="task-group-label" style="color:var(--red)">Needs action</div>
+          <div class="cell-sub" id="adminCancNote" hidden>Cancelled by the system when the appointment or request ended, or when the task was a duplicate — no action needed.</div>
           <div id="adminAllTasks"><div class="empty-note">No data yet</div></div>
         </div>
 
@@ -1537,14 +1527,9 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div class="empty-note">No physio linked to this account — ask the owner.</div>
         </div>
         <div class="toolbar" id="myTaskPillsBar"><div class="pills" id="myTaskPills"></div></div>
-        <div class="panel urgent-panel" id="myTaskUrgentPanel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Urgent — needs action first</h3><span class="tag red">Separate list</span></div>
-          <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
-          <div id="myTaskUrgentRows"></div>
-          <div class="empty-note hidden-row" id="myTaskUrgentEmpty">Nothing urgent.</div>
-        </div>
+        <div class="toolbar" id="myTaskKindBar" hidden><div class="pills" id="myTaskKindPills"></div></div>
         <div class="panel" id="myTaskOpenPanel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Pending tasks</h3></div>
+          <div class="panel-head"><h3>Open tasks</h3><span class="cell-sub">Urgent rows sit at the top of this list</span></div>
           <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
           <div id="myTaskRows"></div>
           <div class="empty-note hidden-row" id="myTaskEmpty">No pending tasks.</div>
@@ -1556,10 +1541,37 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
         <div class="panel" id="myTaskCancPanel">
           <div class="panel-head"><h3>Cancelled</h3></div>
+          <div class="cell-sub" style="margin:0 0 10px">Cancelled by the system when the appointment or request ended, or when the task was a duplicate — no action needed.</div>
           <div id="myTaskCancRows"></div>
           <div class="empty-note hidden-row" id="myTaskCancEmpty">Nothing cancelled yet.</div>
         </div>
         <div id="myTaskDetail" hidden></div>
+      </section>
+
+      <!-- ======== TEAM TASKS (owner only) ======== -->
+      <section class="page" id="page-team-tasks">
+        <div class="page-head">
+          <div><h2>Team Tasks</h2><p id="teamTaskSubtitle">Everyone else's tasks — the clinic queue outside Stuart's own tasks · choose an outcome, then tap Mark done</p></div>
+        </div>
+        <div class="toolbar"><div class="pills" id="teamTaskPills"></div><span class="spacer"></span><select class="select" id="teamTaskPhysioFilter" aria-label="Filter by physio or team"><option value="all">All</option></select></div>
+        <div class="panel" id="teamTaskOpenPanel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Open tasks</h3><span class="cell-sub">Urgent rows sit at the top of this list</span></div>
+          <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
+          <div id="teamTaskRows"></div>
+          <div class="empty-note hidden-row" id="teamTaskEmpty">No pending tasks.</div>
+        </div>
+        <div class="panel" id="teamTaskDonePanel">
+          <div class="panel-head"><h3>Completed</h3></div>
+          <div id="teamTaskDoneRows"></div>
+          <div class="empty-note hidden-row" id="teamTaskDoneEmpty">Nothing completed yet.</div>
+        </div>
+        <div class="panel" id="teamTaskCancPanel">
+          <div class="panel-head"><h3>Cancelled</h3></div>
+          <div class="cell-sub" style="margin:0 0 10px">Cancelled by the system when the appointment or request ended, or when the task was a duplicate — no action needed.</div>
+          <div id="teamTaskCancRows"></div>
+          <div class="empty-note hidden-row" id="teamTaskCancEmpty">Nothing cancelled yet.</div>
+        </div>
+        <div id="teamTaskDetail" hidden></div>
       </section>
 
       <!-- ======== USERS & ACCESS (owner only) ======== -->
@@ -1705,6 +1717,7 @@ var PAGE_DEFS = [
   {key:"my-appointments", label:"My Appointments"},
   {key:"my-patients", label:"My Patients"},
   {key:"my-tasks", label:"My Tasks"},
+  {key:"team-tasks", label:"Team Tasks"},
   {key:"overview", label:"Overview"},
   {key:"owner-overview", label:"Owner Overview"},
   {key:"admin-today", label:"Admin Today"},
@@ -1723,9 +1736,9 @@ var PAGE_DEFS = [
   {key:"dnc", label:"Do Not Call"}
 ];
 var ALL_PAGE_KEYS = PAGE_DEFS.map(function(p){ return p.key; });
-/* Pages the owner can grant to a user. AI Agents is owner-only and is
-   never offered at invite time or on a staff card. */
-var GRANTABLE_PAGE_KEYS = ALL_PAGE_KEYS.filter(function(k){ return k !== "ai"; });
+/* Pages the owner can grant to a user. AI Agents and Team Tasks are
+   owner-only and are never offered at invite time or on a staff card. */
+var GRANTABLE_PAGE_KEYS = ALL_PAGE_KEYS.filter(function(k){ return k !== "ai" && k !== "team-tasks"; });
 /* Session access state — filled after login from admin_users +
    user_page_access by the live-data script. Until loaded, nothing is
    gated (the login gate covers the screen anyway). */
@@ -1739,7 +1752,20 @@ function canAccessPage(id){
      never see it. Checked before the owner early-return on purpose:
      the owner is NOT an admin. */
   if(id==="admin-today") return ACCESS.role === "admin";
+  /* Stuart takes no appointments, so he has no patients — My
+     Appointments / My Patients do not apply to the owner (30 Nov
+     2026). Physios keep both pages. Team Tasks is the owner's view
+     of everyone else's tasks, so it is owner-only. Both carve-outs
+     sit before the owner early-return, like admin-today. */
+  if(ACCESS.isOwner && (id==="my-appointments" || id==="my-patients")) return false;
+  if(id==="team-tasks") return ACCESS.isOwner;
   if(ACCESS.isOwner) return true;
+  /* Global Patients / Progress — and the patient file itself
+     ("patient") — are owner-only (30 Nov 2026): the admin has no
+     patients, and physios never get the global pages (their patients
+     live on My Patients). A stale user_page_access tick can never
+     re-grant them, exactly like AI below. */
+  if(id==="patients" || id==="progress" || id==="patient") return false;
   /* AI is owner-only — even if a stale user_page_access row says
      otherwise. The assistant reads everything via service role. */
   if(id==="ai") return false;
@@ -1814,7 +1840,11 @@ function applySidebarAccess(){
     var p = b.getAttribute("data-page");
     if(p==="users" || p==="ai"){ b.hidden = !(ACCESS.loaded && ACCESS.isOwner); return; }
     if(p==="admin-today"){ b.hidden = !(ACCESS.loaded && ACCESS.role === "admin"); return; }
-    b.hidden = ACCESS.loaded && !ACCESS.isOwner && !ACCESS.allowed.has(p);
+    /* Every other item follows canAccessPage — so the owner's My
+       Appointments / My Patients hide for the owner (canAccessPage
+       carve-out, 30 Nov 2026) and Team Tasks shows for the owner
+       only, while physios keep their My pages by their ticks. */
+    b.hidden = !canAccessPage(p);
   });
   /* The AI assistant widget is owner-only too — same data access as
      the AI page, via the service-role function. */
@@ -1892,7 +1922,7 @@ var SLA_RULES = null;
 var APPOINTMENTS = [];
 
 /* ================= NAVIGATION ================= */
-var pages = ["overview","my-appointments","my-patients","my-tasks","owner-overview","admin-today","appointments","unprocessed","patients","progress","enquiries","cancellations","complaints","discharged","team","performance","payments","ai","dnc","patient","physio","users","denied"];
+var pages = ["overview","my-appointments","my-patients","my-tasks","team-tasks","owner-overview","admin-today","appointments","unprocessed","patients","progress","enquiries","cancellations","complaints","discharged","team","performance","payments","ai","dnc","patient","physio","users","denied"];
 var lastPage = "overview";
 var activePage = "overview";
 var returnPage = "overview";
@@ -1911,7 +1941,7 @@ function showPage(id, restoreY){
   closeSidebar();
   window.scrollTo({top:(typeof restoreY==="number" ? restoreY : 0)});
 }
-document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "admin-today") closeAdminTaskDetail(); if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
+document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "team-tasks") closeTeamTaskDetail(); if (pg === "admin-today") closeAdminTaskDetail(); if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
 /* Scroll to the Referrals to check panel — the referrals entry points
    (Overview strip + Patient alerts row + Owner Overview KPI) open the
    Patients page and land straight on the panel instead of the top of a
@@ -1936,11 +1966,6 @@ function scrollToReferralsPanel(){
   else go();
 }
 document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-goto"); showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); if (b.getAttribute("data-goto-anchor") === "referralsPanel") scrollToReferralsPanel(); }); });
-/* Urgent-list physio dropdown (Admin Today) — bound once; renderAdmin
-   reads its value each render, and resetStatusFilters restores "all". */
-var _urgPhysioSel = document.getElementById("urgentPhysioFilter");
-if (_urgPhysioSel) _urgPhysioSel.addEventListener("change", function(){ renderAdmin(); });
-
 var sidebar=document.getElementById("sidebar"), scrim=document.getElementById("scrim");
 function closeSidebar(){ sidebar.classList.remove("open"); scrim.classList.remove("show"); }
 document.getElementById("menuBtn").addEventListener("click", function(){ sidebar.classList.add("open"); scrim.classList.add("show"); });
@@ -2340,18 +2365,16 @@ function openMyTaskDetail(taskId){
   if (!a) MY_TASKS_DONE.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
   if (!a) MY_TASKS_CANCELLED.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
   if (!a) return;
-  var urgPanel = document.getElementById("myTaskUrgentPanel");
   var openPanel = document.getElementById("myTaskOpenPanel");
   var donePanel = document.getElementById("myTaskDonePanel");
   var cancPanel = document.getElementById("myTaskCancPanel");
   var det = document.getElementById("myTaskDetail");
   if (!det) return;
-  /* The Urgent panel sits ABOVE the detail (29 Nov 2026: clicking a row
-     looked dead — the detail opened below the still-visible panel with
-     no scroll into view). Hide it like the other three panels; the
-     myTaskDetailOpen flag keeps renderMyTasks from re-showing it on a
-     re-render while the detail is open. */
-  if (urgPanel) urgPanel.hidden = true;
+  /* The panels sit ABOVE the detail (29 Nov 2026: clicking a row
+     looked dead — the detail opened below the still-visible panels
+     with no scroll into view). Hide them; the myTaskDetailOpen flag
+     keeps renderMyTasks from re-showing them on a re-render while the
+     detail is open. */
   if (openPanel) openPanel.hidden = true;
   if (donePanel) donePanel.hidden = true;
   if (cancPanel) cancPanel.hidden = true;
@@ -2374,10 +2397,48 @@ function closeMyTaskDetail(){
   myTaskDetailOpen = false;
   /* Re-derive panel visibility from the filter instead of unhiding all
      unconditionally (29 Nov 2026): with the Completed filter active the
-     Open/Urgent panels must stay hidden, and vice versa. renderMyTasks
+     Open panel must stay hidden, and vice versa. renderMyTasks
      is published on window by the live-data script; the guard keeps
      this safe before it loads. */
   if (typeof renderMyTasks === "function"){ try { renderMyTasks(); } catch(e){} }
+  window.scrollTo({top:0});
+}
+
+/* Team Tasks detail — mirrors openMyTaskDetail exactly (30 Nov 2026):
+   same full task detail, same outcome picker + Mark done via the ONE
+   delegated handler, but the button carries data-team-idx into
+   TT_TASKS and the Back button returns to Team Tasks. Completed /
+   cancelled tasks stay display-only. */
+function openTeamTaskDetail(taskId){
+  var a = null;
+  TT_TASKS.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
+  if (!a) TT_TASKS_DONE.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
+  if (!a) TT_TASKS_CANCELLED.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
+  if (!a) return;
+  var openPanel = document.getElementById("teamTaskOpenPanel");
+  var donePanel = document.getElementById("teamTaskDonePanel");
+  var cancPanel = document.getElementById("teamTaskCancPanel");
+  var det = document.getElementById("teamTaskDetail");
+  if (!det) return;
+  if (openPanel) openPanel.hidden = true;
+  if (donePanel) donePanel.hidden = true;
+  if (cancPanel) cancPanel.hidden = true;
+  teamTaskDetailOpen = true;
+  var teamIdx = TT_TASKS.indexOf(a);
+  var panel = (teamIdx >= 0 && !a.done) ? detailOutcomePanelHTML(a, 'data-team-idx="' + teamIdx + '"') : "";
+  det.innerHTML = '<button class="btn" id="teamTaskDetailBack" style="margin-bottom:16px">← Back to Team Tasks</button><div class="panel"><h3>Task detail</h3>' + taskDetailRows(a, a.patient) + '</div>' + panel;
+  det.hidden = false;
+  if (panel) bindDetailOutcome(det, a);
+  document.getElementById("teamTaskDetailBack").addEventListener("click", closeTeamTaskDetail);
+  window.scrollTo({top:0});
+}
+function closeTeamTaskDetail(){
+  var det = document.getElementById("teamTaskDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
+  teamTaskDetailOpen = false;
+  /* Re-derive panel visibility from the filter, like
+     closeMyTaskDetail — renderTeamTasks is published on window by the
+     live-data script; the guard keeps this safe before it loads. */
+  if (typeof renderTeamTasks === "function"){ try { renderTeamTasks(); } catch(e){} }
   window.scrollTo({top:0});
 }
 
@@ -2400,6 +2461,10 @@ function recBox(c){
     + '<div id="comms-tl-'+c.id+'" hidden></div></div>';
 }
 function openPatient(id){
+  /* The patient file is owner-only (30 Nov 2026): a non-owner who
+     reaches a patient link (task detail, Payments drill-down) gets the
+     Access-not-granted page, never a silent no-op or a crash. */
+  if (typeof canAccessPage === "function" && !canAccessPage("patient")){ if (typeof showPage === "function") showPage("denied"); return; }
   var p = PATIENTS[id] || (window.EXTRA_PATIENTS||{})[id]; if(!p) return;
   currentPatientId = id;
   var bb0 = document.getElementById("backBtn"); if (bb0) bb0.style.display = "";
@@ -2897,13 +2962,23 @@ function outcomeOptions(){
 var ADMIN_ACTIONS = [];
 ADMIN_ACTIONS.forEach(function(a){ a.done=false; a.outcome=""; a.custom=""; });
 /* My Work lists — the signed-in physio's own data, built in
-   applyLiveData from the scoped fetches. Empty for the owner (who uses
-   the full pages) and for users with no physio mapping. */
+   applyLiveData from the scoped fetches. For the owner, MY_TASKS holds
+   only Stuart's own queue (30 Nov 2026: passed to Stuart, complaints,
+   refunds — the Owner Overview decision-queue definition); the rest of
+   the clinic queue lives in TT_TASKS for the owner-only Team Tasks
+   page. Empty for users with no physio mapping. */
 var MY_APPTS = [];
 var MY_PATIENTS = [];
 var MY_TASKS = [];
 var MY_TASKS_DONE = [];
 var MY_TASKS_CANCELLED = [];
+/* Team Tasks lists — owner only, built in applyLiveData from the same
+   tasks fetch: every task EXCEPT the owner's own queue above, split by
+   status like MY_TASKS. Named TT_* because TEAM_TASKS already exists
+   (the Team & Packages page's lightweight per-physio list). */
+var TT_TASKS = [];
+var TT_TASKS_DONE = [];
+var TT_TASKS_CANCELLED = [];
 /* Completed tasks come from the full tasks fetch, so the Admin Today
    completed counts use real totals. Completed means status "completed"
    ONLY — cancelled tasks live in their own list and are never counted
@@ -2935,6 +3010,11 @@ function urgentSignals(t){
   if(taskOverdue(t)) s.push("Past due");
   return s;
 }
+/* Urgent-first ordering for the merged Open lists (30 Nov 2026): urgent
+   rows pin to the top of the SAME list, stable within each group — a
+   task renders once, never in a separate Urgent panel. */
+function urgentFirstCmp(x, y){ return (urgentSignals(y).length ? 1 : 0) - (urgentSignals(x).length ? 1 : 0); }
+function sortUrgentFirst(list){ return list.slice().sort(urgentFirstCmp); }
 /* One row renderer for BOTH Today's actions and Urgent — identical columns:
    Mark done button, Status, Patient, Action, Why, Due, Outcome. */
 function actionRowHTML(a, kind, idx){
@@ -2968,7 +3048,7 @@ function bindActionRows(container){
   if(!container) return;
   container.querySelectorAll(".action-row").forEach(function(row){
     var kind = row.getAttribute("data-action-kind");
-    var list = kind==="extra" ? URGENT_EXTRA : (kind==="my" ? MY_TASKS : ADMIN_ACTIONS);
+    var list = kind==="extra" ? URGENT_EXTRA : (kind==="my" ? MY_TASKS : (kind==="team" ? TT_TASKS : ADMIN_ACTIONS));
     var a = list[parseInt(row.getAttribute("data-action-idx"),10)];
     if(!a) return;
     var sel = row.querySelector(".act-outcome"), txt = row.querySelector(".act-custom");
@@ -3115,19 +3195,7 @@ function journeyHTML(s){
 }
 var adminShowN = 60;
 var adminAllShowN = 120;
-var urgShowN = 60;
 var paShowN = 60;
-/* Collapsed by default: the Urgent panel shows the first 5 only, so
-   Today's actions + All admin tasks sit close below instead of after
-   a 60-row wall. "Show all N urgent" expands to the full filtered
-   list (with the existing Load more +60 once expanded); "Show less"
-   collapses back and resets the batch to 60. */
-var urgExpanded = false;
-var URGENT_COLLAPSED_N = 5;
-/* My Tasks urgent section collapse state (29 Nov 2026) — same pattern
-   as Admin Today above: a script-2 global so the state survives
-   re-renders and the harness can reset it. */
-var myUrgExpanded = false;
 var ptShowN = 50;
 /* ================= STATUS FILTER CHIPS ================= */
 /* Clickable status filters (28 Nov): every list page with a real,
@@ -3268,27 +3336,6 @@ function adminKpiMatch(a, key, ctx){
   if (key === "chosen") return inOpen && !a.done && !!(a.outcome || (a.custom || "").trim());
   return true;
 }
-/* Urgent-list filters — signal chips from urgentSignals, physio from
-   the same via-patient derivation as the weekly table (most recent
-   appointment); a task whose patient has no practitioner is
-   "Not assigned". The signal keys are the chip keys (urgent / over24h /
-   pastdue) — an array, so the chip counts and the chip filter share
-   the same list. */
-function urgentSignalKeys(t){
-  var sig = urgentSignals(t);
-  var keys = [];
-  if (sig.indexOf("Priority: urgent") !== -1) keys.push("urgent");
-  if (sig.some(function(s){ return s.indexOf("Open ") === 0; })) keys.push("over24h");
-  if (sig.indexOf("Past due") !== -1) keys.push("pastdue");
-  return keys;
-}
-function urgentChipMatch(a, key){
-  if (key === "all") return true;
-  return urgentSignalKeys(a).indexOf(key) !== -1;
-}
-function urgentPhysioOf(a){
-  return a.pid ? (CONTACT_PHYSIO[a.pid] || "Not assigned") : "Not assigned";
-}
 /* Top N values by count (count desc, label asc for a stable tie-break)
    plus the long tail as Other. Used by Enquiries, where the outcome
    column holds ~30 real values — too many for one chip each. */
@@ -3332,22 +3379,37 @@ function renderStatusPills(containerId, defs, counts, activeKey, onPick){
    re-open. Appointments + Patients pills keep their state in the DOM
    (the active .pill) plus the patientFilter var; the physio selects
    reset to "all" too. */
-var adminTaskFilter = "all";
+var adminTaskFilter = "open";
 var adminKpiFilter = "all";
-var urgentChipFilter = "all";
 /* My Work filters — globals HERE (script 2), not in script 3's IIFE:
    resetStatusFilters() + rerenderPageFilters() live in this script and
    must see them (29 Nov 2026 IIFE-scope fix). Script 3's IIFE reads
    these globals; it must NOT redeclare them with var, or the reset
    would set the global while the IIFE kept its own stale value. */
-var myTaskFilter = "all";
+var myTaskFilter = "open";
+/* Kind chips on the owner's My Tasks (30 Nov 2026): All / Professional /
+   Clinical — Professional is metadata.subtype professional_enquiry,
+   Clinical is the 6 physio-team task types. Owner-only; forced back to
+   "all" for anyone else in renderMyTasks. */
+var myTaskKindFilter = "all";
 var myApptFilter = "all";
+/* Team Tasks filters — same script-2-global pattern as myTaskFilter:
+   resetStatusFilters() + rerenderPageFilters() live in this script
+   and must see them; script 3's IIFE reads them and must NOT
+   redeclare them. teamTaskPhysio holds an ownerPendingGroup key
+   ("all", "physio:<name>", "label:Monique", "label:Omni Voice",
+   "unassigned"). */
+var teamTaskFilter = "open";
+var teamTaskPhysio = "all";
 /* My Tasks detail open-state (29 Nov 2026): renderMyTasks (script 3)
-   re-decides the Urgent panel's visibility on every render, so the
-   detail opener alone cannot keep it hidden across a re-render
+   re-decides the panels' visibility on every render, so the
+   detail opener alone cannot keep them hidden across a re-render
    (auto-refresh / fetchLive after a save). While this is true the
-   Urgent panel stays hidden; closeMyTaskDetail clears it. */
+   panels stay hidden; closeMyTaskDetail clears it. */
 var myTaskDetailOpen = false;
+/* Team Tasks detail open-state — same pattern as myTaskDetailOpen:
+   renderTeamTasks re-decides its panels' visibility on every render. */
+var teamTaskDetailOpen = false;
 var enqOutcomeFilter = "all";
 var enqBucketFilter = "all";
 var enqSourceFilter = "all";
@@ -3368,17 +3430,20 @@ var ADMIN_KPI_LABELS = {
 };
 function resetStatusFilters(){
   try {
-    adminTaskFilter = "all"; enqOutcomeFilter = "all"; enqBucketFilter = "all"; enqSourceFilter = "all";
+    adminTaskFilter = "open"; enqOutcomeFilter = "all"; enqBucketFilter = "all"; enqSourceFilter = "all";
     cxTypeFilter = "all"; cxPhysioFilter = "all"; crStatusFilter = "all";
-    adminKpiFilter = "all"; urgentChipFilter = "all";
-    if (typeof myTaskFilter !== "undefined") myTaskFilter = "all";
+    adminKpiFilter = "all";
+    if (typeof myTaskFilter !== "undefined") myTaskFilter = "open";
+    if (typeof myTaskKindFilter !== "undefined") myTaskKindFilter = "all";
     if (typeof myApptFilter !== "undefined") myApptFilter = "all";
+    if (typeof teamTaskFilter !== "undefined") teamTaskFilter = "open";
+    if (typeof teamTaskPhysio !== "undefined") teamTaskPhysio = "all";
     if (typeof patientFilter !== "undefined") patientFilter = "all";
     if (typeof patientPhysio !== "undefined") patientPhysio = "all";
     if (typeof window.resetUserStatusFilter === "function") window.resetUserStatusFilter();
     document.querySelectorAll("#apptPills .pill").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-appt") === "all"); });
     document.querySelectorAll("#patientPills .pill").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-pfilter") === "all"); });
-    ["physioFilter", "patientPhysioFilter", "cxPhysioFilter", "urgentPhysioFilter"].forEach(function(id){
+    ["physioFilter", "patientPhysioFilter", "cxPhysioFilter", "teamTaskPhysioFilter"].forEach(function(id){
       var s = document.getElementById(id); if (s) s.value = "all";
     });
   } catch (e) { /* never break navigation */ }
@@ -3396,6 +3461,7 @@ function rerenderPageFilters(pg){
     else if (pg === "my-appointments" && typeof renderMyAppts === "function") renderMyAppts();
     else if (pg === "my-patients" && typeof renderMyPatients === "function") renderMyPatients();
     else if (pg === "my-tasks" && typeof renderMyTasks === "function") renderMyTasks();
+    else if (pg === "team-tasks" && typeof renderTeamTasks === "function") renderTeamTasks();
     else if (pg === "users" && typeof window.refreshUsersDateFilter === "function") window.refreshUsersDateFilter();
   } catch (e) { /* never break navigation */ }
 }
@@ -3406,64 +3472,25 @@ function renderAdmin(){
   document.getElementById("journeySteps").innerHTML = journeyHTML(s);
   bindAdminKpiClicks();
 
-  /* The page's three task sections are a partition BY TASK ID — each task
-     appears in exactly one of them. Today's actions takes every task due
-     today (the one "due today" definition above), urgent or not; Urgent
-     takes the remaining urgent tasks; the bottom list takes what is left. */
+  /* The page's two task sections overlap by design (30 Nov 2026): Today's
+     actions takes every task due today (the one "due today" definition
+     above), urgent or not; the bottom Open list takes ALL in-range open
+     tasks with urgent rows pinned at the top — so a due-today task shows
+     in both. That duplication predates the Urgent merge; the merge only
+     removed the separate Urgent panel. */
   var todayList = inR.filter(function(a){ return a.dueISO === TODAY_ISO; });
   var todayIds = {};
   todayList.forEach(function(a){ todayIds[a.id] = true; });
 
-  /* Urgent — priority urgent OR open >24h OR past due, minus the tasks
-     already claimed by Today's actions.
-     Same table and columns as Today's actions below. */
+  /* Nav badge — urgent open tasks in range. The separate Urgent panel
+     is gone (30 Nov 2026): urgent rows pin to the top of the Open tab
+     of All admin tasks below instead, so no task renders twice. Same
+     count as the old panel, so the badge is unchanged. */
   var urgAdmin = ADMIN_ACTIONS.filter(function(a){ return !a.done && inRange(a.dueISO) && urgentSignals(a).length && !todayIds[a.id]; });
   var urgExtra = URGENT_EXTRA.filter(function(u){ return !u.done && inRange(u.dueISO) && urgentSignals(u).length; });
   var urgCount = urgAdmin.length + urgExtra.length;
   var badge = document.getElementById("urgentBadge");
   if(badge) badge.style.display = urgCount ? "" : "none";
-  document.getElementById("urgentHead").style.display = urgCount ? "" : "none";
-  /* Urgent filters — physio dropdown + signal chips narrow this list
-     only. Counts are faceted from the physio-filtered set (a task with
-     several signals counts in each of its chips); the badge above still
-     counts every urgent task. */
-  var urgPhysioSel = document.getElementById("urgentPhysioFilter");
-  var urgPhysio = urgPhysioSel ? urgPhysioSel.value : "all";
-  var urgBase = urgAdmin.concat(urgExtra).filter(function(a){ return urgPhysio === "all" || urgentPhysioOf(a) === urgPhysio; });
-  var urgChipCounts = { all: urgBase.length, urgent: 0, over24h: 0, pastdue: 0 };
-  urgBase.forEach(function(a){ urgentSignalKeys(a).forEach(function(k){ if (urgChipCounts[k] != null) urgChipCounts[k]++; }); });
-  renderStatusPills("urgentPills", [
-    {key:"all", label:"All"}, {key:"urgent", label:"Priority urgent"}, {key:"over24h", label:"Open >24h"}, {key:"pastdue", label:"Past due"}
-  ], urgChipCounts, urgentChipFilter, function(k){ urgentChipFilter = k; renderAdmin(); });
-  var urgFiltered = urgBase.filter(function(a){ return urgentChipMatch(a, urgentChipFilter); });
-  var urgItems = urgFiltered.map(function(a){
-    var idx = ADMIN_ACTIONS.indexOf(a);
-    return idx !== -1 ? [a, "admin", idx] : [a, "extra", URGENT_EXTRA.indexOf(a)];
-  });
-  /* Collapsed: first 5 urgent tasks only + "Show all N urgent", so the
-     panel no longer pushes Today's actions and All admin tasks down a
-     60-row wall. Expanded: the full filtered list with the existing
-     Load more (+60) behaviour, plus "Show less" to collapse back. The
-     counts come from urgFiltered, so the physio filter + signal chips
-     keep narrowing the collapsed view too. */
-  var urgLimit = urgExpanded ? urgShowN : Math.min(urgShowN, URGENT_COLLAPSED_N);
-  var urgHtml = urgItems.slice(0, urgLimit).map(function(it){ return actionRowHTML(it[0], it[1], it[2]); }).join("");
-  if(!urgExpanded && urgFiltered.length > URGENT_COLLAPSED_N) urgHtml += '<div class="load-more-row"><button class="btn" id="urgShowAll">Show all '+urgFiltered.length+' urgent</button></div>';
-  if(urgExpanded){
-    if(urgFiltered.length > urgShowN) urgHtml += '<div class="load-more-row"><button class="btn" id="urgMore">Load more · '+(urgFiltered.length - urgShowN)+' more</button></div>';
-    urgHtml += '<div class="load-more-row"><button class="btn" id="urgShowLess">Show less</button></div>';
-  }
-  document.getElementById("urgentList").innerHTML = urgCount
-    ? (urgFiltered.length ? urgHtml : '<div class="empty-note">No urgent tasks match this filter.</div>')
-    : '<div class="empty-note">Nothing urgent in this date range.</div>';
-  bindActionRows(document.getElementById("urgentList"));
-  bindAdminTaskDetail(document.getElementById("urgentList"));
-  var umb = document.getElementById("urgMore");
-  if(umb) umb.addEventListener("click", function(){ urgShowN += 60; renderAdmin(); });
-  var usa = document.getElementById("urgShowAll");
-  if(usa) usa.addEventListener("click", function(){ urgExpanded = true; renderAdmin(); });
-  var usl = document.getElementById("urgShowLess");
-  if(usl) usl.addEventListener("click", function(){ urgExpanded = false; urgShowN = 60; renderAdmin(); });
 
   /* Today's actions — every task due today, and nothing else. A due-today
      task shows here even when it also carries urgent signals, so this list
@@ -3489,24 +3516,24 @@ function renderAdmin(){
      Mark done button. */
   var doneInR = COMPLETED_TASKS.filter(function(t){ return inRange(t.doneISO); });
   var cancInR = CANCELLED_TASKS.filter(function(t){ return inRange(t.doneISO); });
+  /* Open is the home tab (30 Nov 2026): Pending + Overdue inside it,
+     urgent rows pinned at the top of the same list — no separate
+     Urgent panel, no duplication. Completed / Cancelled are history. */
   renderStatusPills("adminTaskPills", [
-    {key:"all", label:"All"}, {key:"pending", label:"Pending"}, {key:"overdue", label:"Overdue"},
-    {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
+    {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
   ], {
-    all: inR.length + doneInR.length + cancInR.length,
-    pending: inR.length,
-    overdue: inR.filter(function(a){ return taskOverdue(a); }).length,
+    open: inR.length,
     completed: doneInR.length,
     cancelled: cancInR.length
   }, adminTaskFilter, function(k){ adminTaskFilter = k; renderAdmin(); });
+  var cancNote = document.getElementById("adminCancNote");
+  if (cancNote) cancNote.hidden = adminTaskFilter !== "cancelled";
   var bottomEl = document.getElementById("adminAllTasks");
   if (bottomEl){
     var bottom;
-    if (adminTaskFilter === "pending") bottom = inR;
-    else if (adminTaskFilter === "overdue") bottom = inR.filter(function(a){ return taskOverdue(a); });
-    else if (adminTaskFilter === "completed") bottom = doneInR;
+    if (adminTaskFilter === "completed") bottom = doneInR;
     else if (adminTaskFilter === "cancelled") bottom = cancInR;
-    else bottom = inR.concat(doneInR, cancInR);
+    else bottom = inR;
     /* KPI / journey-strip filter intersects with the status pills:
        it narrows the same bottom list (pill counts stay the counts of
        the full in-range set). Carried over counts open tasks created
@@ -3516,11 +3543,11 @@ function renderAdmin(){
       var kpiCtx = { wkStart: s.wkStart, wkEnd: s.wkEnd, yesterdayISO: s.yesterdayISO, inR: inR, doneInR: doneInR, cancInR: cancInR };
       bottom = bottom.filter(function(a){ return adminKpiMatch(a, adminKpiFilter, kpiCtx); });
     }
+    /* Urgent rows pin to the top of the Open list (30 Nov 2026). */
+    if (adminTaskFilter === "open") bottom = sortUrgentFirst(bottom);
     var bottomEmpty = (adminKpiFilter !== "all")
       ? '<div class="empty-note">No ' + (ADMIN_KPI_LABELS[adminKpiFilter] || adminKpiFilter) + ' tasks in this date range.</div>'
-      : (adminTaskFilter === "all"
-        ? '<div class="empty-note">No tasks in this date range.</div>'
-        : '<div class="empty-note">No ' + adminTaskFilter + ' tasks in this date range.</div>');
+      : '<div class="empty-note">No ' + adminTaskFilter + ' tasks in this date range.</div>';
     var bHtml = bottom.length ? bottom.slice(0, adminAllShowN).map(function(a){
       if (doneInR.indexOf(a) !== -1) return adminDoneRowHTML(a, "completed");
       if (cancInR.indexOf(a) !== -1) return adminDoneRowHTML(a, "cancelled");
@@ -3640,14 +3667,24 @@ function closeAdminTaskDetail(){
    though the SLA label says Monique; the user's word wins for the
    queue. Professional requests are tasks like any other and reach
    this queue the same way (Passed to Stuart) — no separate feature. */
+function ownerQueueMatch(savedOutcome, type, metadata){
+  /* The owner's own queue, shared by the Owner Overview decision
+     panel and by the owner's My Tasks (30 Nov 2026) — and, negated,
+     by the Team Tasks page. savedOutcome is metadata.outcome verbatim
+     on a normalized item, or the raw metadata.outcome on a raw task
+     row; type is task_type in both shapes. The 4th branch (30 Nov
+     2026, user decision): a professional enquiry is a task with
+     metadata.subtype "professional_enquiry" (the
+     dashboard_professional_inquiries view's rule) — NOT a task_type;
+     no task carries that type live. */
+  return savedOutcome === "Passed to Stuart" || type === "complaint" || type === "refund"
+    || !!(metadata && metadata.subtype === "professional_enquiry");
+}
 function ownerDecisionTasks(){
   var seen = {}, out = [];
   (ADMIN_ACTIONS || []).forEach(function(a){
     if (!a || a.done) return;
-    var passed = a.savedOutcome === "Passed to Stuart";
-    var isComplaint = a.type === "complaint";
-    var isRefund = a.type === "refund";
-    if (passed || isComplaint || isRefund){
+    if (ownerQueueMatch(a.savedOutcome, a.type, a.metadata)){
       if (!seen[a.id]){ seen[a.id] = true; out.push(a); }
     }
   });
@@ -3658,6 +3695,7 @@ function ownerDecisionReason(a){
   if (a.savedOutcome === "Passed to Stuart") return "Passed to Stuart";
   if (a.type === "complaint") return "Complaint";
   if (a.type === "refund") return "Refund";
+  if (a.metadata && a.metadata.subtype === "professional_enquiry") return "Professional enquiry";
   return "";
 }
 /* Passed to Admin inbox derivation — pure, so the harness can test it:
@@ -4392,7 +4430,11 @@ function renderEnqLevel2(){
    Lost revenue = (100 + 30) x £75 = £9,750 — an upper estimate at the
    initial-assessment rate, since follow-ups are £55.
    Rows come from a targeted fetch of every cancelled and missed appointment. cancel_reason is free text;
-   the bars group it by keyword into the five buckets + "No reason given".
+   the two grouped boxes above the list (Cancellation reasons, DNA
+   reasons, side by side) group it by keyword into bars — cancellations
+   into the five buckets + "No reason given", DNAs into the same buckets
+   plus "No answer" and "Forgot". Both boxes follow the same filtered
+   list the page shows (date + type + physio).
    Follow-ups = sequence_events for that contact; next appointment comes
    from appointments (PracticeHub poll). */
 var CX_ROWS = [];
@@ -4408,53 +4450,42 @@ function cxGroup(raw){
   if(/work|meeting|away|shift|schedule/.test(t)) return "Work / schedule";
   return "No reason given";
 }
-/* Reason-line box state (30 Nov 2026): how many distinct reason lines
-   each box shows before "Show more". Reset to 8 whenever the type or
-   physio filter changes (in renderCancellations + the physio listener). */
-var cxCancReasonN = 8;
-var cxDnaReasonN = 8;
-/* One reason-line box: distinct cancel_reason texts + their counts,
-   most common first, top shownN shown with a Show more to reveal the
-   rest. Rows with no reason are a separate "No reason given · N" line
-   after the reason lines, never ranked among them. The box totals
-   always match the rows passed in — callers pass the same filtered
-   list the page shows. */
-function renderCxReasonBox(boxId, countId, rowsForBox, shownN, moreId, onMore){
-  var box = document.getElementById(boxId); if (!box) return;
-  var countEl = document.getElementById(countId);
-  if (countEl){
-    var distinct = {};
-    rowsForBox.forEach(function(r){ distinct[r.reason || "No reason given"] = true; });
-    countEl.textContent = rowsForBox.length + " rows · " + Object.keys(distinct).length + " distinct reason" + (Object.keys(distinct).length === 1 ? "" : "s");
-  }
-  if (!rowsForBox.length){ box.innerHTML = '<div class="empty-note">No rows in this filter.</div>'; return; }
-  var counts = {};
-  rowsForBox.forEach(function(r){ var k = r.reason || "No reason given"; counts[k] = (counts[k] || 0) + 1; });
-  var noReason = counts["No reason given"] || 0;
-  delete counts["No reason given"];
-  var lines = Object.keys(counts).map(function(k){ return { text: k, n: counts[k] }; });
-  lines.sort(function(a, b){ return b.n - a.n || (a.text < b.text ? -1 : (a.text > b.text ? 1 : 0)); });
-  var html = lines.slice(0, shownN).map(function(l){
-    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0"><span style="font-size:13.5px">&ldquo;' + escHtml(l.text) + '&rdquo;</span><span class="num" style="font-weight:800;white-space:nowrap">' + l.n + '</span></div>';
+/* DNA reason buckets (30 Nov 2026): the shared keyword buckets where
+   they fit, plus two DNA-specific ones — "No answer" for the "Called
+   but no answer" variants that dominate live DNA reasons, and "Forgot"
+   for forgotten / not-turned-up appointments. "No reason given" is
+   truly missing + uncategorised, same as the cancellation box. */
+var CX_DNA_GROUPS = ["No answer","Forgot","Feeling better","Work / schedule","Cost","Illness","Unhappy with care","No reason given"];
+function cxDnaGroup(raw){
+  var t = (raw||"").toLowerCase();
+  if(!t || t.indexOf("no reason")!==-1) return "No reason given";
+  if(/no answer|didn.?t answer|did not answer|unanswered|no reply|not reachable|unreachable|no response|not picking/.test(t)) return "No answer";
+  if(/forgot|overslept|didn.?t (turn up|show|come|attend|arrive)|did not (turn up|show|come|attend|arrive)|no.?show|failed to attend/.test(t)) return "Forgot";
+  return cxGroup(raw);
+}
+/* Shared bar renderer for the two grouped reason boxes (30 Nov 2026):
+   the same .nb-bucket rows and counts as the cancellation box always
+   had; each box scales its bars by its own max. */
+function cxBarsHTML(groups, counts){
+  var max = 1; groups.forEach(function(g){ if(counts[g] > max) max = counts[g]; });
+  return groups.map(function(g){
+    var w = Math.round(counts[g]/max*100);
+    var col = g==="Unhappy with care" ? "var(--red-dot)" : "var(--teal-deep)";
+    return '<div class="nb-bucket"><span class="nb-lab">'+g+'</span><span class="nb-track"><i class="nb-fill" style="width:'+w+'%;background:'+col+'"></i></span><span class="nb-num num">'+counts[g]+'</span></div>';
   }).join("");
-  if (noReason) html += '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0"><span style="font-size:13.5px">No reason given</span><span class="num" style="font-weight:800;white-space:nowrap">' + noReason + '</span></div>';
-  if (lines.length > shownN) html += '<div class="load-more-row"><button class="btn" id="' + moreId + '">Show more · ' + (lines.length - shownN) + ' more</button></div>';
-  box.innerHTML = html;
-  var mb = document.getElementById(moreId);
-  if (mb) mb.addEventListener("click", onMore);
 }
 
 function renderCancellations(){
   var listEl = document.getElementById("cxList"); if(!listEl) return;
   var rows = CX_ROWS.filter(function(r){ return inRange(r.dateISO); });
   /* Type + physio filter — counts are the in-range set, so they agree
-     with the date filter. The reason bars above stay the summary of
-     all in-range cancellations. */
+     with the date filter. The grouped reason boxes below follow the
+     same filtered list as the rows shown. */
   var cxCounts = { all: rows.length, cancelled: 0, missed: 0 };
   rows.forEach(function(r){ if (cxCounts[r.type] != null) cxCounts[r.type]++; });
   renderStatusPills("cxPills", [
     {key:"all", label:"All"}, {key:"cancelled", label:"Cancelled"}, {key:"missed", label:"DNA"}
-  ], cxCounts, cxTypeFilter, function(k){ cxTypeFilter = k; cxShowN = 60; cxCancReasonN = 8; cxDnaReasonN = 8; renderCancellations(); });
+  ], cxCounts, cxTypeFilter, function(k){ cxTypeFilter = k; cxShowN = 60; renderCancellations(); });
   var cxList = rows.filter(function(r){
     if (cxTypeFilter !== "all" && r.type !== cxTypeFilter) return false;
     if (cxPhysioFilter !== "all" && r.physio !== cxPhysioFilter) return false;
@@ -4462,22 +4493,17 @@ function renderCancellations(){
   });
   var rb = document.getElementById("cxRebooked");
   if(rb) rb.textContent = rows.filter(function(r){ return r.rebooked; }).length;
-  /* Reason bars — cancelled rows only, grouped from the free text. */
+  /* Grouped reason bars — one box per type, built from the same filtered
+     list the page shows (date + type + physio), so each box total matches
+     the rows listed for its type. */
+  var cancelled = cxList.filter(function(r){ return r.type==="cancelled"; });
   var counts = {}; CX_GROUPS.forEach(function(g){ counts[g] = 0; });
-  var cancelled = rows.filter(function(r){ return r.type==="cancelled"; });
   cancelled.forEach(function(r){ counts[cxGroup(r.reason)]++; });
-  var max = 1; CX_GROUPS.forEach(function(g){ if(counts[g] > max) max = counts[g]; });
-  document.getElementById("cxReasons").innerHTML = cancelled.length ? CX_GROUPS.map(function(g){
-    var w = Math.round(counts[g]/max*100);
-    var col = g==="Unhappy with care" ? "var(--red-dot)" : "var(--teal-deep)";
-    return '<div class="nb-bucket"><span class="nb-lab">'+g+'</span><span class="nb-track"><i class="nb-fill" style="width:'+w+'%;background:'+col+'"></i></span><span class="nb-num num">'+counts[g]+'</span></div>';
-  }).join("") : '<div class="empty-note">No cancellations in this date range.</div>';
-  /* Reason-line boxes (30 Nov 2026) — the actual cancel_reason lines
-     as stored, grouped + counted, most common first. Built from the
-     same filtered list the page shows (date + type + physio), so each
-     box total matches the rows listed for its type. */
-  renderCxReasonBox("cxCancReasons", "cxCancReasonCount", cxList.filter(function(r){ return r.type === "cancelled"; }), cxCancReasonN, "cxCancReasonMore", function(){ cxCancReasonN += 20; renderCancellations(); });
-  renderCxReasonBox("cxDnaReasons", "cxDnaReasonCount", cxList.filter(function(r){ return r.type === "missed"; }), cxDnaReasonN, "cxDnaReasonMore", function(){ cxDnaReasonN += 20; renderCancellations(); });
+  document.getElementById("cxReasons").innerHTML = cancelled.length ? cxBarsHTML(CX_GROUPS, counts) : '<div class="empty-note">No cancellations in this date range.</div>';
+  var missed = cxList.filter(function(r){ return r.type==="missed"; });
+  var dCounts = {}; CX_DNA_GROUPS.forEach(function(g){ dCounts[g] = 0; });
+  missed.forEach(function(r){ dCounts[cxDnaGroup(r.reason)]++; });
+  document.getElementById("cxDnaReasons").innerHTML = missed.length ? cxBarsHTML(CX_DNA_GROUPS, dCounts) : '<div class="empty-note">No DNAs in this date range.</div>';
   var sorted = cxList.slice().sort(function(a,b){ return a.dateISO < b.dateISO ? 1 : (a.dateISO > b.dateISO ? -1 : 0); });
   var cxShown = Math.min(cxShowN, sorted.length);
   listEl.innerHTML = sorted.slice(0, cxShowN).map(function(r){
@@ -4512,7 +4538,7 @@ function renderCancellations(){
 /* Rows come from targeted fetches by task_type (complaint / refund),
    so the lists cover every complaint and refund task. */
 var CR_TASKS = [];
-document.getElementById("cxPhysioFilter").addEventListener("change", function(){ cxPhysioFilter = this.value; cxShowN = 60; cxCancReasonN = 8; cxDnaReasonN = 8; renderCancellations(); });
+document.getElementById("cxPhysioFilter").addEventListener("change", function(){ cxPhysioFilter = this.value; cxShowN = 60; renderCancellations(); });
 
 function crRowHTML(t){
   var p = enqPatient(t.pid);
@@ -4880,23 +4906,27 @@ function renderPackages(){
    static HTML as the fallback: when the fetch has not run or failed,
    TEAM_ORDER is empty and this is a no-op. The current selection is
    kept when the physio is still on the list; a physio who left resets
-   to All. Progress + Urgent keep their extra "Not assigned" option. */
+   to All. No dropdown offers a "Not assigned" option, and Stuart Goldfinch never appears (30 Nov 2026). */
 function rebuildPhysioFilters(){
+  /* Stuart takes no appointments — he is nobody's physio (30 Nov
+     2026), so he never appears as a filter option, live list or
+     fallback. There is no "Not assigned" option either: patients with
+     no physio still appear under All physios (and under the "Not
+     assigned" group in the Progress list itself). */
   var names = (typeof TEAM_ORDER !== "undefined" && TEAM_ORDER && TEAM_ORDER.length) ? TEAM_ORDER.slice() : null;
   if (!names) return;
-  function fill(id, withUnassigned){
+  names = names.filter(function(n){ return n !== "Stuart Goldfinch"; });
+  function fill(id){
     var sel = document.getElementById(id); if (!sel) return;
     var cur = sel.value;
     var opts = '<option value="all">All physios</option>' + names.map(function(n){ return '<option' + (cur === n ? ' selected' : '') + '>' + escHtml(n) + '</option>'; }).join("");
-    if (withUnassigned) opts += '<option value="Not assigned"' + (cur === "Not assigned" ? ' selected' : '') + '>Not assigned</option>';
     sel.innerHTML = opts;
-    if (cur !== "all" && names.indexOf(cur) === -1 && cur !== "Not assigned") sel.value = "all";
+    if (cur !== "all" && names.indexOf(cur) === -1) sel.value = "all";
   }
-  fill("physioFilter", false);
-  fill("patientPhysioFilter", false);
-  fill("cxPhysioFilter", false);
-  fill("progressPhysioFilter", true);
-  fill("urgentPhysioFilter", true);
+  fill("physioFilter");
+  fill("patientPhysioFilter");
+  fill("cxPhysioFilter");
+  fill("progressPhysioFilter");
 }
 /* Task-detail outcome panel — shared by the Admin Today, My Tasks and
    patient-file task details (29 Nov 2026). Mirrors the Owner detail
@@ -5887,7 +5917,7 @@ document.addEventListener("click", function(e){
     var rowBtn = doneBtn.closest(".action-row");
     if (rowBtn){
       var rKind = rowBtn.getAttribute("data-action-kind");
-      var rList = rKind === "extra" ? URGENT_EXTRA : (rKind === "my" ? MY_TASKS : ADMIN_ACTIONS);
+      var rList = rKind === "extra" ? URGENT_EXTRA : (rKind === "my" ? MY_TASKS : (rKind === "team" ? TT_TASKS : ADMIN_ACTIONS));
       var rTask = rList[parseInt(rowBtn.getAttribute("data-action-idx"), 10)];
       if (!rTask || rTask.done) return;
       if (!(rTask.outcome || (rTask.custom || "").trim())){
@@ -5903,6 +5933,10 @@ document.addEventListener("click", function(e){
           showSaveToast(rTask.outcome || rTask.custom || null);
           doneBtn.textContent = "Done ✓"; doneBtn.classList.add("done-state"); doneBtn.disabled = true;
           renderAdmin();
+          /* A Team Tasks row saves through this same branch — re-render
+             the Team Tasks page too, or the row would sit there as open
+             until the next data refresh. */
+          if (rKind === "team" && typeof renderTeamTasks === "function"){ try { renderTeamTasks(); } catch(e){} }
           fetchLive(false);
         } else {
           doneBtn.disabled = false; doneBtn.textContent = "Mark done"; showSaveErr(doneBtn);
@@ -5930,6 +5964,32 @@ document.addEventListener("click", function(e){
           showSaveToast(mTask.outcome || mTask.custom || null);
           doneBtn.textContent = "Done ✓"; doneBtn.classList.add("done-state"); doneBtn.disabled = true;
           if (typeof closeMyTaskDetail === "function"){ try { var md = document.getElementById("myTaskDetail"); if (md && !md.hidden) closeMyTaskDetail(); } catch(e){} }
+          fetchLive(false);
+        } else {
+          doneBtn.disabled = false; doneBtn.textContent = "Mark done"; showSaveErr(doneBtn);
+        }
+      });
+      return;
+    }
+    /* Team Tasks detail button (data-team-idx into TT_TASKS, 30 Nov
+       2026) — mirrors the My Tasks detail branch exactly: guarded,
+       and on success the team detail closes and the lists refresh. */
+    if (doneBtn.hasAttribute("data-team-idx")){
+      var tTask = TT_TASKS[parseInt(doneBtn.getAttribute("data-team-idx"), 10)];
+      if (!tTask || tTask.done) return;
+      if (!(tTask.outcome || (tTask.custom || "").trim())){
+        clearSaveErr(doneBtn);
+        showWarnToast("Please select or type an outcome first");
+        return;
+      }
+      clearSaveErr(doneBtn);
+      doneBtn.disabled = true; doneBtn.textContent = "Saving…";
+      saveTaskDone(tTask.id, tTask.outcome || tTask.custom || null).then(function(ok){
+        if (ok){
+          tTask.done = true;
+          showSaveToast(tTask.outcome || tTask.custom || null);
+          doneBtn.textContent = "Done ✓"; doneBtn.classList.add("done-state"); doneBtn.disabled = true;
+          if (typeof closeTeamTaskDetail === "function"){ try { var td = document.getElementById("teamTaskDetail"); if (td && !td.hidden) closeTeamTaskDetail(); } catch(e){} }
           fetchLive(false);
         } else {
           doneBtn.disabled = false; doneBtn.textContent = "Mark done"; showSaveErr(doneBtn);
@@ -6076,7 +6136,7 @@ function fetchAll(){
   }
   var listJobs = [
     gated(["patients","overview","owner-overview","enquiries","dnc","admin-today"], function(){ return listAll("contacts","id,first_name,last_name,email,phone_e164,dnc,human_takeover,ghl_contact_id,practicehub_patient_id,created_at","created_at",false).then(function(d){ lists.contacts = d; }); }, function(d){ lists.contacts = d; }),
-    gated(["admin-today","overview","owner-overview","team","complaints"], function(){ return listAll("tasks",TASK_COLS,"created_at",false).then(function(d){ lists.tasks = d; }); }, function(d){ lists.tasks = d; }),
+    gated(["admin-today","overview","owner-overview","team","team-tasks","complaints"], function(){ return listAll("tasks",TASK_COLS,"created_at",false).then(function(d){ lists.tasks = d; }); }, function(d){ lists.tasks = d; }),
     gated(["appointments","overview","owner-overview","admin-today","unprocessed","patients","cancellations","team","performance","progress"], function(){ return listAll("appointments",APPT_COLS,"starts_at",false).then(function(d){ lists.appts = d; }); }, function(d){ lists.appts = d; }),
     gated(["enquiries","ai","overview","patients","admin-today","my-tasks","owner-overview"], function(){ return listAll("interactions","id,contact_id,provider,channel,direction,outcome,summary,created_at,provider_interaction_id","created_at",false).then(function(d){ lists.interactions = d; }); }, function(d){ lists.interactions = d; }),
     /* Supabase call records (durations) for the one aggregate line on the
@@ -6232,6 +6292,7 @@ function renderMyWork(){
   renderMyAppts();
   renderMyPatients();
   renderMyTasks();
+  renderTeamTasks();
 }
 /* myTaskFilter / myApptFilter live in script 2 (globals) — do NOT
    redeclare them here (29 Nov 2026 IIFE-scope fix): a var here would
@@ -6370,14 +6431,18 @@ if (myPatDetailClose) myPatDetailClose.addEventListener("click", function(){
 /* One My Tasks row: the same columns as Admin Today, but the time
    shown is when the task OPENED (tasks.created_at), and the patient
    name is plain text — a physio has no access to the global patient
-   file, so there is no link out of their own pages. */
-function myTaskRowHTML(a, idx){
+   file, so there is no link out of their own pages. The Team Tasks
+   page reuses this renderer with kind "team" (30 Nov 2026): same
+   columns, same delegated Mark done save — only the list the row
+   resolves into changes. */
+function myTaskRowHTML(a, idx, kind){
+  var k = kind || "my";
   var badge = a.done ? '<span class="tag green">Done</span>' : (taskOverdue(a) ? '<span class="tag red">Overdue</span>' : '<span class="tag amber">Open</span>');
   /* Same urgentSignals rule as Admin Today — the badge is what makes
      urgency visible in the main list below the Urgent section. */
   if (urgentSignals(a).length) badge += ' <span class="tag red">Urgent</span>';
   var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
-  return '<div class="action-row" data-action-kind="my" data-action-idx="'+idx+'">'
+  return '<div class="action-row" data-action-kind="'+k+'" data-action-idx="'+idx+'">'
     + (a.done
       ? '<button class="btn small task-done done-state" type="button" disabled>Done ✓</button>'
       : '<button class="btn small task-done" type="button">Mark done</button>')
@@ -6421,53 +6486,88 @@ function bindMyTaskDetail(container){
 var myOpenShowN = 60;
 var myDoneShowN = 50;
 var myCancShowN = 50;
+/* Kind chips on the owner's My Tasks (30 Nov 2026): Professional is a
+   TASK identified by metadata.subtype === "professional_enquiry" (the
+   dashboard_professional_inquiries view's rule — NOT a task_type; no
+   task carries that type live). Clinical is the 6 physio-team
+   task_types. The queue predicate (ownerQueueMatch) decides what is
+   IN the queue; these only filter within it. */
+var CLINICAL_TASK_TYPES = ["clinical_concern", "physio_request", "pain_with_exercises", "care_plan_break", "running_late", "urgent_clinical"];
+function isProfessionalEnquiry(a){
+  return !!(a && a.metadata && a.metadata.subtype === "professional_enquiry");
+}
+function myTaskKindMatch(a){
+  if (myTaskKindFilter === "professional") return isProfessionalEnquiry(a);
+  if (myTaskKindFilter === "clinical") return CLINICAL_TASK_TYPES.indexOf(a.type) !== -1;
+  return true;
+}
 function renderMyTasks(){
   var un = document.getElementById("myTaskUnmapped"); if (un) un.hidden = !myUnmapped();
   var bar = document.getElementById("myTaskPillsBar"); if (bar) bar.hidden = myUnmapped();
   var rows = document.getElementById("myTaskRows"); if (!rows) return;
   var sub = document.getElementById("myTaskSubtitle");
-  if (sub) sub.textContent = ACCESS.isOwner ? "All tasks — choose an outcome, then tap Mark done" : (ACCESS.practitionerName ? (ACCESS.practitionerName + " · choose an outcome, then tap Mark done") : "Choose an outcome, then tap Mark done");
-  /* Status chips — counts from the scoped lists, unified with
-     Admin Today for the owner: All covers open + completed +
-     cancelled, and Overdue uses the same SLA rule. The open list keeps
+  if (sub) sub.textContent = ACCESS.isOwner ? "Your tasks — passed to you, complaints, refunds and professional enquiries · choose an outcome, then tap Mark done" : (ACCESS.practitionerName ? (ACCESS.practitionerName + " · choose an outcome, then tap Mark done") : "Choose an outcome, then tap Mark done");
+  /* Status chips — counts from the scoped lists. For the owner that
+     scope is now his own queue only (30 Nov 2026: passed to Stuart,
+     complaints, refunds — the decision-queue definition); the rest of
+     the clinic queue lives on Team Tasks. All covers open + completed
+     + cancelled, and Overdue uses the same SLA rule. The open list keeps
      its ORIGINAL indexes when filtered, because the outcome controls
      and the detail view both look tasks up by that index. */
+  /* Open is the home tab (30 Nov 2026): Pending + Overdue inside it,
+     urgent rows pinned at the top of the same list — no separate
+     Urgent panel, no duplication. Completed / Cancelled are history. */
+  if (!ACCESS.isOwner) myTaskKindFilter = "all";
   var mtCounts = {
-    all: MY_TASKS.length + MY_TASKS_DONE.length + MY_TASKS_CANCELLED.length,
     open: MY_TASKS.length,
-    overdue: MY_TASKS.filter(function(a){ return taskOverdue(a); }).length,
     completed: MY_TASKS_DONE.length,
     cancelled: MY_TASKS_CANCELLED.length
   };
   renderStatusPills("myTaskPills", [
-    {key:"all", label:"All"}, {key:"open", label:"Pending"}, {key:"overdue", label:"Overdue"},
-    {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
+    {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
   ], mtCounts, myTaskFilter, function(k){ myTaskFilter = k; myOpenShowN = 60; myDoneShowN = 50; myCancShowN = 50; renderMyTasks(); });
+  /* Kind chips — owner only (30 Nov 2026): All / Professional /
+     Clinical, filtering the queue. Counts are faceted from the current
+     status tab's set. */
+  var kindBar = document.getElementById("myTaskKindBar");
+  if (kindBar) kindBar.hidden = !ACCESS.isOwner || myUnmapped();
+  if (ACCESS.isOwner){
+    var kindBase = myTaskFilter === "completed" ? MY_TASKS_DONE : (myTaskFilter === "cancelled" ? MY_TASKS_CANCELLED : MY_TASKS);
+    renderStatusPills("myTaskKindPills", [
+      {key:"all", label:"All"}, {key:"professional", label:"Professional"}, {key:"clinical", label:"Clinical"}
+    ], {
+      all: kindBase.length,
+      professional: kindBase.filter(function(a){ return isProfessionalEnquiry(a); }).length,
+      clinical: kindBase.filter(function(a){ return CLINICAL_TASK_TYPES.indexOf(a.type) !== -1; }).length
+    }, myTaskKindFilter, function(k){ myTaskKindFilter = k; myOpenShowN = 60; myDoneShowN = 50; myCancShowN = 50; renderMyTasks(); });
+  }
   var empty = document.getElementById("myTaskEmpty");
   var openPanel = document.getElementById("myTaskOpenPanel");
   var donePanel = document.getElementById("myTaskDonePanel");
   var cancPanel = document.getElementById("myTaskCancPanel");
-  /* The detail-open flag hides ALL four panels (29 Nov 2026) — the
+  /* The detail-open flag hides ALL three panels (30 Nov 2026) — the
      5-minute auto-refresh re-renders this function while a detail is
      open, and before this guard it re-showed the Open/Done/Cancelled
-     panels above the still-open detail (only the Urgent panel was
-     guarded). */
-  if (openPanel) openPanel.hidden = myTaskDetailOpen || (myTaskFilter === "completed" || myTaskFilter === "cancelled");
-  if (donePanel) donePanel.hidden = myTaskDetailOpen || (myTaskFilter === "open" || myTaskFilter === "overdue" || myTaskFilter === "cancelled");
-  if (cancPanel) cancPanel.hidden = myTaskDetailOpen || (myTaskFilter !== "all" && myTaskFilter !== "cancelled");
+     panels above the still-open detail. */
+  if (openPanel) openPanel.hidden = myTaskDetailOpen || myTaskFilter !== "open";
+  if (donePanel) donePanel.hidden = myTaskDetailOpen || myTaskFilter !== "completed";
+  if (cancPanel) cancPanel.hidden = myTaskDetailOpen || myTaskFilter !== "cancelled";
   if (myUnmapped() || !MY_TASKS.length){
     rows.innerHTML = "";
     if (empty) empty.classList.toggle("hidden-row", myUnmapped());
   } else {
     var openIdx = [];
     MY_TASKS.forEach(function(a, i){
-      if (myTaskFilter === "completed" || myTaskFilter === "cancelled") return;
-      if (myTaskFilter === "overdue" && !taskOverdue(a)) return;
+      if (myTaskFilter !== "open") return;
+      if (!myTaskKindMatch(a)) return;
       openIdx.push(i);
     });
+    /* Urgent rows pin to the top of the SAME list (30 Nov 2026) —
+       the separate Urgent panel is gone, so no task renders twice. */
+    openIdx.sort(function(i, j){ return urgentFirstCmp(MY_TASKS[i], MY_TASKS[j]); });
     if (!openIdx.length){
       rows.innerHTML = "";
-      if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskFilter === "overdue" ? "No overdue tasks." : "No pending tasks."; }
+      if (empty){ empty.classList.remove("hidden-row"); empty.textContent = "No pending tasks."; }
     } else {
       if (empty) empty.classList.add("hidden-row");
       /* Capped at 60 with Load more (29 Nov 2026) — the Pending list
@@ -6481,61 +6581,21 @@ function renderMyTasks(){
       if (mob) mob.addEventListener("click", function(){ myOpenShowN += 60; renderMyTasks(); });
     }
   }
-  /* Urgent section — the viewer's urgent OPEN tasks, same urgentSignals
-     rule as Admin Today, from the same scoped MY_TASKS list (owner: all;
-     physio: their own). Rows are the same myTaskRowHTML with their
-     ORIGINAL indexes, so the outcome dropdown + Mark done use the one
-     verified save path and the detail opens the same task. Follows the
-     status filter: hidden for completed/cancelled, and under the
-     overdue filter only urgent + overdue tasks show. */
-  var urgPanel = document.getElementById("myTaskUrgentPanel");
-  var urgRowsEl = document.getElementById("myTaskUrgentRows");
-  var urgEmpty = document.getElementById("myTaskUrgentEmpty");
-  if (urgPanel) urgPanel.hidden = myUnmapped() || myTaskFilter === "completed" || myTaskFilter === "cancelled" || myTaskDetailOpen;
-  if (urgRowsEl){
-    var urgIdx = [];
-    MY_TASKS.forEach(function(a, i){
-      if (!urgentSignals(a).length) return;
-      if (myTaskFilter === "overdue" && !taskOverdue(a)) return;
-      urgIdx.push(i);
-    });
-    if (!urgIdx.length){
-      urgRowsEl.innerHTML = "";
-      if (urgEmpty) urgEmpty.classList.remove("hidden-row");
-    } else {
-      if (urgEmpty) urgEmpty.classList.add("hidden-row");
-      /* Collapsed: first 5 urgent tasks only + "Show all N urgent", so
-         the section no longer pushes the Pending list down a 63-row
-         wall (29 Nov 2026). Expanded: the full filtered list + "Show
-         less". Same pattern as Admin Today's urgent panel; N is the
-         filtered count, so the status filter keeps narrowing it. */
-      var myUrgLimit = myUrgExpanded ? urgIdx.length : Math.min(urgIdx.length, URGENT_COLLAPSED_N);
-      var myUrgHtml = urgIdx.slice(0, myUrgLimit).map(function(i){ return myTaskRowHTML(MY_TASKS[i], i); }).join("");
-      if (!myUrgExpanded && urgIdx.length > URGENT_COLLAPSED_N) myUrgHtml += '<div class="load-more-row"><button class="btn" id="myUrgShowAll">Show all ' + urgIdx.length + ' urgent</button></div>';
-      if (myUrgExpanded) myUrgHtml += '<div class="load-more-row"><button class="btn" id="myUrgShowLess">Show less</button></div>';
-      urgRowsEl.innerHTML = myUrgHtml;
-      bindActionRows(urgRowsEl);
-      bindMyTaskDetail(urgRowsEl);
-      var musa = document.getElementById("myUrgShowAll");
-      if (musa) musa.addEventListener("click", function(){ myUrgExpanded = true; renderMyTasks(); });
-      var musl = document.getElementById("myUrgShowLess");
-      if (musl) musl.addEventListener("click", function(){ myUrgExpanded = false; renderMyTasks(); });
-    }
-  }
   renderMyTasksDone();
   renderMyTasksCancelled();
 }
 function renderMyTasksCancelled(){
   var wrap = document.getElementById("myTaskCancRows"); if (!wrap) return;
   var empty = document.getElementById("myTaskCancEmpty");
-  if (!MY_TASKS_CANCELLED.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
+  var list = MY_TASKS_CANCELLED.filter(function(a){ return myTaskKindMatch(a); });
+  if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
   if (empty) empty.classList.add("hidden-row");
   /* Capped at 50 with Load more (29 Nov 2026) — the list used to stop
      at 50 with no way to expand, and showed no count. */
-  var cancShown = Math.min(myCancShowN, MY_TASKS_CANCELLED.length);
-  wrap.innerHTML = MY_TASKS_CANCELLED.slice(0, myCancShowN).map(function(a){
+  var cancShown = Math.min(myCancShowN, list.length);
+  wrap.innerHTML = list.slice(0, myCancShowN).map(function(a){
     return '<div class="list-row clickable" data-my-task="'+a.id+'" role="button" tabindex="0" title="Open task detail" style="grid-template-columns:1.5fr 1fr .8fr"><div class="cell-main">'+escHtml(a.patient)+' — '+escHtml(a.action)+'</div><div class="cell-sub">'+escHtml(a.openedLabel)+'</div><div style="text-align:right"><span class="tag red">Cancelled</span></div></div>';
-  }).join("") + (MY_TASKS_CANCELLED.length > myCancShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + cancShown + ' of ' + MY_TASKS_CANCELLED.length + '</span> <button class="btn" id="myCancMore">Load more · ' + (MY_TASKS_CANCELLED.length - myCancShowN) + ' more</button></div>' : "");
+  }).join("") + (list.length > myCancShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + cancShown + ' of ' + list.length + '</span> <button class="btn" id="myCancMore">Load more · ' + (list.length - myCancShowN) + ' more</button></div>' : "");
   wrap.querySelectorAll("[data-my-task]").forEach(function(el){
     el.addEventListener("click", function(){ openMyTaskDetail(el.getAttribute("data-my-task")); });
     el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); openMyTaskDetail(el.getAttribute("data-my-task")); } });
@@ -6546,19 +6606,162 @@ function renderMyTasksCancelled(){
 function renderMyTasksDone(){
   var wrap = document.getElementById("myTaskDoneRows"); if (!wrap) return;
   var empty = document.getElementById("myTaskDoneEmpty");
-  if (!MY_TASKS_DONE.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
+  var list = MY_TASKS_DONE.filter(function(a){ return myTaskKindMatch(a); });
+  if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
   if (empty) empty.classList.add("hidden-row");
   /* Capped at 50 with Load more (29 Nov 2026) — same as Cancelled. */
-  var doneShown = Math.min(myDoneShowN, MY_TASKS_DONE.length);
-  wrap.innerHTML = MY_TASKS_DONE.slice(0, myDoneShowN).map(function(a){
+  var doneShown = Math.min(myDoneShowN, list.length);
+  wrap.innerHTML = list.slice(0, myDoneShowN).map(function(a){
     return '<div class="list-row clickable" data-my-task="'+a.id+'" role="button" tabindex="0" title="Open task detail" style="grid-template-columns:1.5fr 1fr .8fr"><div class="cell-main">'+escHtml(a.patient)+' — '+escHtml(a.action)+'</div><div class="cell-sub">'+escHtml(taskHistoryText(a) || a.openedLabel)+'</div><div style="text-align:right"><span class="tag green">'+escHtml(a.savedOutcome || "Done")+'</span></div></div>';
-  }).join("") + (MY_TASKS_DONE.length > myDoneShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + doneShown + ' of ' + MY_TASKS_DONE.length + '</span> <button class="btn" id="myDoneMore">Load more · ' + (MY_TASKS_DONE.length - myDoneShowN) + ' more</button></div>' : "");
+  }).join("") + (list.length > myDoneShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + doneShown + ' of ' + list.length + '</span> <button class="btn" id="myDoneMore">Load more · ' + (list.length - myDoneShowN) + ' more</button></div>' : "");
   wrap.querySelectorAll("[data-my-task]").forEach(function(el){
     el.addEventListener("click", function(){ openMyTaskDetail(el.getAttribute("data-my-task")); });
     el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); openMyTaskDetail(el.getAttribute("data-my-task")); } });
   });
   var mdb = document.getElementById("myDoneMore");
   if (mdb) mdb.addEventListener("click", function(){ myDoneShowN += 50; renderMyTasksDone(); });
+}
+
+/* ================= TEAM TASKS (owner only, 30 Nov 2026) =================
+   The rest of the clinic queue: every task EXCEPT the owner's own
+   queue (TT_TASKS lists, built in applyLiveData). Same status tabs,
+   same caps (Pending 60, Completed 50, Cancelled 50), same row
+   renderer (myTaskRowHTML with kind "team") and the SAME delegated
+   Mark done save — no second save path. The physio dropdown filters
+   by who the task sits with (ownerPendingGroup: physio via the
+   patient's most recent appointment, Admin (Monique), Omni Voice,
+   Unassigned) and composes with the status tabs; the tab counts are
+   faceted from the physio-filtered set. No separate Urgent panel —
+   urgent rows carry the Urgent badge, like the My Tasks list. */
+var teamOpenShowN = 60;
+var teamDoneShowN = 50;
+var teamCancShowN = 50;
+function teamTaskGroupKey(a){
+  return ownerPendingGroup(a).key;
+}
+function fillTeamTaskPhysioFilter(){
+  var sel = document.getElementById("teamTaskPhysioFilter"); if (!sel) return;
+  var cur = sel.value || teamTaskPhysio || "all";
+  /* Stuart takes no appointments — he is nobody's physio (30 Nov 2026),
+     so he never appears as a filter option, live list or fallback. */
+  var names = (typeof TEAM_ORDER !== "undefined" && TEAM_ORDER && TEAM_ORDER.length) ? TEAM_ORDER.slice() : Object.keys(PHYSIO_FULL || {}).map(function(k){ return PHYSIO_FULL[k]; });
+  names = names.filter(function(n){ return n !== "Stuart Goldfinch"; });
+  var fixed = ["all", "label:Monique", "label:Omni Voice", "unassigned"];
+  var valid = fixed.concat(names.map(function(n){ return "physio:" + n; }));
+  if (valid.indexOf(cur) === -1){ cur = "all"; teamTaskPhysio = "all"; }
+  var opts = '<option value="all"' + (cur === "all" ? " selected" : "") + '>All</option>'
+    + names.map(function(n){ return '<option value="physio:' + escHtml(n) + '"' + (cur === "physio:" + n ? " selected" : "") + '>' + escHtml(n) + '</option>'; }).join("")
+    + '<option value="label:Monique"' + (cur === "label:Monique" ? " selected" : "") + '>Admin (Monique)</option>'
+    + '<option value="label:Omni Voice"' + (cur === "label:Omni Voice" ? " selected" : "") + '>Omni Voice</option>'
+    + '<option value="unassigned"' + (cur === "unassigned" ? " selected" : "") + '>Unassigned</option>';
+  sel.innerHTML = opts;
+  sel.value = cur;
+  sel.onchange = function(){ teamTaskPhysio = sel.value; teamOpenShowN = 60; teamDoneShowN = 50; teamCancShowN = 50; renderTeamTasks(); };
+}
+function bindTeamTaskDetail(container){
+  if (!container) return;
+  container.querySelectorAll(".action-row").forEach(function(row){
+    row.classList.add("clickable");
+    row.setAttribute("role", "button");
+    row.setAttribute("tabindex", "0");
+    row.setAttribute("title", "Open task detail");
+    row.addEventListener("click", function(e){
+      if (e.target && e.target.closest && e.target.closest("input,select,textarea,button,a")) return;
+      var a = TT_TASKS[parseInt(row.getAttribute("data-action-idx"), 10)];
+      if (a) openTeamTaskDetail(a.id);
+    });
+    row.addEventListener("keydown", function(e){
+      if (e.key === "Enter" && e.target === row){
+        e.preventDefault();
+        var a2 = TT_TASKS[parseInt(row.getAttribute("data-action-idx"), 10)];
+        if (a2) openTeamTaskDetail(a2.id);
+      }
+    });
+  });
+}
+function renderTeamTasks(){
+  var rows = document.getElementById("teamTaskRows"); if (!rows) return;
+  fillTeamTaskPhysioFilter();
+  /* Counts are faceted from the physio-filtered set, so the tabs and
+     the lists always agree. */
+  var f = teamTaskPhysio || "all";
+  function inF(a){ return f === "all" || teamTaskGroupKey(a) === f; }
+  var fOpen = TT_TASKS.filter(inF), fDone = TT_TASKS_DONE.filter(inF), fCanc = TT_TASKS_CANCELLED.filter(inF);
+  var ttCounts = {
+    open: fOpen.length,
+    completed: fDone.length,
+    cancelled: fCanc.length
+  };
+  renderStatusPills("teamTaskPills", [
+    {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
+  ], ttCounts, teamTaskFilter, function(k){ teamTaskFilter = k; teamOpenShowN = 60; teamDoneShowN = 50; teamCancShowN = 50; renderTeamTasks(); });
+  var empty = document.getElementById("teamTaskEmpty");
+  var openPanel = document.getElementById("teamTaskOpenPanel");
+  var donePanel = document.getElementById("teamTaskDonePanel");
+  var cancPanel = document.getElementById("teamTaskCancPanel");
+  if (openPanel) openPanel.hidden = teamTaskDetailOpen || teamTaskFilter !== "open";
+  if (donePanel) donePanel.hidden = teamTaskDetailOpen || teamTaskFilter !== "completed";
+  if (cancPanel) cancPanel.hidden = teamTaskDetailOpen || teamTaskFilter !== "cancelled";
+  /* The open list keeps its ORIGINAL indexes into TT_TASKS when
+     filtered, because the outcome controls and the detail view both
+     look tasks up by that index — same as renderMyTasks. */
+  var openIdx = [];
+  TT_TASKS.forEach(function(a, i){
+    if (!inF(a)) return;
+    if (teamTaskFilter !== "open") return;
+    openIdx.push(i);
+  });
+  /* Urgent rows pin to the top of the SAME list (30 Nov 2026). */
+  openIdx.sort(function(i, j){ return urgentFirstCmp(TT_TASKS[i], TT_TASKS[j]); });
+  if (!openIdx.length){
+    rows.innerHTML = "";
+    if (empty){ empty.classList.remove("hidden-row"); empty.textContent = "No pending tasks."; }
+  } else {
+    if (empty) empty.classList.add("hidden-row");
+    var openShown = Math.min(teamOpenShowN, openIdx.length);
+    rows.innerHTML = openIdx.slice(0, teamOpenShowN).map(function(i){ return myTaskRowHTML(TT_TASKS[i], i, "team"); }).join("")
+      + '<div class="load-more-row"><span class="cell-sub">Showing ' + openShown + ' of ' + openIdx.length + '</span>' + (openIdx.length > teamOpenShowN ? ' <button class="btn" id="teamOpenMore">Load more · ' + (openIdx.length - teamOpenShowN) + ' more</button>' : '') + '</div>';
+    bindActionRows(rows);
+    bindTeamTaskDetail(rows);
+    var mob = document.getElementById("teamOpenMore");
+    if (mob) mob.addEventListener("click", function(){ teamOpenShowN += 60; renderTeamTasks(); });
+  }
+  renderTeamTasksDone();
+  renderTeamTasksCancelled();
+}
+function renderTeamTasksDone(){
+  var wrap = document.getElementById("teamTaskDoneRows"); if (!wrap) return;
+  var empty = document.getElementById("teamTaskDoneEmpty");
+  var list = TT_TASKS_DONE.filter(function(a){ return teamTaskPhysio === "all" || teamTaskGroupKey(a) === teamTaskPhysio; });
+  if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
+  if (empty) empty.classList.add("hidden-row");
+  var doneShown = Math.min(teamDoneShowN, list.length);
+  wrap.innerHTML = list.slice(0, teamDoneShowN).map(function(a){
+    return '<div class="list-row clickable" data-team-task="'+a.id+'" role="button" tabindex="0" title="Open task detail" style="grid-template-columns:1.5fr 1fr .8fr"><div class="cell-main">'+escHtml(a.patient)+' — '+escHtml(a.action)+'</div><div class="cell-sub">'+escHtml(taskHistoryText(a) || a.openedLabel)+'</div><div style="text-align:right"><span class="tag green">'+escHtml(a.savedOutcome || "Done")+'</span></div></div>';
+  }).join("") + (list.length > teamDoneShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + doneShown + ' of ' + list.length + '</span> <button class="btn" id="teamDoneMore">Load more · ' + (list.length - teamDoneShowN) + ' more</button></div>' : "");
+  wrap.querySelectorAll("[data-team-task]").forEach(function(el){
+    el.addEventListener("click", function(){ openTeamTaskDetail(el.getAttribute("data-team-task")); });
+    el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); openTeamTaskDetail(el.getAttribute("data-team-task")); } });
+  });
+  var mdb = document.getElementById("teamDoneMore");
+  if (mdb) mdb.addEventListener("click", function(){ teamDoneShowN += 50; renderTeamTasksDone(); });
+}
+function renderTeamTasksCancelled(){
+  var wrap = document.getElementById("teamTaskCancRows"); if (!wrap) return;
+  var empty = document.getElementById("teamTaskCancEmpty");
+  var list = TT_TASKS_CANCELLED.filter(function(a){ return teamTaskPhysio === "all" || teamTaskGroupKey(a) === teamTaskPhysio; });
+  if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
+  if (empty) empty.classList.add("hidden-row");
+  var cancShown = Math.min(teamCancShowN, list.length);
+  wrap.innerHTML = list.slice(0, teamCancShowN).map(function(a){
+    return '<div class="list-row clickable" data-team-task="'+a.id+'" role="button" tabindex="0" title="Open task detail" style="grid-template-columns:1.5fr 1fr .8fr"><div class="cell-main">'+escHtml(a.patient)+' — '+escHtml(a.action)+'</div><div class="cell-sub">'+escHtml(a.openedLabel)+'</div><div style="text-align:right"><span class="tag red">Cancelled</span></div></div>';
+  }).join("") + (list.length > teamCancShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + cancShown + ' of ' + list.length + '</span> <button class="btn" id="teamCancMore">Load more · ' + (list.length - teamCancShowN) + ' more</button></div>' : "");
+  wrap.querySelectorAll("[data-team-task]").forEach(function(el){
+    el.addEventListener("click", function(){ openTeamTaskDetail(el.getAttribute("data-team-task")); });
+    el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); openTeamTaskDetail(el.getAttribute("data-team-task")); } });
+  });
+  var mcb = document.getElementById("teamCancMore");
+  if (mcb) mcb.addEventListener("click", function(){ teamCancShowN += 50; renderTeamTasksCancelled(); });
 }
 
 /* ---------- map live rows into the dashboard's data ---------- */
@@ -6583,6 +6786,12 @@ function applyLiveData(data){
   (lists.appts || []).forEach(function(a){
     if (a.contact_id == null) return;
     var nm = pracName[a.practitioner_id]; if (!nm) return;
+    /* Stuart takes no appointments — his old appointments never make
+       anyone his patient (30 Nov 2026): skip them, so the patient
+       falls to their most recent non-Stuart appointment, or to no
+       physio at all. (Live today his 5 appointments all have NULL
+       contact_id, so this changes nothing yet — it is a guard.) */
+    if (nm === "Stuart Goldfinch") return;
     var cid = String(a.contact_id), d = a.starts_at || "";
     if (!contactPhysioDate[cid] || d > contactPhysioDate[cid]){ contactPhysioDate[cid] = d; contactPhysio[cid] = nm; }
   });
@@ -6616,9 +6825,16 @@ function applyLiveData(data){
   MY_TASKS = [];
   MY_TASKS_DONE = [];
   MY_TASKS_CANCELLED = [];
-  /* Owner mode: the owner sees ALL data in My Work — they cannot be
-     mapped to a physio. A mapped physio sees only their scoped lists;
-     an unmapped non-owner sees nothing (myUnmapped). */
+  TT_TASKS = [];
+  TT_TASKS_DONE = [];
+  TT_TASKS_CANCELLED = [];
+  /* Owner mode (30 Nov 2026): the owner sees ALL data on the global
+     pages — but NOT in My Work. Stuart takes no appointments, so he
+     has no patients, and his My Tasks holds only his own queue (the
+     Owner Overview decision-queue definition). The rest of the clinic
+     queue goes to the Team Tasks lists. A mapped physio sees only
+     their scoped lists; an unmapped non-owner sees nothing
+     (myUnmapped). */
   var ownerMode = ACCESS.isOwner;
   var srcAppts = myPid != null ? (lists.myAppts || []) : (ownerMode ? (lists.appts || []) : []);
   var srcContacts = myPid != null ? (lists.myContacts || []) : (ownerMode ? (lists.contacts || []) : []);
@@ -6678,13 +6894,29 @@ function applyLiveData(data){
         reason: stripMarkup(t.reason || ""), department: stripMarkup(t.department || ""),
         outcomeAt: md.outcome_at ? fmtWhen(md.outcome_at) : "", outcomeBy: stripMarkup(md.outcome_by || ""),
         apptLabel: appt ? (fmtWhen(appt.starts_at) + " · " + (pracName[appt.practitioner_id] || "") + " · " + humanize(appt.status || "")) : "" };
-      if (t.status === "open") MY_TASKS.push(item);
-      else if (t.status === "completed") MY_TASKS_DONE.push(item);
-      else if (t.status === "cancelled") MY_TASKS_CANCELLED.push(item);
+      /* Owner scope (30 Nov 2026): the owner's My Tasks holds only
+         his own queue — ownerQueueMatch, the SAME predicate the Owner
+         Overview "Needs your decision" panel uses (passed to Stuart,
+         complaint, refund, any status). Everything else goes to the
+         Team Tasks lists. Physios never reach this branch: their
+         scoped lists are all theirs. */
+      var toOwnerQueue = ownerMode && ownerQueueMatch(item.savedOutcome, item.type, item.metadata);
+      if (ownerMode && !toOwnerQueue){
+        if (t.status === "open") TT_TASKS.push(item);
+        else if (t.status === "completed") TT_TASKS_DONE.push(item);
+        else if (t.status === "cancelled") TT_TASKS_CANCELLED.push(item);
+      } else {
+        if (t.status === "open") MY_TASKS.push(item);
+        else if (t.status === "completed") MY_TASKS_DONE.push(item);
+        else if (t.status === "cancelled") MY_TASKS_CANCELLED.push(item);
+      }
     });
     MY_TASKS.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
     MY_TASKS_DONE.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
     MY_TASKS_CANCELLED.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
+    TT_TASKS.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
+    TT_TASKS_DONE.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
+    TT_TASKS_CANCELLED.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
   }
   /* SLA map from vw_task_sla — null when the view fetch failed, in
      which case every task falls back to the old due-date overdue test.
@@ -6711,7 +6943,7 @@ function applyLiveData(data){
   /* My Tasks detail: fill the SLA due date where the view has one
      (owners only — physios never fetch vw_task_sla, so theirs stays ""). */
   if (slaMap){
-    [MY_TASKS, MY_TASKS_DONE, MY_TASKS_CANCELLED].forEach(function(list){
+    [MY_TASKS, MY_TASKS_DONE, MY_TASKS_CANCELLED, TT_TASKS, TT_TASKS_DONE, TT_TASKS_CANCELLED].forEach(function(list){
       (list || []).forEach(function(it){
         var r = slaMap[String(it.id)];
         if (r && r.sla_due_at) it.slaLabel = fmtWhen(r.sla_due_at);
@@ -7895,12 +8127,14 @@ function pageChecksHTML(namePrefix, allowedSet, disabled, excludeKeys, disabledK
 }
 var invitePagesEl = document.getElementById("invitePages");
 var MY_PAGE_KEYS = ["my-appointments", "my-patients", "my-tasks"];
-/* The admin's pages: every operational page, and nothing else. Owner
-   Overview, AI Agents and Users & Access stay owner-only, and the
-   My Work pages belong to physios, not to the admin. Admin Today is
-   in this list — and it is also role-gated (canAccessPage), so the
-   tick alone could never grant it to a non-admin. */
-var ADMIN_PAGE_KEYS = ["overview", "admin-today", "appointments", "unprocessed", "patients", "progress", "enquiries", "cancellations", "complaints", "dnc", "discharged", "team", "performance", "payments"];
+/* The admin's pages: the 12 operational pages, and nothing else (30
+   Nov 2026: Patients + Progress are owner-only — the admin has no
+   patients). Owner Overview, AI Agents and Users & Access stay
+   owner-only, and the My Work pages belong to physios, not to the
+   admin. Admin Today is in this list — and it is also role-gated
+   (canAccessPage), so the tick alone could never grant it to a
+   non-admin. */
+var ADMIN_PAGE_KEYS = ["overview", "admin-today", "appointments", "unprocessed", "enquiries", "cancellations", "complaints", "dnc", "discharged", "team", "performance", "payments"];
 /* Pure default tick set per user type (no document access) so the node
    harness can assert the invite defaults on fixtures. */
 function inviteDefaultPages(type){
@@ -7927,12 +8161,12 @@ function syncInviteTypeHighlight(){
 }
 /* The invite form is user-type-first. Physio: the physio dropdown shows
    and only the 3 My Work pages are ticked (the physio is required).
-   Admin: the 14 operational pages are ticked (no Owner Overview, no AI
+   Admin: the 12 operational pages are ticked (no Owner Overview, no AI
    Agents, no Users & Access); the physio dropdown also shows, optional
    — picking a physio adds the 3 My Work pages on top, clearing it
    removes them again. Other staff: all grantable pages, none ticked.
    The AI Agents checkbox is never offered at invite time, for any
-   type — AI is owner-only. The 3 My Work checkboxes are ALWAYS
+   type — AI is owner-only, and Team Tasks is owner-only too. The 3 My Work checkboxes are ALWAYS
    disabled: their ticks are derived from the physio picked, never set
    by hand — so an admin or other staff can never end up with My pages
    and no physio linked (they would open an empty "No physio linked"
@@ -7959,14 +8193,14 @@ function renderInvitePages(){
     var sel = document.getElementById("invitePhysio");
     if (sel) sel.value = "";
     refreshInvitePhysioOptions();
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(MY_PAGE_KEYS), false, ["ai"], MY_PAGE_KEYS);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(MY_PAGE_KEYS), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
   } else if (type === "admin"){
     var selA = document.getElementById("invitePhysio");
     if (selA) selA.value = "";
     refreshInvitePhysioOptions();
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(ADMIN_PAGE_KEYS), false, ["ai"], MY_PAGE_KEYS);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(ADMIN_PAGE_KEYS), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
   } else {
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(), false, ["ai"], MY_PAGE_KEYS);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
   }
   syncInviteTypeHighlight();
 }
@@ -7975,13 +8209,14 @@ document.querySelectorAll('input[name="invite-type"]').forEach(function(r){
   r.addEventListener("change", renderInvitePages);
 });
 /* Picking (or clearing) the physio re-derives the My Work ticks: an
-   admin linked to a physio gets the 3 My pages on top of the 14, and
+   admin linked to a physio gets the 3 My pages on top of the 12, and
    clearing back to None takes them away again. */
 var invitePhysioSel = document.getElementById("invitePhysio");
 if (invitePhysioSel) invitePhysioSel.addEventListener("change", deriveInviteMyTicks);
 /* Invite-form Tick all / Clear all. They only touch the checkboxes
-   actually rendered in #invitePages (18 in every mode — the AI Agents
-   box is not rendered there and can never be ticked by Tick all;
+   actually rendered in #invitePages (18 in every mode — neither the AI
+   Agents box nor the Team Tasks box is rendered there and neither can
+   ever be ticked by Tick all;
    Physio ticks 3 by default, Admin ticks 14, Other staff ticks none).
    The 3 My Work boxes are always skipped — their ticks are derived
    from the physio picked, so Tick all / Clear all re-derive them
@@ -8113,6 +8348,11 @@ function renderUsersList(users){
        the row was unticked). */
     var isAdmin = (u.role === "admin");
     if (isAdmin) allowed.add("admin-today"); else allowed.delete("admin-today");
+    /* Global Patients / Progress are owner-only (30 Nov 2026) — the
+       admin has no patients: never show them on a staff card, even if
+       a stale row still allows them (canAccessPage blocks them
+       anyway), and Save can never re-grant them from here. */
+    if (!isOwner){ allowed.delete("patients"); allowed.delete("progress"); }
     /* My Work ticks are derived from the physio link, never from stored
        ticks — a user with My pages ticked but no physio linked renders
        them unchecked, and the next Save pages stores the corrected set. */
@@ -8129,10 +8369,17 @@ function renderUsersList(users){
     if (isOwner){
       /* Owner card is a summary only — no tick grid. The full, locked
          grid looked exactly like the editor for the user below it,
-         which is what made page editing look broken. */
+         which is what made page editing look broken. The count is
+         DERIVED from canAccessPage (30 Nov 2026), never hardcoded:
+         the owner sees every page except Admin Today (the admin's
+         work queue) and My Appointments / My Patients (Stuart takes
+         no appointments, so they do not apply to the owner) — Team
+         Tasks counts for the owner. */
+      var ownerSeen = ALL_PAGE_KEYS.filter(function(k){ return canAccessPage(k); });
+      var ownerMissed = ALL_PAGE_KEYS.filter(function(k){ return !canAccessPage(k); }).map(function(k){ var d = null; PAGE_DEFS.forEach(function(p){ if (p.key === k) d = p; }); return d ? d.label : k; });
       return '<div class="user-card owner-card" data-user-idx="' + idx + '" data-user-id="' + esc(String(uid)) + '" data-user-state="' + (isActive ? "1" : "0") + '">'
         + head
-        + '<p class="uc-pages-line">Can see ' + (ALL_PAGE_KEYS.length - 1) + ' of ' + ALL_PAGE_KEYS.length + ' pages — everything except Admin Today, the admin\u2019s work queue. The owner always has these pages and cannot be deactivated or deleted.</p>'
+        + '<p class="uc-pages-line">Can see ' + ownerSeen.length + ' of ' + ALL_PAGE_KEYS.length + ' pages — everything except ' + ownerMissed.join(", ") + '. The owner always has these pages and cannot be deactivated or deleted.</p>'
         + '</div>';
     }
     var actions = '<div class="user-actions">'
@@ -8154,12 +8401,15 @@ function renderUsersList(users){
       + '<p class="uc-physio-note" data-user-physio-note>' + physioNote + '</p></div>';
     /* Admin Today is not grantable to non-admins (role-gated), so it
        does not count in their denominator; for an admin it does. */
-    var grantableN = isAdmin ? GRANTABLE_PAGE_KEYS.length : GRANTABLE_PAGE_KEYS.length - 1;
+    /* Patients + Progress leave every staff denominator too (they are
+       owner-only, like AI and Team Tasks) — Admin Today still counts
+       for an admin only. */
+    var grantableN = GRANTABLE_PAGE_KEYS.length - 2 - (isAdmin ? 0 : 1);
     return '<div class="user-card" data-user-idx="' + idx + '" data-user-id="' + esc(String(uid)) + '" data-user-state="' + (isActive ? "1" : "0") + '">'
       + head
       + '<p class="uc-pages-line">Currently can see ' + allowed.size + ' of ' + grantableN + ' pages. Untick a page to remove access, then Save pages.</p>'
       + physioRow
-      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, isAdmin ? ["ai"] : ["ai", "admin-today"], MY_PAGE_KEYS) + '</div>'
+      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, isAdmin ? ["ai", "team-tasks", "patients", "progress"] : ["ai", "admin-today", "team-tasks", "patients", "progress"], MY_PAGE_KEYS) + '</div>'
       + tools
       + actions
       + '<p class="users-err" data-user-err role="alert"></p>'
@@ -8584,6 +8834,11 @@ if (!sb){
 window.renderMyTasks = renderMyTasks;
 window.renderMyAppts = renderMyAppts;
 window.renderMyPatients = renderMyPatients;
+window.renderTeamTasks = renderTeamTasks;
+/* Published for the node harness (and any script-2 caller): the live-data
+   entry point, so the CONTACT_PHYSIO derivation + queue split are
+   testable as real code, not copies. */
+window.applyLiveData = applyLiveData;
 })();
 
 </script>
