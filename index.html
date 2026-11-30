@@ -1143,8 +1143,12 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             </div>
             <div id="enqSources"></div>
           </div>
+          <div class="grid-2eq" id="enqBoxesRow" style="margin-bottom:14px">
+            <div class="panel" id="enqNotBookedBox"></div>
+            <div class="panel" id="enqLostBox"></div>
+          </div>
           <div class="toolbar"><span class="cell-sub">Outcome</span><select class="select" id="enqOutcomeSelect" aria-label="Filter by outcome"></select></div>
-          <div class="panel" id="enqNotBooked" style="margin-bottom:14px"></div>
+          <div class="list-card" id="enqNotBookedTable" style="margin-bottom:14px"></div>
         </div>
 
         <div id="enqLevel2" hidden>
@@ -4113,7 +4117,13 @@ function enqTopic(e){
   return e.outcome;
 }
 function renderNotBooked(tabbed){
-  var wrap = document.getElementById("enqNotBooked"); if(!wrap) return;
+  /* Layout (30 Nov 2026): two side-by-side boxes above the table —
+     "Enquiries not booked" (buckets) + "Lost reasons" — then the
+     Outcome toolbar, then the not-booked table on its own. One render
+     path keeps boxes, counts and table in sync on every filter change. */
+  var box = document.getElementById("enqNotBookedBox"); if(!box) return;
+  var lostBox = document.getElementById("enqLostBox"); if(!lostBox) return;
+  var tableWrap = document.getElementById("enqNotBookedTable"); if(!tableWrap) return;
   var nb = (tabbed||[]).filter(function(e){ return !e.booked; }).slice().sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   /* Outcome + source filters are applied upstream (renderEnquiries
      narrows `tabbed`); nb here is already the filtered not-booked set.
@@ -4123,7 +4133,7 @@ function renderNotBooked(tabbed){
   /* Bucket filter — applied AFTER the counts above, so the bucket
      numbers stay live with tab/range/outcome (like the outcome chips'
      counts come from the pre-filter set). Clicking a bucket filters
-     the table + lost reasons below; clicking it again restores All. */
+     the table + lost reasons box; clicking it again restores All. */
   if (enqBucketFilter !== "all") nb = nb.filter(function(e){ return enqBucket(e) === enqBucketFilter; });
   var maxB = Math.max(counts.ai, counts.human, counts.lost, counts.dnc, 1);
   var bucketsHtml = NB_BUCKETS.map(function(b){
@@ -4154,7 +4164,8 @@ function renderNotBooked(tabbed){
           + '<div class="cell-sub" style="color:var(--ink-2)">'+escHtml(e.reason)+'</div>'
           + '<div>'+NB_STEP[enqBucket(e)]+'</div></div>';
       }).join("");
-    if(nb.length > nbShowN) tableHtml += '<div class="load-more-row"><button class="btn" id="nbMore">Load more · '+(nb.length - nbShowN)+' more</button></div>';
+    var shownNb = Math.min(nbShowN, nb.length);
+    tableHtml += '<div class="load-more-row"><span class="cell-sub">Showing ' + shownNb + ' of ' + nb.length + '</span>' + (nb.length > nbShowN ? ' <button class="btn" id="nbMore">Load more · ' + (nb.length - nbShowN) + ' more</button>' : '') + '</div>';
   }
   var lostCounts = {}; NB_LOST.forEach(function(k){ lostCounts[k] = 0; });
   nb.forEach(function(e){ var r = enqLostReason(e); if(r) lostCounts[r]++; });
@@ -4163,18 +4174,18 @@ function renderNotBooked(tabbed){
     var w = Math.round(lostCounts[k]/maxL*100);
     return '<div class="nb-bucket"><span class="nb-lab">'+k+'</span><span class="nb-track"><i class="nb-fill" style="width:'+w+'%;background:var(--teal-deep)"></i></span><span class="nb-num num">'+lostCounts[k]+'</span></div>';
   }).join("");
-  wrap.innerHTML = '<div class="panel-head"><h3>Enquiries not booked</h3><span class="cell-sub num">'+nb.length+' not booked</span></div>'
+  box.innerHTML = '<div class="panel-head"><h3>Enquiries not booked</h3><span class="cell-sub num">'+nb.length+' not booked</span></div>'
     + '<p class="nb-note">A lead is marked lost after 3 attempts with no reply, or when they say no.</p>'
-    + bucketsHtml
-    + '<div style="margin-top:16px;border-top:1px solid var(--line)">'+tableHtml+'</div>'
-    + '<div style="font-weight:800;font-size:14.5px;margin:20px 0 4px">Lost reasons</div>'
+    + bucketsHtml;
+  lostBox.innerHTML = '<div class="panel-head"><h3>Lost reasons</h3></div>'
     + lostHtml
     + '<p class="nb-note" style="margin:12px 0 0">Lost leads get one more message after 30 days before they&rsquo;re closed.</p>';
-  bindPatientClicks(wrap);
+  tableWrap.innerHTML = tableHtml;
+  bindPatientClicks(tableWrap);
   var nmb = document.getElementById("nbMore");
   if(nmb) nmb.addEventListener("click", function(){ nbShowN += 60; renderEnquiries(); });
   /* Bucket bars are clickable filters — same row toggles back to All. */
-  wrap.querySelectorAll("[data-bucket]").forEach(function(el){
+  box.querySelectorAll("[data-bucket]").forEach(function(el){
     el.addEventListener("click", function(){
       var k = el.getAttribute("data-bucket");
       enqBucketFilter = (enqBucketFilter === k) ? "all" : k;
