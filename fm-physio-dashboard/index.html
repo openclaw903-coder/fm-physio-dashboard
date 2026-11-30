@@ -6567,7 +6567,7 @@ function renderMyTasks(){
     openIdx.sort(function(i, j){ return urgentFirstCmp(MY_TASKS[i], MY_TASKS[j]); });
     if (!openIdx.length){
       rows.innerHTML = "";
-      if (empty){ empty.classList.remove("hidden-row"); empty.textContent = "No pending tasks."; }
+      if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskKindFilter === "professional" ? "No professional tasks here." : (myTaskKindFilter === "clinical" ? "No clinical tasks here." : "No pending tasks."); }
     } else {
       if (empty) empty.classList.add("hidden-row");
       /* Capped at 60 with Load more (29 Nov 2026) — the Pending list
@@ -6588,7 +6588,7 @@ function renderMyTasksCancelled(){
   var wrap = document.getElementById("myTaskCancRows"); if (!wrap) return;
   var empty = document.getElementById("myTaskCancEmpty");
   var list = MY_TASKS_CANCELLED.filter(function(a){ return myTaskKindMatch(a); });
-  if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
+  if (!list.length){ wrap.innerHTML = ""; if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskKindFilter === "professional" ? "No professional tasks here." : (myTaskKindFilter === "clinical" ? "No clinical tasks here." : "Nothing cancelled yet."); } return; }
   if (empty) empty.classList.add("hidden-row");
   /* Capped at 50 with Load more (29 Nov 2026) — the list used to stop
      at 50 with no way to expand, and showed no count. */
@@ -6607,7 +6607,7 @@ function renderMyTasksDone(){
   var wrap = document.getElementById("myTaskDoneRows"); if (!wrap) return;
   var empty = document.getElementById("myTaskDoneEmpty");
   var list = MY_TASKS_DONE.filter(function(a){ return myTaskKindMatch(a); });
-  if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
+  if (!list.length){ wrap.innerHTML = ""; if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskKindFilter === "professional" ? "No professional tasks here." : (myTaskKindFilter === "clinical" ? "No clinical tasks here." : "Nothing completed yet."); } return; }
   if (empty) empty.classList.add("hidden-row");
   /* Capped at 50 with Load more (29 Nov 2026) — same as Cancelled. */
   var doneShown = Math.min(myDoneShowN, list.length);
