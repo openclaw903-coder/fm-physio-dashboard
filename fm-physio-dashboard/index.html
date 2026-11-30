@@ -128,6 +128,12 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .panel h3{font-size:19px;margin-bottom:14px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .panel-head h3{margin-bottom:0}
+/* The sticky topbar (65px) + datebar (~58px) cover ~123px at the top of
+   the viewport — without this, scrollIntoView({block:"start"}) parks the
+   panel's heading underneath them (live repro 30 Nov 21:14: the Owner
+   Overview referrals card landed with only the panel's bottom edge
+   visible beneath the date filter). 140px clears the stack with room. */
+#referralsPanel{scroll-margin-top:140px}
 
 .bars{display:flex;align-items:flex-end;gap:14px;height:150px;padding-top:8px}
 .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
@@ -178,6 +184,15 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 
 .list-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:6px 20px}
 .list-head{display:grid;gap:10px;padding:12px 4px 8px;font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+/* Patients list-head — letter-spacing trimmed .8px -> .4px (30 Nov 2026,
+   spacing fix): the 9 headers are measured in the real Manrope 800
+   (APPOINTMENTS 94.5px, CALLS / CHATS 90.8, OPEN TASKS 75.2, LAST
+   ACTIVITY 87.9, ON PACKAGE / PAYG 121.4, CANCELLATIONS 100.5,
+   NO-SHOWS 68.7, RESCHEDULES 87.2 at this spacing), and with the
+   rebalanced grid below they all fit on one line at a normal laptop
+   width (~1366px: content 1046px, grid 998px, 80px of gaps, 918px of
+   fr space). At .8px they needed ~36px more and wrapped. */
+.list-head.pat-head{letter-spacing:.4px}
 .list-row{display:grid;gap:10px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line)}
 .list-row:last-child{border-bottom:0}
 .list-row.clickable{cursor:pointer;border-radius:6px}
@@ -1084,7 +1099,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div id="refList"></div>
         </div>
         <div class="list-card">
-          <div class="list-head" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr .9fr .7fr .7fr .8fr">
+          <div class="list-head pat-head" style="grid-template-columns:1.4fr 1.05fr 1fr .85fr 1fr 1.35fr 1.1fr .8fr .95fr">
             <span>Patient</span><span>Appointments</span><span>Calls / chats</span><span>Open tasks</span><span style="text-align:right">Last activity</span><span>On package / PAYG</span><span>Cancellations</span><span>No-shows</span><span>Reschedules</span>
           </div>
           <div id="patientList"></div>
@@ -1901,10 +1916,24 @@ document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("
    (Overview strip + Patient alerts row + Owner Overview KPI) open the
    Patients page and land straight on the panel instead of the top of a
    60-patient list (30 Nov 2026). Same scrollIntoView pattern as
-   openAiBookedDetail. Runs after showPage's scrollTo(0), so it wins. */
+   openAiBookedDetail. It runs after showPage's scrollTo(0) AND after
+   rerenderPageFilters' renderPatients, so the layout above the panel is
+   final — and is deferred to the next animation frames so the render
+   has been painted before the scroll target is measured (immediate
+   fallback when requestAnimationFrame is absent). ROOT CAUSE of the
+   30 Nov 21:14 live miss: scrollIntoView({block:"start"}) parks the
+   panel's top at viewport y=0, directly under the sticky topbar (65px)
+   + datebar (~58px) — the ~150px panel sat almost entirely behind
+   them, only its bottom edge showing beneath the date filter. The
+   panel carries scroll-margin-top:140px in CSS, so block:"start" now
+   lands the heading fully visible just below the sticky bars. */
 function scrollToReferralsPanel(){
-  var el = document.getElementById("referralsPanel");
-  if (el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"});
+  var go = function(){
+    var el = document.getElementById("referralsPanel");
+    if (el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"});
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(function(){ requestAnimationFrame(go); });
+  else go();
 }
 document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-goto"); showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); if (b.getAttribute("data-goto-anchor") === "referralsPanel") scrollToReferralsPanel(); }); });
 /* Urgent-list physio dropdown (Admin Today) — bound once; renderAdmin
@@ -2535,7 +2564,7 @@ function renderPatients(filter, query){
     var pkgCell = pkg.state === "package"
       ? '<div><div style="font-weight:700;font-size:14px">On package</div>' + (pkg.name ? '<div class="cell-sub">'+escHtml(pkg.name)+'</div>' : '') + '</div>'
       : (pkg.state === "payg" ? '<div style="font-weight:700;font-size:14px">PAYG</div>' : '<div class="cell-sub">—</div>');
-    html += '<div class="list-row clickable" data-patient="'+id+'" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr .9fr .7fr .7fr .8fr">'
+    html += '<div class="list-row clickable" data-patient="'+id+'" style="grid-template-columns:1.4fr 1.05fr 1fr .85fr 1fr 1.35fr 1.1fr .8fr .95fr">'
       + '<div><div class="cell-main">'+escHtml(p.name)+flag+'</div><div class="cell-sub">'+escHtml(p.physio)+'</div></div>'
       + '<div class="num" style="font-weight:800">'+p.appts+'</div>'
       + '<div class="num">'+p.interactions+'</div>'
