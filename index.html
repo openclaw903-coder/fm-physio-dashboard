@@ -1077,8 +1077,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           </select>
         </div>
         <div class="list-card">
-          <div class="list-head" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr">
-            <span>Patient</span><span>Appointments</span><span>Calls / chats</span><span>Open tasks</span><span style="text-align:right">Last activity</span>
+          <div class="list-head" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr .9fr .7fr .7fr .8fr">
+            <span>Patient</span><span>Appointments</span><span>Calls / chats</span><span>Open tasks</span><span style="text-align:right">Last activity</span><span>Package</span><span>Cancellations</span><span>No-shows</span><span>Reschedules</span>
           </div>
           <div id="patientList"></div>
           <div class="empty-note hidden-row" id="patientEmpty">No patients in this group.</div>
@@ -1205,6 +1205,14 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="panel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Cancellation reasons</h3><span class="cell-sub">Grouped from free-text cancel_reason</span></div>
           <div id="cxReasons"></div>
+        </div>
+        <div class="panel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Cancellation reasons — as written</h3><span class="cell-sub" id="cxCancReasonCount"></span></div>
+          <div id="cxCancReasons"></div>
+        </div>
+        <div class="panel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>DNA reasons — as written</h3><span class="cell-sub" id="cxDnaReasonCount"></span></div>
+          <div id="cxDnaReasons"></div>
         </div>
         <div class="toolbar">
           <div class="pills" id="cxPills"></div>
@@ -2478,15 +2486,43 @@ function renderPatients(filter, query){
     matched.push(id);
   });
   var shown = Math.min(patShowN, matched.length);
+  /* Per-patient appointment counts (all time, from the already-fetched
+     APPOINTMENTS list) — cancelled / missed / rescheduled. A reschedule
+     is a cancellation whose free-text cancel_reason mentions
+     rescheduling, so it counts in BOTH the Cancellations and the
+     Reschedules columns. Appointments with no contact_id (ingestion
+     gap) belong to no patient, so these are lower bounds. Zero is real
+     data, shown as 0. */
+  var patCxCounts = {};
+  (APPOINTMENTS || []).forEach(function(a){
+    if (a.pid == null) return;
+    var k = String(a.pid);
+    var c = patCxCounts[k] || (patCxCounts[k] = { cancelled: 0, missed: 0, resched: 0 });
+    if (a.status === "cancelled"){
+      c.cancelled++;
+      if (String(a.reason || "").toLowerCase().indexOf("reschedul") !== -1) c.resched++;
+    } else if (a.status === "missed"){
+      c.missed++;
+    }
+  });
   matched.slice(0, patShowN).forEach(function(id){
     var p = PATIENTS[id];
     var flag = p.dnc ? ' <span class="tag dnc">DNC</span>' : (p.takeover ? ' <span class="tag amber">Human takeover</span>' : '');
-    html += '<div class="list-row clickable" data-patient="'+id+'" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr">'
+    var cx = patCxCounts[id] || { cancelled: 0, missed: 0, resched: 0 };
+    var pkg = patPackage(p);
+    var pkgCell = pkg.state === "package"
+      ? '<div><div style="font-weight:700;font-size:14px">On package</div>' + (pkg.name ? '<div class="cell-sub">'+escHtml(pkg.name)+'</div>' : '') + '</div>'
+      : (pkg.state === "payg" ? '<div style="font-weight:700;font-size:14px">PAYG</div>' : '<div class="cell-sub">—</div>');
+    html += '<div class="list-row clickable" data-patient="'+id+'" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr .9fr .7fr .7fr .8fr">'
       + '<div><div class="cell-main">'+escHtml(p.name)+flag+'</div><div class="cell-sub">'+escHtml(p.physio)+'</div></div>'
       + '<div class="num" style="font-weight:800">'+p.appts+'</div>'
       + '<div class="num">'+p.interactions+'</div>'
       + '<div class="num">'+p.openTasks+'</div>'
-      + '<div class="cell-sub" style="text-align:right">'+p.last+'</div></div>';
+      + '<div class="cell-sub" style="text-align:right">'+p.last+'</div>'
+      + pkgCell
+      + '<div class="num">'+cx.cancelled+'</div>'
+      + '<div class="num">'+cx.missed+'</div>'
+      + '<div class="num">'+cx.resched+'</div></div>';
   });
   if (matched.length > patShowN) html += '<div class="load-more-row"><button class="btn" id="patMore">Load more · ' + (matched.length - patShowN) + ' more</button></div>';
   wrap.innerHTML = html;
@@ -4321,6 +4357,42 @@ function cxGroup(raw){
   if(/work|meeting|away|shift|schedule/.test(t)) return "Work / schedule";
   return "No reason given";
 }
+/* Reason-line box state (30 Nov 2026): how many distinct reason lines
+   each box shows before "Show more". Reset to 8 whenever the type or
+   physio filter changes (in renderCancellations + the physio listener). */
+var cxCancReasonN = 8;
+var cxDnaReasonN = 8;
+/* One reason-line box: distinct cancel_reason texts + their counts,
+   most common first, top shownN shown with a Show more to reveal the
+   rest. Rows with no reason are a separate "No reason given · N" line
+   after the reason lines, never ranked among them. The box totals
+   always match the rows passed in — callers pass the same filtered
+   list the page shows. */
+function renderCxReasonBox(boxId, countId, rowsForBox, shownN, moreId, onMore){
+  var box = document.getElementById(boxId); if (!box) return;
+  var countEl = document.getElementById(countId);
+  if (countEl){
+    var distinct = {};
+    rowsForBox.forEach(function(r){ distinct[r.reason || "No reason given"] = true; });
+    countEl.textContent = rowsForBox.length + " rows · " + Object.keys(distinct).length + " distinct reason" + (Object.keys(distinct).length === 1 ? "" : "s");
+  }
+  if (!rowsForBox.length){ box.innerHTML = '<div class="empty-note">No rows in this filter.</div>'; return; }
+  var counts = {};
+  rowsForBox.forEach(function(r){ var k = r.reason || "No reason given"; counts[k] = (counts[k] || 0) + 1; });
+  var noReason = counts["No reason given"] || 0;
+  delete counts["No reason given"];
+  var lines = Object.keys(counts).map(function(k){ return { text: k, n: counts[k] }; });
+  lines.sort(function(a, b){ return b.n - a.n || (a.text < b.text ? -1 : (a.text > b.text ? 1 : 0)); });
+  var html = lines.slice(0, shownN).map(function(l){
+    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0"><span style="font-size:13.5px">&ldquo;' + escHtml(l.text) + '&rdquo;</span><span class="num" style="font-weight:800;white-space:nowrap">' + l.n + '</span></div>';
+  }).join("");
+  if (noReason) html += '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0"><span style="font-size:13.5px">No reason given</span><span class="num" style="font-weight:800;white-space:nowrap">' + noReason + '</span></div>';
+  if (lines.length > shownN) html += '<div class="load-more-row"><button class="btn" id="' + moreId + '">Show more · ' + (lines.length - shownN) + ' more</button></div>';
+  box.innerHTML = html;
+  var mb = document.getElementById(moreId);
+  if (mb) mb.addEventListener("click", onMore);
+}
+
 function renderCancellations(){
   var listEl = document.getElementById("cxList"); if(!listEl) return;
   var rows = CX_ROWS.filter(function(r){ return inRange(r.dateISO); });
@@ -4331,7 +4403,7 @@ function renderCancellations(){
   rows.forEach(function(r){ if (cxCounts[r.type] != null) cxCounts[r.type]++; });
   renderStatusPills("cxPills", [
     {key:"all", label:"All"}, {key:"cancelled", label:"Cancelled"}, {key:"missed", label:"DNA"}
-  ], cxCounts, cxTypeFilter, function(k){ cxTypeFilter = k; cxShowN = 60; renderCancellations(); });
+  ], cxCounts, cxTypeFilter, function(k){ cxTypeFilter = k; cxShowN = 60; cxCancReasonN = 8; cxDnaReasonN = 8; renderCancellations(); });
   var cxList = rows.filter(function(r){
     if (cxTypeFilter !== "all" && r.type !== cxTypeFilter) return false;
     if (cxPhysioFilter !== "all" && r.physio !== cxPhysioFilter) return false;
@@ -4349,6 +4421,12 @@ function renderCancellations(){
     var col = g==="Unhappy with care" ? "var(--red-dot)" : "var(--teal-deep)";
     return '<div class="nb-bucket"><span class="nb-lab">'+g+'</span><span class="nb-track"><i class="nb-fill" style="width:'+w+'%;background:'+col+'"></i></span><span class="nb-num num">'+counts[g]+'</span></div>';
   }).join("") : '<div class="empty-note">No cancellations in this date range.</div>';
+  /* Reason-line boxes (30 Nov 2026) — the actual cancel_reason lines
+     as stored, grouped + counted, most common first. Built from the
+     same filtered list the page shows (date + type + physio), so each
+     box total matches the rows listed for its type. */
+  renderCxReasonBox("cxCancReasons", "cxCancReasonCount", cxList.filter(function(r){ return r.type === "cancelled"; }), cxCancReasonN, "cxCancReasonMore", function(){ cxCancReasonN += 20; renderCancellations(); });
+  renderCxReasonBox("cxDnaReasons", "cxDnaReasonCount", cxList.filter(function(r){ return r.type === "missed"; }), cxDnaReasonN, "cxDnaReasonMore", function(){ cxDnaReasonN += 20; renderCancellations(); });
   var sorted = cxList.slice().sort(function(a,b){ return a.dateISO < b.dateISO ? 1 : (a.dateISO > b.dateISO ? -1 : 0); });
   var cxShown = Math.min(cxShowN, sorted.length);
   listEl.innerHTML = sorted.slice(0, cxShowN).map(function(r){
@@ -4383,7 +4461,7 @@ function renderCancellations(){
 /* Rows come from targeted fetches by task_type (complaint / refund),
    so the lists cover every complaint and refund task. */
 var CR_TASKS = [];
-document.getElementById("cxPhysioFilter").addEventListener("change", function(){ cxPhysioFilter = this.value; cxShowN = 60; renderCancellations(); });
+document.getElementById("cxPhysioFilter").addEventListener("change", function(){ cxPhysioFilter = this.value; cxShowN = 60; cxCancReasonN = 8; cxDnaReasonN = 8; renderCancellations(); });
 
 function crRowHTML(t){
   var p = enqPatient(t.pid);
@@ -4485,6 +4563,7 @@ function renderDischarged(){
    refs are shown raw. */
 var PAY_EVENTS = null;   /* payment_status rows, published by applyLiveData */
 var PAY_SLOTS = null;    /* unpaid_deposit_slot_release rows, published by applyLiveData */
+var PKG_SALES = null;    /* raw package_sales rows (30 Nov 2026), published by applyLiveData; null = fetch failed/denied */
 var PAY_DETAIL = null;   /* null = cards view; "paid" | "pending" | "released" = drill-down */
 var PAY_SHOW_N = 60;
 
@@ -4524,6 +4603,25 @@ function payDepositPatient(ref){
   var found = null;
   Object.keys(PATIENTS || {}).forEach(function(k){ var p = PATIENTS[k]; if (p && String(p.ghl || "").trim() === id.trim()) found = { name: p.name, id: k }; });
   return found;
+}
+/* Package state for one patient (30 Nov 2026) — from the raw
+   package_sales rows, matched on practicehub_patient_id (text) via the
+   PATIENTS map's ph field. Never match by name: patient_name is NULL
+   on the latest package rows. Latest sale by sale_date wins.
+   PKG_SALES null means the fetch failed or was denied — then every
+   patient reads "unknown" (—), never a guessed PAYG. Coverage is thin
+   live (only ~15 of 123 package rows join to a contact), so most
+   patients with a PH id honestly read PAYG. */
+function patPackage(p){
+  if (!p || !p.ph) return { state: "unknown" };
+  if (PKG_SALES == null) return { state: "unknown" };
+  var best = null;
+  PKG_SALES.forEach(function(s){
+    if (!s || String(s.practicehub_patient_id || "") !== String(p.ph)) return;
+    if (!best || String(s.sale_date || "") > String(best.sale_date || "")) best = s;
+  });
+  if (!best) return { state: "payg" };
+  return { state: "package", name: String(best.package_name || "") };
 }
 function payApptLabel(ref){
   var id = String(ref || "").replace(/^ph-appointment:/, "");
@@ -5988,6 +6086,14 @@ function fetchAll(){
        "No package data yet" instead of breaking. */
     gated(["team","owner-overview"], function(){ return fetchViewRows("dashboard_package_sales_summary","physio,sale_month,packages_sold,total_value_gbp",null).then(function(d){ lists.pkgSummary = d; }); }, function(d){ lists.pkgSummary = null; }),
     gated(["team"], function(){ return fetchViewRows("vw_package_pipeline_health","*",null).then(function(d){ lists.pkgHealth = d; }); }, function(d){ lists.pkgHealth = null; }),
+    /* Per-patient package sales (30 Nov 2026) — the raw package_sales
+       table, for the Patients page Package column (matched on
+       practicehub_patient_id, latest sale_date wins). No id column, so
+       listAll with orderCol null (the sequence_definitions pattern).
+       RLS readability from the dashboard role is unverified, so a
+       failure resolves to null — the column then reads "—" for every
+       row and the page renders normally, never an error view. */
+    gated(["patients"], function(){ return listAll("package_sales","practicehub_patient_id,package_name,sale_date",null,true).then(function(d){ lists.pkgSales = d; }).catch(function(){ lists.pkgSales = null; }); }, function(d){ lists.pkgSales = null; }),
     /* My Work — the two scoped jobs. fetchMyAppts filters by the
        physio's own practitioner_id; fetchMyWork derives the patient
        list and tasks server-side (see helpers above). */
@@ -6835,6 +6941,10 @@ function applyLiveData(data){
   /* Payments drill-down rows — same publish pattern (29 Nov 2026). */
   PAY_EVENTS = lists.payEvents || null;
   PAY_SLOTS = lists.paySlots || null;
+  /* Per-patient package sales for the Patients page Package column
+     (30 Nov 2026) — same publish pattern. Null means the fetch failed
+     or was denied, and the column reads "—" for every row. */
+  PKG_SALES = lists.pkgSales || null;
   var dcJm = {};
   (lists.journey || []).forEach(function(r){ if (r && r.metric_key) dcJm[String(r.metric_key)] = r.all_time_count; });
   DC_FOOT = "Reactivation events: " + fmtNum(dcJm.reactivation_sequence || 0)
