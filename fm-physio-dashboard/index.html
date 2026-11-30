@@ -897,7 +897,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="ns-item" data-goto="admin-today">Overdue tasks · <b class="num" id="nsOverdue">—</b></button>
           <button class="ns-item" data-goto="unprocessed">Unprocessed · <b class="num" id="nsUnproc">—</b></button>
           <button class="ns-item" data-goto="complaints">Complaints &amp; refunds · <b class="num" id="nsComplaints">—</b> tasks</button>
-          <button class="ns-item" data-goto="patients">Referrals to check · <b class="num" id="nsReferrals">0</b></button>
+          <button class="ns-item" data-goto="patients" data-goto-anchor="referralsPanel">Referrals to check · <b class="num" id="nsReferrals">0</b></button>
           <button class="ns-item" data-goto="dnc">Do Not Call · <b class="num" id="nsDnc">—</b></button>
         </div>
 
@@ -924,7 +924,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <div class="panel-head"><h3>Patient alerts</h3></div>
             <div class="rows">
               <div class="row-item" data-goto="complaints"><div class="row-main"><div class="row-title">Complaints &amp; refunds</div><div class="row-sub" id="ovCompSub">Complaints / refunds · all time</div></div><div class="row-side"><div class="t num" id="ovCompTasks">—</div><div class="row-sub">Tasks</div></div></div>
-              <div class="row-item" data-goto="patients"><div class="row-main"><div class="row-title">Referrals to check</div><div class="row-sub" id="ovRefSub">From Supabase</div></div><div class="row-side"><div class="t num" id="ovRefCount">0</div></div></div>
+              <div class="row-item" data-goto="patients" data-goto-anchor="referralsPanel"><div class="row-main"><div class="row-title">Referrals to check</div><div class="row-sub" id="ovRefSub">From Supabase</div></div><div class="row-side"><div class="t num" id="ovRefCount">0</div></div></div>
               <div class="row-item" data-goto="dnc"><div class="row-main"><div class="row-title">Do Not Call</div><div class="row-sub">Contacts flagged DNC</div></div><div class="row-side"><div class="t num" id="ovDnc">—</div></div></div>
             </div>
           </div>
@@ -975,7 +975,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="kpi kpi-link" data-goto="team"><div class="k-label">Waiting on physios</div><div class="k-value num" id="ooWaiting">—</div><div class="k-sub" id="ooWaitingSub">Open tasks linked to a physio</div></button>
           <button class="kpi kpi-link" data-goto="unprocessed"><div class="k-label">Unprocessed appointments</div><div class="k-value num" id="ooUnproc">—</div><div class="k-sub">Appointments pending</div></button>
           <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Complaints</div><div class="k-value num" id="ooCompRef">—</div><div class="k-sub">All time</div></button>
-          <button class="kpi kpi-link" data-goto="patients"><div class="k-label">Referrals to check</div><div class="k-value num" id="ooRefCount">0</div><div class="k-sub" id="ooRefSub">From Supabase</div></button>
+          <button class="kpi kpi-link" data-goto="patients" data-goto-anchor="referralsPanel"><div class="k-label">Referrals to check</div><div class="k-value num" id="ooRefCount">0</div><div class="k-sub" id="ooRefSub">From Supabase</div></button>
           <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Revenue</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
           <button class="kpi kpi-link" data-goto="enquiries"><div class="k-label">New patients</div><div class="k-value num" id="ooNewPatients">—</div><div class="k-sub" id="ooNewPatientsSub">New contacts</div></button>
           <button class="kpi kpi-link" data-goto="team"><div class="k-label">Packages sold</div><div class="k-value nodata" id="ooPkgSold">No data yet</div><div class="k-sub" id="ooPkgSoldSub">No package data yet</div></button>
@@ -1063,6 +1063,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <button class="pill" data-pfilter="dnc">Do Not Call · <span id="pillDnc">—</span></button>
             <button class="pill" data-pfilter="takeover">Human takeover · <span id="pillPatTake">—</span></button>
             <button class="pill" data-pfilter="tasks">With open tasks · <span id="pillPatTasks">—</span></button>
+            <button class="pill" data-pfilter="package">On package · <span id="pillPatPkg">—</span></button>
+            <button class="pill" data-pfilter="payg">PAYG · <span id="pillPatPayg">—</span></button>
           </div>
           <span class="spacer"></span>
           <span class="cell-sub" id="patientCount"></span>
@@ -1076,18 +1078,17 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <option>Kate Bennett</option>
           </select>
         </div>
-        <div class="list-card">
-          <div class="list-head" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr .9fr .7fr .7fr .8fr">
-            <span>Patient</span><span>Appointments</span><span>Calls / chats</span><span>Open tasks</span><span style="text-align:right">Last activity</span><span>Package</span><span>Cancellations</span><span>No-shows</span><span>Reschedules</span>
-          </div>
-          <div id="patientList"></div>
-          <div class="empty-note hidden-row" id="patientEmpty">No patients in this group.</div>
-        </div>
-
-        <div class="panel" style="margin-top:22px">
+        <div class="panel" id="referralsPanel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Referrals to check</h3><span class="cell-sub" id="refSummary"></span></div>
           <p class="nb-note">Named on the pre-physio form. Mark valid or not.</p>
           <div id="refList"></div>
+        </div>
+        <div class="list-card">
+          <div class="list-head" style="grid-template-columns:1.6fr .8fr .9fr .8fr 1fr .9fr .7fr .7fr .8fr">
+            <span>Patient</span><span>Appointments</span><span>Calls / chats</span><span>Open tasks</span><span style="text-align:right">Last activity</span><span>On package / PAYG</span><span>Cancellations</span><span>No-shows</span><span>Reschedules</span>
+          </div>
+          <div id="patientList"></div>
+          <div class="empty-note hidden-row" id="patientEmpty">No patients in this group.</div>
         </div>
       </section>
 
@@ -1896,7 +1897,16 @@ function showPage(id, restoreY){
   window.scrollTo({top:(typeof restoreY==="number" ? restoreY : 0)});
 }
 document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "admin-today") closeAdminTaskDetail(); if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
-document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-goto"); showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
+/* Scroll to the Referrals to check panel — the referrals entry points
+   (Overview strip + Patient alerts row + Owner Overview KPI) open the
+   Patients page and land straight on the panel instead of the top of a
+   60-patient list (30 Nov 2026). Same scrollIntoView pattern as
+   openAiBookedDetail. Runs after showPage's scrollTo(0), so it wins. */
+function scrollToReferralsPanel(){
+  var el = document.getElementById("referralsPanel");
+  if (el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-goto"); showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); if (b.getAttribute("data-goto-anchor") === "referralsPanel") scrollToReferralsPanel(); }); });
 /* Urgent-list physio dropdown (Admin Today) — bound once; renderAdmin
    reads its value each render, and resetStatusFilters restores "all". */
 var _urgPhysioSel = document.getElementById("urgentPhysioFilter");
@@ -2460,6 +2470,11 @@ function renderPatients(filter, query){
      (and are independent of the search text). */
   var cpMap = (typeof CONTACT_PHYSIO !== "undefined") ? CONTACT_PHYSIO : {};
   var patCounts = { all: 0, dnc: 0, takeover: 0, tasks: 0 };
+  /* Package pill counts — same in-range + physio set as the other pills,
+     so they agree with the date filter and the dropdown. Undetermined
+     patients (no PH id, or the package fetch failed) count in NEITHER
+     pill — they appear only under All, never lumped into PAYG. */
+  var patPkgCounts = { package: 0, payg: 0 };
   ids.forEach(function(id){
     if(!inRange(LAST_ISO[id])) return;
     if(patientPhysio!=="all" && (cpMap[id] || "—")!==patientPhysio) return;
@@ -2468,18 +2483,25 @@ function renderPatients(filter, query){
     if(pp.dnc) patCounts.dnc++;
     if(pp.takeover) patCounts.takeover++;
     if(pp.openTasks) patCounts.tasks++;
+    var pk = patPackage(pp);
+    if (pk.state === "package") patPkgCounts.package++;
+    else if (pk.state === "payg") patPkgCounts.payg++;
   });
   function setPillCount(id, n){ var el = document.getElementById(id); if (el) el.textContent = fmtCount(n); }
   setPillCount("pillPatAll", patCounts.all);
   setPillCount("pillDnc", patCounts.dnc);
   setPillCount("pillPatTake", patCounts.takeover);
   setPillCount("pillPatTasks", patCounts.tasks);
+  setPillCount("pillPatPkg", patPkgCounts.package);
+  setPillCount("pillPatPayg", patPkgCounts.payg);
   var matched = [];
   ids.forEach(function(id){
     var p = PATIENTS[id];
     if(filter==="dnc" && !p.dnc) return;
     if(filter==="takeover" && !p.takeover) return;
     if(filter==="tasks" && !p.openTasks) return;
+    if(filter==="package" && patPackage(p).state!=="package") return;
+    if(filter==="payg" && patPackage(p).state!=="payg") return;
     if(!inRange(LAST_ISO[id])) return;
     if(patientPhysio!=="all" && (cpMap[id] || "—")!==patientPhysio) return;
     if(query && p.name.toLowerCase().indexOf(query.toLowerCase())===-1) return;
