@@ -1526,10 +1526,9 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="panel" id="myTaskUnmapped" hidden>
           <div class="empty-note">No physio linked to this account — ask the owner.</div>
         </div>
-        <div class="toolbar" id="myTaskPillsBar"><div class="pills" id="myTaskPills"></div></div>
-        <div class="toolbar" id="myTaskKindBar" hidden><div class="pills" id="myTaskKindPills"></div></div>
+        <div class="toolbar" id="myTaskPillsBar"><select class="select" id="myTaskKindSelect" aria-label="Filter by type" hidden></select><div class="pills" id="myTaskPills"></div></div>
         <div class="panel" id="myTaskOpenPanel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Open tasks</h3><span class="cell-sub">Urgent rows sit at the top of this list</span></div>
+          <div class="panel-head"><h3 id="myTaskOpenHead">Open tasks</h3><span class="cell-sub" id="myTaskOpenSub">Urgent rows sit at the top of this list</span></div>
           <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
           <div id="myTaskRows"></div>
           <div class="empty-note hidden-row" id="myTaskEmpty">No pending tasks.</div>
@@ -1555,7 +1554,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
         <div class="toolbar"><div class="pills" id="teamTaskPills"></div><span class="spacer"></span><select class="select" id="teamTaskPhysioFilter" aria-label="Filter by physio or team"><option value="all">All</option></select></div>
         <div class="panel" id="teamTaskOpenPanel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Open tasks</h3><span class="cell-sub">Urgent rows sit at the top of this list</span></div>
+          <div class="panel-head"><h3 id="teamTaskOpenHead">Open tasks</h3><span class="cell-sub" id="teamTaskOpenSub">Urgent rows sit at the top of this list</span></div>
           <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Opened</span><span>Outcome</span></div>
           <div id="teamTaskRows"></div>
           <div class="empty-note hidden-row" id="teamTaskEmpty">No pending tasks.</div>
@@ -3387,9 +3386,8 @@ var adminKpiFilter = "all";
    these globals; it must NOT redeclare them with var, or the reset
    would set the global while the IIFE kept its own stale value. */
 var myTaskFilter = "open";
-/* Kind chips on the owner's My Tasks (30 Nov 2026): All / Professional /
-   Clinical — Professional is metadata.subtype professional_enquiry,
-   Clinical is the 6 physio-team task types. Owner-only; forced back to
+/* Kind filter on the owner's My Tasks (30 Nov 2026): a Type dropdown —
+   All types / Professional / Clinical. Owner-only; forced back to
    "all" for anyone else in renderMyTasks. */
 var myTaskKindFilter = "all";
 var myApptFilter = "all";
@@ -3519,9 +3517,12 @@ function renderAdmin(){
   /* Open is the home tab (30 Nov 2026): Pending + Overdue inside it,
      urgent rows pinned at the top of the same list — no separate
      Urgent panel, no duplication. Completed / Cancelled are history. */
+  /* Urgent is a tab like the others (30 Nov 2026): first, left of Open.
+     It shows only urgent open tasks in range; the Open tab is unchanged. */
   renderStatusPills("adminTaskPills", [
-    {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
+    {key:"urgent", label:"Urgent"}, {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
   ], {
+    urgent: inR.filter(function(a){ return !a.done && urgentSignals(a).length; }).length,
     open: inR.length,
     completed: doneInR.length,
     cancelled: cancInR.length
@@ -3533,6 +3534,7 @@ function renderAdmin(){
     var bottom;
     if (adminTaskFilter === "completed") bottom = doneInR;
     else if (adminTaskFilter === "cancelled") bottom = cancInR;
+    else if (adminTaskFilter === "urgent") bottom = inR.filter(function(a){ return !a.done && urgentSignals(a).length; });
     else bottom = inR;
     /* KPI / journey-strip filter intersects with the status pills:
        it narrows the same bottom list (pill counts stay the counts of
@@ -3543,8 +3545,10 @@ function renderAdmin(){
       var kpiCtx = { wkStart: s.wkStart, wkEnd: s.wkEnd, yesterdayISO: s.yesterdayISO, inR: inR, doneInR: doneInR, cancInR: cancInR };
       bottom = bottom.filter(function(a){ return adminKpiMatch(a, adminKpiFilter, kpiCtx); });
     }
-    /* Urgent rows pin to the top of the Open list (30 Nov 2026). */
-    if (adminTaskFilter === "open") bottom = sortUrgentFirst(bottom);
+    /* Urgent rows pin to the top of the Open list (30 Nov 2026) — the
+       Urgent tab's rows are all urgent by definition, so the sort is a
+       no-op there and keeps the list stable. */
+    if (adminTaskFilter === "open" || adminTaskFilter === "urgent") bottom = sortUrgentFirst(bottom);
     var bottomEmpty = (adminKpiFilter !== "all")
       ? '<div class="empty-note">No ' + (ADMIN_KPI_LABELS[adminKpiFilter] || adminKpiFilter) + ' tasks in this date range.</div>'
       : '<div class="empty-note">No ' + adminTaskFilter + ' tasks in this date range.</div>';
@@ -6486,7 +6490,7 @@ function bindMyTaskDetail(container){
 var myOpenShowN = 60;
 var myDoneShowN = 50;
 var myCancShowN = 50;
-/* Kind chips on the owner's My Tasks (30 Nov 2026): Professional is a
+/* Kind filter (Type dropdown) on the owner's My Tasks (30 Nov 2026): Professional is a
    TASK identified by metadata.subtype === "professional_enquiry" (the
    dashboard_professional_inquiries view's rule — NOT a task_type; no
    task carries that type live). Clinical is the 6 physio-team
@@ -6518,28 +6522,41 @@ function renderMyTasks(){
      urgent rows pinned at the top of the same list — no separate
      Urgent panel, no duplication. Completed / Cancelled are history. */
   if (!ACCESS.isOwner) myTaskKindFilter = "all";
+  /* Urgent is a tab like the others (30 Nov 2026): first, left of Open.
+     Its count is the urgent open tasks of the current scope, faceted by
+     the kind dropdown for the owner (Urgent + Professional shows urgent
+     open professional tasks). The Open tab is unchanged — all open tasks
+     with urgent rows pinned at the top. */
+  var urgentOpen = MY_TASKS.filter(function(a){ return urgentSignals(a).length; });
   var mtCounts = {
+    urgent: urgentOpen.filter(function(a){ return myTaskKindMatch(a); }).length,
     open: MY_TASKS.length,
     completed: MY_TASKS_DONE.length,
     cancelled: MY_TASKS_CANCELLED.length
   };
   renderStatusPills("myTaskPills", [
-    {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
+    {key:"urgent", label:"Urgent"}, {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
   ], mtCounts, myTaskFilter, function(k){ myTaskFilter = k; myOpenShowN = 60; myDoneShowN = 50; myCancShowN = 50; renderMyTasks(); });
-  /* Kind chips — owner only (30 Nov 2026): All / Professional /
-     Clinical, filtering the queue. Counts are faceted from the current
-     status tab's set. */
-  var kindBar = document.getElementById("myTaskKindBar");
-  if (kindBar) kindBar.hidden = !ACCESS.isOwner || myUnmapped();
+  /* Kind filter — owner only (30 Nov 2026): a "Type" dropdown at the
+     LEFT end of the toolbar, replacing the All / Professional /
+     Clinical chips row. "All types" is the old "All" renamed — "All"
+     read as professional + clinical together. Counts are faceted from
+     the current status tab's set (Urgent counts within the urgent open
+     set). Non-owners never see it, exactly as the chips row was. */
+  var kindSel = document.getElementById("myTaskKindSelect");
+  if (kindSel) kindSel.hidden = !ACCESS.isOwner || myUnmapped();
   if (ACCESS.isOwner){
-    var kindBase = myTaskFilter === "completed" ? MY_TASKS_DONE : (myTaskFilter === "cancelled" ? MY_TASKS_CANCELLED : MY_TASKS);
-    renderStatusPills("myTaskKindPills", [
-      {key:"all", label:"All"}, {key:"professional", label:"Professional"}, {key:"clinical", label:"Clinical"}
-    ], {
+    var kindBase = myTaskFilter === "completed" ? MY_TASKS_DONE : (myTaskFilter === "cancelled" ? MY_TASKS_CANCELLED : (myTaskFilter === "urgent" ? urgentOpen : MY_TASKS));
+    var kindCounts = {
       all: kindBase.length,
       professional: kindBase.filter(function(a){ return isProfessionalEnquiry(a); }).length,
       clinical: kindBase.filter(function(a){ return CLINICAL_TASK_TYPES.indexOf(a.type) !== -1; }).length
-    }, myTaskKindFilter, function(k){ myTaskKindFilter = k; myOpenShowN = 60; myDoneShowN = 50; myCancShowN = 50; renderMyTasks(); });
+    };
+    kindSel.innerHTML = '<option value="all"' + (myTaskKindFilter === "all" ? " selected" : "") + '>All types (' + fmtCount(kindCounts.all) + ')</option>'
+      + '<option value="professional"' + (myTaskKindFilter === "professional" ? " selected" : "") + '>Professional (' + fmtCount(kindCounts.professional) + ')</option>'
+      + '<option value="clinical"' + (myTaskKindFilter === "clinical" ? " selected" : "") + '>Clinical (' + fmtCount(kindCounts.clinical) + ')</option>';
+    kindSel.value = myTaskKindFilter;
+    kindSel.onchange = function(){ myTaskKindFilter = kindSel.value; myOpenShowN = 60; myDoneShowN = 50; myCancShowN = 50; renderMyTasks(); };
   }
   var empty = document.getElementById("myTaskEmpty");
   var openPanel = document.getElementById("myTaskOpenPanel");
@@ -6549,17 +6566,24 @@ function renderMyTasks(){
      5-minute auto-refresh re-renders this function while a detail is
      open, and before this guard it re-showed the Open/Done/Cancelled
      panels above the still-open detail. */
-  if (openPanel) openPanel.hidden = myTaskDetailOpen || myTaskFilter !== "open";
+  if (openPanel) openPanel.hidden = myTaskDetailOpen || (myTaskFilter !== "open" && myTaskFilter !== "urgent");
   if (donePanel) donePanel.hidden = myTaskDetailOpen || myTaskFilter !== "completed";
   if (cancPanel) cancPanel.hidden = myTaskDetailOpen || myTaskFilter !== "cancelled";
+  /* The Urgent tab reuses the Open panel with its own heading — the
+     list below is the same open list, filtered to urgent only. */
+  var openHead = document.getElementById("myTaskOpenHead");
+  if (openHead) openHead.textContent = myTaskFilter === "urgent" ? "Urgent tasks" : "Open tasks";
+  var openSub = document.getElementById("myTaskOpenSub");
+  if (openSub) openSub.textContent = myTaskFilter === "urgent" ? "Only urgent open tasks" : "Urgent rows sit at the top of this list";
   if (myUnmapped() || !MY_TASKS.length){
     rows.innerHTML = "";
     if (empty) empty.classList.toggle("hidden-row", myUnmapped());
   } else {
     var openIdx = [];
     MY_TASKS.forEach(function(a, i){
-      if (myTaskFilter !== "open") return;
+      if (myTaskFilter !== "open" && myTaskFilter !== "urgent") return;
       if (!myTaskKindMatch(a)) return;
+      if (myTaskFilter === "urgent" && !urgentSignals(a).length) return;
       openIdx.push(i);
     });
     /* Urgent rows pin to the top of the SAME list (30 Nov 2026) —
@@ -6567,7 +6591,7 @@ function renderMyTasks(){
     openIdx.sort(function(i, j){ return urgentFirstCmp(MY_TASKS[i], MY_TASKS[j]); });
     if (!openIdx.length){
       rows.innerHTML = "";
-      if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskKindFilter === "professional" ? "No professional tasks here." : (myTaskKindFilter === "clinical" ? "No clinical tasks here." : "No pending tasks."); }
+      if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskFilter === "urgent" ? (myTaskKindFilter === "professional" ? "No urgent professional tasks here." : (myTaskKindFilter === "clinical" ? "No urgent clinical tasks here." : "No urgent tasks.")) : (myTaskKindFilter === "professional" ? "No professional tasks here." : (myTaskKindFilter === "clinical" ? "No clinical tasks here." : "No pending tasks.")); }
     } else {
       if (empty) empty.classList.add("hidden-row");
       /* Capped at 60 with Load more (29 Nov 2026) — the Pending list
@@ -6629,10 +6653,12 @@ function renderMyTasksDone(){
    renderer (myTaskRowHTML with kind "team") and the SAME delegated
    Mark done save — no second save path. The physio dropdown filters
    by who the task sits with (ownerPendingGroup: physio via the
-   patient's most recent appointment, Admin (Monique), Omni Voice,
-   Unassigned) and composes with the status tabs; the tab counts are
+   patient's most recent appointment, Admin (Monique), Omni Voice —
+   unassigned tasks show under All; there is no Unassigned option,
+   30 Nov 2026) and composes with the status tabs; the tab counts are
    faceted from the physio-filtered set. No separate Urgent panel —
-   urgent rows carry the Urgent badge, like the My Tasks list. */
+   urgent rows carry the Urgent badge, like the My Tasks list, and an
+   Urgent tab sits first, left of Open (30 Nov 2026). */
 var teamOpenShowN = 60;
 var teamDoneShowN = 50;
 var teamCancShowN = 50;
@@ -6646,14 +6672,13 @@ function fillTeamTaskPhysioFilter(){
      so he never appears as a filter option, live list or fallback. */
   var names = (typeof TEAM_ORDER !== "undefined" && TEAM_ORDER && TEAM_ORDER.length) ? TEAM_ORDER.slice() : Object.keys(PHYSIO_FULL || {}).map(function(k){ return PHYSIO_FULL[k]; });
   names = names.filter(function(n){ return n !== "Stuart Goldfinch"; });
-  var fixed = ["all", "label:Monique", "label:Omni Voice", "unassigned"];
+  var fixed = ["all", "label:Monique", "label:Omni Voice"];
   var valid = fixed.concat(names.map(function(n){ return "physio:" + n; }));
   if (valid.indexOf(cur) === -1){ cur = "all"; teamTaskPhysio = "all"; }
   var opts = '<option value="all"' + (cur === "all" ? " selected" : "") + '>All</option>'
     + names.map(function(n){ return '<option value="physio:' + escHtml(n) + '"' + (cur === "physio:" + n ? " selected" : "") + '>' + escHtml(n) + '</option>'; }).join("")
     + '<option value="label:Monique"' + (cur === "label:Monique" ? " selected" : "") + '>Admin (Monique)</option>'
-    + '<option value="label:Omni Voice"' + (cur === "label:Omni Voice" ? " selected" : "") + '>Omni Voice</option>'
-    + '<option value="unassigned"' + (cur === "unassigned" ? " selected" : "") + '>Unassigned</option>';
+    + '<option value="label:Omni Voice"' + (cur === "label:Omni Voice" ? " selected" : "") + '>Omni Voice</option>';
   sel.innerHTML = opts;
   sel.value = cur;
   sel.onchange = function(){ teamTaskPhysio = sel.value; teamOpenShowN = 60; teamDoneShowN = 50; teamCancShowN = 50; renderTeamTasks(); };
@@ -6688,34 +6713,42 @@ function renderTeamTasks(){
   function inF(a){ return f === "all" || teamTaskGroupKey(a) === f; }
   var fOpen = TT_TASKS.filter(inF), fDone = TT_TASKS_DONE.filter(inF), fCanc = TT_TASKS_CANCELLED.filter(inF);
   var ttCounts = {
+    urgent: fOpen.filter(function(a){ return urgentSignals(a).length; }).length,
     open: fOpen.length,
     completed: fDone.length,
     cancelled: fCanc.length
   };
   renderStatusPills("teamTaskPills", [
-    {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
+    {key:"urgent", label:"Urgent"}, {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
   ], ttCounts, teamTaskFilter, function(k){ teamTaskFilter = k; teamOpenShowN = 60; teamDoneShowN = 50; teamCancShowN = 50; renderTeamTasks(); });
   var empty = document.getElementById("teamTaskEmpty");
   var openPanel = document.getElementById("teamTaskOpenPanel");
   var donePanel = document.getElementById("teamTaskDonePanel");
   var cancPanel = document.getElementById("teamTaskCancPanel");
-  if (openPanel) openPanel.hidden = teamTaskDetailOpen || teamTaskFilter !== "open";
+  if (openPanel) openPanel.hidden = teamTaskDetailOpen || (teamTaskFilter !== "open" && teamTaskFilter !== "urgent");
   if (donePanel) donePanel.hidden = teamTaskDetailOpen || teamTaskFilter !== "completed";
   if (cancPanel) cancPanel.hidden = teamTaskDetailOpen || teamTaskFilter !== "cancelled";
+  /* The Urgent tab reuses the Open panel with its own heading — the
+     list below is the same open list, filtered to urgent only. */
+  var openHead = document.getElementById("teamTaskOpenHead");
+  if (openHead) openHead.textContent = teamTaskFilter === "urgent" ? "Urgent tasks" : "Open tasks";
+  var openSub = document.getElementById("teamTaskOpenSub");
+  if (openSub) openSub.textContent = teamTaskFilter === "urgent" ? "Only urgent open tasks" : "Urgent rows sit at the top of this list";
   /* The open list keeps its ORIGINAL indexes into TT_TASKS when
      filtered, because the outcome controls and the detail view both
      look tasks up by that index — same as renderMyTasks. */
   var openIdx = [];
   TT_TASKS.forEach(function(a, i){
     if (!inF(a)) return;
-    if (teamTaskFilter !== "open") return;
+    if (teamTaskFilter !== "open" && teamTaskFilter !== "urgent") return;
+    if (teamTaskFilter === "urgent" && !urgentSignals(a).length) return;
     openIdx.push(i);
   });
   /* Urgent rows pin to the top of the SAME list (30 Nov 2026). */
   openIdx.sort(function(i, j){ return urgentFirstCmp(TT_TASKS[i], TT_TASKS[j]); });
   if (!openIdx.length){
     rows.innerHTML = "";
-    if (empty){ empty.classList.remove("hidden-row"); empty.textContent = "No pending tasks."; }
+    if (empty){ empty.classList.remove("hidden-row"); empty.textContent = teamTaskFilter === "urgent" ? "No urgent tasks." : "No pending tasks."; }
   } else {
     if (empty) empty.classList.add("hidden-row");
     var openShown = Math.min(teamOpenShowN, openIdx.length);
