@@ -3387,7 +3387,7 @@ var adminKpiFilter = "all";
    would set the global while the IIFE kept its own stale value. */
 var myTaskFilter = "open";
 /* Kind filter on the owner's My Tasks (30 Nov 2026): a Type dropdown —
-   All types / Professional / Clinical. Owner-only; forced back to
+   All tasks / Professional / Clinical. Owner-only; forced back to
    "all" for anyone else in renderMyTasks. */
 var myTaskKindFilter = "all";
 var myApptFilter = "all";
@@ -6514,10 +6514,12 @@ function renderMyTasks(){
   /* Status chips — counts from the scoped lists. For the owner that
      scope is now his own queue only (30 Nov 2026: passed to Stuart,
      complaints, refunds — the decision-queue definition); the rest of
-     the clinic queue lives on Team Tasks. All covers open + completed
-     + cancelled, and Overdue uses the same SLA rule. The open list keeps
-     its ORIGINAL indexes when filtered, because the outcome controls
-     and the detail view both look tasks up by that index. */
+     the clinic queue lives on Team Tasks. For the owner the counts are
+     ALSO faceted by the Type dropdown (30 Nov 2026) — the pills follow
+     the kind filter, so Professional + Completed (0) means no completed
+     professional tasks, not a bug. The open list keeps its ORIGINAL
+     indexes when filtered, because the outcome controls and the detail
+     view both look tasks up by that index. */
   /* Open is the home tab (30 Nov 2026): Pending + Overdue inside it,
      urgent rows pinned at the top of the same list — no separate
      Urgent panel, no duplication. Completed / Cancelled are history. */
@@ -6530,17 +6532,19 @@ function renderMyTasks(){
   var urgentOpen = MY_TASKS.filter(function(a){ return urgentSignals(a).length; });
   var mtCounts = {
     urgent: urgentOpen.filter(function(a){ return myTaskKindMatch(a); }).length,
-    open: MY_TASKS.length,
-    completed: MY_TASKS_DONE.length,
-    cancelled: MY_TASKS_CANCELLED.length
+    open: MY_TASKS.filter(function(a){ return myTaskKindMatch(a); }).length,
+    completed: MY_TASKS_DONE.filter(function(a){ return myTaskKindMatch(a); }).length,
+    cancelled: MY_TASKS_CANCELLED.filter(function(a){ return myTaskKindMatch(a); }).length
   };
   renderStatusPills("myTaskPills", [
     {key:"urgent", label:"Urgent"}, {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
   ], mtCounts, myTaskFilter, function(k){ myTaskFilter = k; myOpenShowN = 60; myDoneShowN = 50; myCancShowN = 50; renderMyTasks(); });
   /* Kind filter — owner only (30 Nov 2026): a "Type" dropdown at the
      LEFT end of the toolbar, replacing the All / Professional /
-     Clinical chips row. "All types" is the old "All" renamed — "All"
-     read as professional + clinical together. Counts are faceted from
+     Clinical chips row. "All tasks" is the old first-option label
+     renamed (30 Nov 2026) — the old wording read as professional +
+     clinical together; the option means every task in the queue
+     whatever its kind. Counts are faceted from
      the current status tab's set (Urgent counts within the urgent open
      set). Non-owners never see it, exactly as the chips row was. */
   var kindSel = document.getElementById("myTaskKindSelect");
@@ -6552,7 +6556,7 @@ function renderMyTasks(){
       professional: kindBase.filter(function(a){ return isProfessionalEnquiry(a); }).length,
       clinical: kindBase.filter(function(a){ return CLINICAL_TASK_TYPES.indexOf(a.type) !== -1; }).length
     };
-    kindSel.innerHTML = '<option value="all"' + (myTaskKindFilter === "all" ? " selected" : "") + '>All types (' + fmtCount(kindCounts.all) + ')</option>'
+    kindSel.innerHTML = '<option value="all"' + (myTaskKindFilter === "all" ? " selected" : "") + '>All tasks (' + fmtCount(kindCounts.all) + ')</option>'
       + '<option value="professional"' + (myTaskKindFilter === "professional" ? " selected" : "") + '>Professional (' + fmtCount(kindCounts.professional) + ')</option>'
       + '<option value="clinical"' + (myTaskKindFilter === "clinical" ? " selected" : "") + '>Clinical (' + fmtCount(kindCounts.clinical) + ')</option>';
     kindSel.value = myTaskKindFilter;
