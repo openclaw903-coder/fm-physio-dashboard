@@ -479,6 +479,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 
 /* Team & Performance */
 .perf-grid{grid-template-columns:1.2fr .52fr .48fr .52fr .62fr .58fr .92fr .68fr .72fr .62fr .78fr;font-size:13px}
+.perf-grid-9{grid-template-columns:1.2fr .52fr .48fr .52fr .62fr .58fr .92fr .68fr .72fr;font-size:13px}
 .perf-grid .cell-main{font-size:13.5px}
 /* Progress month chart — pure CSS bars, one distinct colour per metric */
 .prog-bar-row{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;margin:12px 0}
@@ -530,7 +531,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .nd{color:var(--muted);font-size:12px;font-weight:700}
 .team-counts{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2);margin-top:2px}
 .team-counts b{color:var(--ink)}
-@media (max-width:860px){.perf-grid{grid-template-columns:1fr !important}}
+@media (max-width:860px){.perf-grid,.perf-grid-9{grid-template-columns:1fr !important}}
 
 .kpi-link{cursor:pointer;text-align:left;font:inherit;width:100%;color:var(--ink)}
 .kpi-link:hover{border-color:var(--teal)}
@@ -1186,7 +1187,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <span class="cell-sub" id="perfNote"></span>
         </div>
         <div class="list-card">
-          <div class="list-head perf-grid">
+          <div class="list-head perf-grid" id="perfHead">
             <span>Physio</span><span>Booked</span><span>New</span><span>Cancels</span><span>No-shows</span><span>Rebook rate</span><span>Complaints / Refunds</span><span>Tasks overdue</span><span>Unprocessed</span><span>Packages</span><span>Revenue</span>
           </div>
           <div id="perfList"></div>
@@ -1278,7 +1279,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head">
           <div><h2>Discharged Patients</h2></div>
         </div>
-        <div class="off-banner"><b>Discharge engine is OFF in n8n</b> — sequences not running; this list is from historical data.</div>
+        <div class="off-banner" id="dcOffBanner"><b>Discharge engine is OFF in n8n</b> — sequences not running; this list is from historical data.</div>
         <div class="kpis kpis-3">
           <div class="kpi"><div class="k-label">Booked again after discharge</div><div class="k-value num" id="dcBooked">—</div><div class="k-sub" id="dcBookedSub">reactivated patients listed below</div></div>
           <div class="kpi"><div class="k-label">With open tasks</div><div class="k-value num" id="dcTasks">—</div></div>
@@ -1599,7 +1600,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head"><div><h2>Users &amp; Access</h2><p>Invite users, choose exactly which pages each one can see, deactivate or delete accounts. Only the owner can use this page.</p></div></div>
         <div class="panel" style="margin-bottom:22px">
           <h3>Invite a user</h3>
-          <p class="nb-note">They receive an email invite, set their own password from the link, and can only see the pages you tick. No pages are ticked by default. Choose Physio first if this login is for a physio — the physio is picked once here and their My Work pages are ticked for you. Choose Admin for the clinic admin — the operational pages are ticked for you (Admin Today is the admin's work queue and shows only to the admin). If the admin is also a physio, pick them under “Also a physio?” to add their My Work pages. My Work pages are ticked automatically from the physio picked — they can’t be ticked by hand.</p>
+          <p class="nb-note">They set their own password from the email invite and see only the pages you tick. Choose Physio or Admin first — the pages are ticked for you.</p>
           <form id="inviteForm">
             <div class="field"><label>User type</label><div class="invite-type-row">
               <label class="type-opt"><input type="radio" name="invite-type" value="physio" /> Physio</label>
@@ -2264,6 +2265,7 @@ function openMyApptDetail(apptId){
   det.innerHTML = '<button class="btn" id="myApptDetailBack" style="margin-bottom:16px">← Back to My Appointments</button><div class="panel"><h3>Appointment detail</h3>' + rows + '</div>';
   det.hidden = false;
   document.getElementById("myApptDetailBack").addEventListener("click", closeMyApptDetail);
+  saveDetailScroll();
   window.scrollTo({top:0});
 }
 /* NOTE: myUnmapped() is defined inside the live-data IIFE below, so this
@@ -2272,7 +2274,7 @@ function openMyApptDetail(apptId){
 function closeMyApptDetail(){
   var det = document.getElementById("myApptDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
   var card = document.getElementById("myApptCard"); if (card) card.hidden = !ACCESS.isOwner && ACCESS.practitionerId == null;
-  window.scrollTo({top:0});
+  restoreDetailScroll();
 }
 /* Appointments page detail — opened from a row on the Appointments list
    (29 Nov 2026). Same row set as My Appointments (openMyApptDetail),
@@ -2360,10 +2362,12 @@ function openApptDetail(apptId){
   det.hidden = false;
   document.getElementById("apptDetailBack").addEventListener("click", closeApptDetail);
   bindPatientClicks(det);
+  saveDetailScroll();
   window.scrollTo({top:0});
 }
 function closeApptDetail(){
   var det = document.getElementById("apptDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
+  restoreDetailScroll();
 }
 /* AI Agents booked-patients full view — opened from a card's
    "Booked patients (N)" button. Same in-page detail pattern as
@@ -2417,6 +2421,7 @@ function openAiBookedDetail(key){
   AI_BOOKED_SHOW_N = 20;
   renderAiBookedDetail(key);
   det.hidden = false;
+  saveDetailScroll();
   /* The detail sits BELOW the KPI cards, so scrollTo top leaves it
      below the fold (29 Nov 2026: click showed only a sliver of the
      Back button — same class as the My Patients panel bug). Scroll
@@ -2427,7 +2432,7 @@ function closeAiBookedDetail(){
   window.AI_BOOKED_OPEN = null;
   var det = document.getElementById("aiBookedDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
   var grid = document.getElementById("aiAgentGrid"); if (grid) grid.hidden = false;
-  window.scrollTo({top:0});
+  restoreDetailScroll();
 }
 /* My Tasks detail — reuses the patient-file task detail rows. Reads
    only MY_TASKS / MY_TASKS_DONE / MY_TASKS_CANCELLED (the scoped lists
@@ -2465,6 +2470,7 @@ function openMyTaskDetail(taskId){
   det.hidden = false;
   if (panel) bindDetailOutcome(det, a);
   document.getElementById("myTaskDetailBack").addEventListener("click", closeMyTaskDetail);
+  saveDetailScroll();
   window.scrollTo({top:0});
 }
 function closeMyTaskDetail(){
@@ -2476,7 +2482,7 @@ function closeMyTaskDetail(){
      is published on window by the live-data script; the guard keeps
      this safe before it loads. */
   if (typeof renderMyTasks === "function"){ try { renderMyTasks(); } catch(e){} }
-  window.scrollTo({top:0});
+  restoreDetailScroll();
 }
 
 /* Team Tasks detail — mirrors openMyTaskDetail exactly (30 Nov 2026):
@@ -2505,6 +2511,7 @@ function openTeamTaskDetail(taskId){
   det.hidden = false;
   if (panel) bindDetailOutcome(det, a);
   document.getElementById("teamTaskDetailBack").addEventListener("click", closeTeamTaskDetail);
+  saveDetailScroll();
   window.scrollTo({top:0});
 }
 function closeTeamTaskDetail(){
@@ -2514,7 +2521,7 @@ function closeTeamTaskDetail(){
      closeMyTaskDetail — renderTeamTasks is published on window by the
      live-data script; the guard keeps this safe before it loads. */
   if (typeof renderTeamTasks === "function"){ try { renderTeamTasks(); } catch(e){} }
-  window.scrollTo({top:0});
+  restoreDetailScroll();
 }
 
 /* ================= PATIENT PROFILE ================= */
@@ -3786,12 +3793,13 @@ function openAdminTaskDetail(taskId){
   var sec = document.getElementById("page-admin-today"); if (sec) sec.classList.add("detail-open");
   if (panel) bindDetailOutcome(det, a);
   document.getElementById("adminTaskDetailBack").addEventListener("click", closeAdminTaskDetail);
+  saveDetailScroll();
   window.scrollTo({top:0});
 }
 function closeAdminTaskDetail(){
   var det = document.getElementById("adminTaskDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
   var sec = document.getElementById("page-admin-today"); if (sec) sec.classList.remove("detail-open");
-  window.scrollTo({top:0});
+  restoreDetailScroll();
 }
 
 /* ================= OWNER OVERVIEW — decision queue + pending by person =================
@@ -3962,6 +3970,7 @@ function openOwnerPendingDrill(key){
   OO_DRILL_KEY = key; OO_TASK_ID = null; OO_DRILL_SHOW_N = 20;
   var sec = document.getElementById("page-owner-overview"); if (sec) sec.classList.add("detail-open");
   renderOoDrill(key);
+  saveDetailScroll();
   window.scrollTo({top:0});
 }
 function renderOoDrill(key){
@@ -3997,6 +4006,7 @@ function openOwnerTaskDetail(taskId){
   OO_TASK_ID = a.id;
   var sec = document.getElementById("page-owner-overview"); if (sec) sec.classList.add("detail-open");
   renderOoTaskDetail(a);
+  saveDetailScroll();
   window.scrollTo({top:0});
 }
 function renderOoTaskDetail(a){
@@ -4016,7 +4026,7 @@ function renderOoTaskDetail(a){
   det.hidden = false;
   var bb = document.getElementById("ooDetailBack");
   if (bb) bb.addEventListener("click", function(){
-    if (OO_DRILL_KEY != null){ OO_TASK_ID = null; renderOoDrill(OO_DRILL_KEY); }
+    if (OO_DRILL_KEY != null){ OO_TASK_ID = null; renderOoDrill(OO_DRILL_KEY); restoreDetailScroll(); }
     else closeOwnerDetails();
   });
   /* Outcome sync — same shape as bindActionRows: the picker's value
@@ -4030,6 +4040,7 @@ function closeOwnerDetails(){
   OO_TASK_ID = null; OO_DRILL_KEY = null; OO_DRILL_SHOW_N = 20;
   var det = document.getElementById("ooDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
   var sec = document.getElementById("page-owner-overview"); if (sec) sec.classList.remove("detail-open");
+  restoreDetailScroll();
 }
 /* Delegated owner-panel clicks — one listener on document, so it
    survives every re-render of the panels (same pattern as the
@@ -4446,7 +4457,10 @@ function renderEnquiries(){
   renderNotBooked(tabbed);
   if(enqSrc) renderEnqLevel2();
 }
-var enqScroll1 = 0;
+/* Level-2 scroll restore (1 Dec 2026) uses the shared
+   saveDetailScroll / restoreDetailScroll helpers now — the old
+   per-page scroll variable did the same job; one mechanism for
+   every detail close. */
 /* Table-row click on "Enquiries by source" (29 Nov 2026): the row
    itself toggles the source filter on Level 1 (click again clears
    it); the chevron still drills down to Level 2. Google ads and
@@ -4458,7 +4472,7 @@ function enqSrcRowClick(key){
   renderEnquiries();
 }
 function openEnqSource(key){
-  enqScroll1 = window.scrollY || window.pageYOffset || 0;
+  saveDetailScroll();
   enqSrc = key;
   enqL2NbShowN = 60; enqL2BkShowN = 60;
   document.getElementById("enqLevel1").style.display = "none";
@@ -4471,7 +4485,7 @@ function closeEnqSource(){
   document.getElementById("enqLevel2").hidden = true;
   document.getElementById("enqLevel1").style.display = "";
   renderEnquiries();
-  window.scrollTo({top:enqScroll1});
+  restoreDetailScroll();
 }
 document.getElementById("enqBack").addEventListener("click", closeEnqSource);
 document.querySelectorAll("#enqTabs .pill").forEach(function(btn){
@@ -4708,11 +4722,33 @@ function bindCxSeqCells(container){
     b.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openCxSeqDetail(parseInt(b.getAttribute("data-cx-idx"), 10)); } });
   });
 }
+/* Detail scroll restore (1 Dec 2026): opening a detail scrolls the page
+   (to the detail, or to the top), so Back must return the user to where
+   they were instead of dropping them at the top of a long list. Save
+   window.scrollY on open; restore it on close after the re-render, a
+   frame later so the layout is back first. Cleared after each restore,
+   so a stray close never scrolls anywhere. */
+var DETAIL_SCROLL_Y = null;
+function saveDetailScroll(){
+  try { DETAIL_SCROLL_Y = (typeof window !== "undefined" && window) ? (window.scrollY || window.pageYOffset || 0) : 0; }
+  catch(e){ DETAIL_SCROLL_Y = 0; }
+}
+function restoreDetailScroll(){
+  if (DETAIL_SCROLL_Y == null) return;
+  var y = DETAIL_SCROLL_Y; DETAIL_SCROLL_Y = null;
+  var go = function(){ try { window.scrollTo({top: y}); } catch(e){} };
+  try {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(function(){ requestAnimationFrame(go); });
+    else if (typeof setTimeout === "function") setTimeout(go, 0);
+    else go();
+  } catch(e){ try { go(); } catch(e2){} }
+}
 function openCxSeqDetail(idx){
   var r = CX_SHOWN[idx];
   if (!r || r.seqState !== "ok") return;
   var det = document.getElementById("cxDetail"), lists = document.getElementById("cxLists");
   if (!det || !lists) return;
+  saveDetailScroll();
   cxDetailOpen = true;
   var p = enqPatient(r.pid);
   var evs = r.seqEvents || [];
@@ -4739,6 +4775,7 @@ function closeCxSeqDetail(){
   if (det) det.hidden = true;
   if (lists) lists.hidden = false;
   renderCancellations();
+  restoreDetailScroll();
 }
 
 /* ================= COMPLAINTS & REFUNDS ================= */
@@ -4863,6 +4900,7 @@ function openComplaintDetail(taskId){
   var lists = document.getElementById("crLists");
   var det = document.getElementById("crDetail");
   if (!det) return;
+  saveDetailScroll();
   if (lists) lists.hidden = true;
   crDetailOpen = true;
   var md = a.metadata || {};
@@ -4894,7 +4932,7 @@ function closeComplaintDetail(){
   var lists = document.getElementById("crLists"); if (lists) lists.hidden = false;
   crDetailOpen = false;
   if (typeof renderComplaints === "function"){ try { renderComplaints(); } catch(e){} }
-  window.scrollTo({top:0});
+  restoreDetailScroll();
 }
 
 /* ================= DISCHARGED PATIENTS ================= */
@@ -4905,6 +4943,24 @@ function closeComplaintDetail(){
    ones — the "Booked again" KPI counts the reactivated subset. */
 var DC_ROWS = [];
 var DC_SEQ_VALUE = "—", DC_SEQ_SUB = "—", DC_BOOKED_SUB = "", DC_FOOT = "";
+/* Discharge engine live? (1 Dec 2026) — the OFF banner is data-driven,
+   never hardcoded-visible: hide it when live discharge activity exists
+   (any sequence_definition enabled, a non-QA DISCHARGE_RETRY instance,
+   or journey discharged_completed > 0). The one QA instance (contact
+   48, "FM Discharge Clock QA") alone never hides it. DC_LIVE is
+   published by applyLiveData next to DC_ROWS; renderDischarged toggles
+   the banner from it on every render. */
+var DC_LIVE = false;
+function dcIsLive(seqDefs, dcSeq, dischargedCompleted){
+  var defs = seqDefs || [], seq = dcSeq || [];
+  var i;
+  for (i = 0; i < defs.length; i++){ if (defs[i] && defs[i].enabled) return true; }
+  for (i = 0; i < seq.length; i++){
+    var c = seq[i] && seq[i].contact_id;
+    if (c != null && String(c) !== "48") return true;
+  }
+  return (Number(dischargedCompleted) || 0) > 0;
+}
 /* Journey-metrics rows (vw_journey_metrics_plus) — set by applyLiveData.
    renderPayments reads this global: the live-data script's LIVE object is
    private to that script, so reading LIVE.lists.journey from a page
@@ -4914,6 +4970,11 @@ var JOURNEY_ROWS = null;
 
 function renderDischarged(){
   var el = document.getElementById("dcList"); if(!el) return;
+  /* OFF banner follows the live data (1 Dec 2026): hidden as soon as
+     the engine shows real activity, visible only while the data is
+     purely historical / QA. DC_LIVE is published by applyLiveData. */
+  var offB = document.getElementById("dcOffBanner");
+  if (offB) offB.hidden = !!DC_LIVE;
   var rows = DC_ROWS.filter(function(r){ return inRange(r.rebookISO); });
   document.getElementById("dcBooked").textContent = rows.filter(function(r){ return r.rebooked; }).length;
   document.getElementById("dcTasks").textContent = rows.filter(function(r){ return r.tasks.length; }).length;
@@ -5271,6 +5332,17 @@ function renderPerformance(){
   var M = PERF_MONTHS[PERF_MONTH];
   var note = document.getElementById("perfNote");
   if(note) note.textContent = M.label;
+  /* Packages + Revenue are owner-only (1 Dec 2026): the admin CAN open
+     Performance, but package figures stay hidden — the grid drops back
+     to 9 columns and the two header cells hide, so there is no "—" and
+     no fake 0 for a non-owner. The owner sees the full 11 columns. */
+  var showPkg = !!(typeof ACCESS !== "undefined" && ACCESS && ACCESS.isOwner);
+  var head = document.getElementById("perfHead");
+  if (head){
+    head.className = "list-head " + (showPkg ? "perf-grid" : "perf-grid-9");
+    var spans = head.children;
+    if (spans && spans.length >= 11){ spans[9].style.display = showPkg ? "" : "none"; spans[10].style.display = showPkg ? "" : "none"; }
+  }
   /* Stuart takes no appointments now (1 Dec 2026), so his row is
      skipped here only — TEAM_ORDER / PHYSIO_FULL keep him, as they
      are used elsewhere and were deliberately kept. */
@@ -5283,7 +5355,7 @@ function renderPerformance(){
        honest ("—" / "No data yet") instead of a fake 0. A real 0
        renders as 0 / £0. */
     var pkgOk = (typeof PKG_SUMMARY !== "undefined" && PKG_SUMMARY) != null;
-    return '<div class="list-row clickable perf-grid" data-physio="'+full+'" role="button" tabindex="0" title="Open '+full+'\u2019s file">'
+    return '<div class="list-row clickable ' + (showPkg ? "perf-grid" : "perf-grid-9") + '" data-physio="'+full+'" role="button" tabindex="0" title="Open '+full+'\u2019s file">'
       + '<div class="cell-main">'+full+'</div>'
       + '<div class="num" style="font-weight:800">'+r.b+'</div>'
       + '<div class="num">'+r.n+'</div>'
@@ -5293,8 +5365,11 @@ function renderPerformance(){
       + '<div class="num">'+r.cr+'</div>'
       + '<div class="num">'+r.od+'</div>'
       + '<div class="num">'+c.pending+'</div>'
-      + '<div class="num" style="font-weight:700">' + (pkgOk ? fmtNum(r.pkg || 0) : "—") + '</div>'
-      + (pkgOk ? '<div class="num">' + fmtGBP(r.pkgVal || 0) + '</div>' : '<div class="nd">No data yet</div>') + '</div>';
+      + (showPkg
+        ? '<div class="num" style="font-weight:700">' + (pkgOk ? fmtNum(r.pkg || 0) : "—") + '</div>'
+          + (pkgOk ? '<div class="num">' + fmtGBP(r.pkgVal || 0) + '</div>' : '<div class="nd">No data yet</div>')
+        : '')
+      + '</div>';
   }).join("");
   bindPhysioClicks(wrap);
 }
@@ -5565,17 +5640,19 @@ function renderAiCosts(){
      honest "Add keys in Supabase", never a fake zero. Inbound Chat minutes
      are "—": Vapi chats carry no duration field, so there is nothing to
      measure — the function says so in providers.vapi.chat_minutes_note.
-     Outbound is split into Discharge + Meta (1 Dec 2026), but the cost
-     split is NOT available: the ai-costs response returns only the
-     aggregated agents.out (the function groups by agent_id internally
-     and never exposes it), so the combined figure is shown exactly
-     once, on the Discharge card, clearly labelled — and the Meta card
-     carries no cost figure at all. A function change returning the
-     per-agent aggregates would unlock the split; none is deployed. */
+     Outbound is split into Discharge + Meta (1 Dec 2026): when the
+     ai-costs response carries agents.out_discharge / agents.out_meta,
+     each card shows its OWN calls/minutes/cost. When the split is absent
+     (the function predates it — not yet redeployed), the old behaviour
+     stands: the combined agents.out figure shows exactly once, on the
+     Discharge card, clearly labelled, and the Meta card carries no cost
+     figure at all. The Overview card below keeps the combined "out"
+     row — it is never split. */
+  var hasOutSplit = !!(d && d.agents && d.agents.out_discharge && d.agents.out_meta);
   var cells = [
     { v: "aiInCost", l: "aiInCostLab", key: "in", need: "retell" },
-    { v: "aiOutDisCost", l: "aiOutDisCostLab", key: "out", need: "retell", combined: true },
-    { v: "aiOutMetaCost", l: "aiOutMetaCostLab", key: "out", need: "retell", combinedNote: true },
+    { v: "aiOutDisCost", l: "aiOutDisCostLab", key: hasOutSplit ? "out_discharge" : "out", need: "retell", combined: !hasOutSplit },
+    { v: "aiOutMetaCost", l: "aiOutMetaCostLab", key: hasOutSplit ? "out_meta" : "out", need: "retell", combinedNote: !hasOutSplit },
     { v: "aiChatCost", l: "aiChatCostLab", key: "chat", need: "vapi" }
   ];
   cells.forEach(function(c){
@@ -6526,7 +6603,7 @@ function fetchAll(){
        Both resolve to null on failure (no id column, so fetchViewRows
        with no ordering); the Team panel + Owner Overview KPI keep
        "No package data yet" instead of breaking. */
-    gated(["owner-overview","progress","performance"], function(){ return fetchViewRows("dashboard_package_sales_summary","physio,sale_month,packages_sold,total_value_gbp",null).then(function(d){ lists.pkgSummary = d; }); }, function(d){ lists.pkgSummary = null; }),
+    gated(["owner-overview","progress"], function(){ return fetchViewRows("dashboard_package_sales_summary","physio,sale_month,packages_sold,total_value_gbp",null).then(function(d){ lists.pkgSummary = d; }); }, function(d){ lists.pkgSummary = null; }),
     gated(["progress"], function(){ return fetchViewRows("vw_package_pipeline_health","*",null).then(function(d){ lists.pkgHealth = d; }); }, function(d){ lists.pkgHealth = null; }),
     /* Per-patient package sales (30 Nov 2026) — the raw package_sales
        table, for the Patients page Package column (matched on
@@ -7794,6 +7871,11 @@ function applyLiveData(data){
   DC_FOOT = "Reactivation events: " + fmtNum(dcJm.reactivation_sequence || 0)
     + " · Discharged completed: " + fmtNum(dcJm.discharged_completed || 0)
     + " · Dropped: " + fmtNum(dcJm.discharged_dropped || 0) + " (journey metrics, all time)";
+  /* Discharge OFF banner (1 Dec 2026): live activity hides it — any
+     sequence_definition enabled, a non-QA DISCHARGE_RETRY instance,
+     or journey discharged_completed > 0. The QA instance (contact 48)
+     alone never hides it; see dcIsLive (script 2). */
+  DC_LIVE = dcIsLive(lists.seqDefs, dcSeq, dcJm.discharged_completed || 0);
 
   /* Per-physio monthly "New" (first appointment with that physio),
      rebook rate (cancelled + missed with a contact, rebooked = later
@@ -8996,7 +9078,6 @@ function renderUsersList(users){
       var ownerMissed = ALL_PAGE_KEYS.filter(function(k){ return !canAccessPage(k); }).map(function(k){ var d = null; PAGE_DEFS.forEach(function(p){ if (p.key === k) d = p; }); return d ? d.label : k; });
       return '<div class="user-card owner-card" data-user-idx="' + idx + '" data-user-id="' + esc(String(uid)) + '" data-user-state="' + (isActive ? "1" : "0") + '">'
         + head
-        + '<p class="uc-pages-line">Can see ' + ownerSeen.length + ' of ' + ALL_PAGE_KEYS.length + ' pages — everything except ' + ownerMissed.join(", ") + '. The owner always has these pages and cannot be deactivated or deleted.</p>'
         + '</div>';
     }
     var actions = '<div class="user-actions">'
