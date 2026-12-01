@@ -478,7 +478,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 @media (max-width:860px){.cx-grid,.cr-grid,.dc-grid{grid-template-columns:1fr !important}}
 
 /* Team & Performance */
-.perf-grid{grid-template-columns:1.2fr .52fr .48fr .52fr .62fr .58fr .92fr .68fr .72fr .78fr;font-size:13px}
+.perf-grid{grid-template-columns:1.2fr .52fr .48fr .52fr .62fr .58fr .92fr .68fr .72fr .62fr .78fr;font-size:13px}
 .perf-grid .cell-main{font-size:13.5px}
 /* Progress month chart — pure CSS bars, one distinct colour per metric */
 .prog-bar-row{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;margin:12px 0}
@@ -662,13 +662,20 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
 .uc-added{font-size:12.5px;color:var(--muted);margin-top:2px}
 .user-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .invite-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.invite-type-row{display:flex;gap:18px;align-items:center;padding:2px 0}
-.type-opt{display:inline-flex;gap:6px;align-items:center;font-weight:600;cursor:pointer;padding:6px 12px;border:1px solid transparent;border-radius:10px}
+.invite-type-row{display:flex;gap:32px;align-items:center;padding:2px 0}
+.type-opt{display:inline-flex;gap:6px;align-items:center;font-weight:600;cursor:pointer;padding:3px 20px;border:1px solid transparent;border-radius:10px}
 .type-opt input{width:18px;height:18px;accent-color:var(--teal-deep);flex:none;cursor:pointer}
 .type-opt.selected{background:var(--teal-soft);border:2px solid var(--teal-deep);color:var(--ink);font-weight:800}
 @media (max-width:640px){.invite-grid{grid-template-columns:1fr}}
 .btn.confirm{background:var(--amber-bg);border-color:var(--amber-dot);color:var(--amber)}
 .user-card.owner-card{background:var(--surface-3)}
+/* Users page — staff cards collapse (1 Dec 2026): the toggle row shows
+   ONLY name + role + email; the full card lives in the body below it. */
+.user-card-toggle{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font-family:inherit}
+.user-card-toggle .uc-name{font-weight:800;font-size:15.5px;flex:none}
+.user-card-toggle .uc-email{font-size:13px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-card-toggle .uc-toggle-chev{color:var(--muted);flex:none}
+.user-card-body[hidden]{display:none}
 .uc-pages-line{font-size:13px;color:var(--muted);margin-top:3px}
 .page-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .page-tools .pt-label{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-right:2px}
@@ -809,9 +816,9 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <button class="nav-item" data-page="complaints"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4"/><path d="M4 4h13l-2.5 4L17 12H4"/></svg>Complaints &amp; Refunds</button>
         <button class="nav-item" data-page="dnc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="m2 2 20 20"/></svg>Do Not Call<span class="nav-badge" id="liveBadgeDnc">—</span></button>
         <button class="nav-item" data-page="discharged"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>Discharged Patients</button>
-        <button class="nav-item" data-page="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team &amp; Packages</button>
         <button class="nav-item" data-page="performance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Physio Performance</button>
         <button class="nav-item" data-page="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</button>
+        <button class="nav-item" data-page="waiting-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Waiting List</button>
       </div>
 
       <div class="nav-group">
@@ -926,13 +933,19 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">DNAs</div><div class="k-value num" id="kpiDna">—</div><div class="k-sub" id="kpiDnaSub">All time</div></button>
         </div>
 
+        <div class="kpis kpis-3" id="ovPayStrip" style="margin-bottom:22px" aria-label="Deposits">
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Deposits paid</div><div class="k-value num" id="ovPayPaid">—</div><div class="k-sub">All time</div></button>
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Deposits pending</div><div class="k-value num" id="ovPayPend">—</div><div class="k-sub">All time</div></button>
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Slots released</div><div class="k-value num" id="ovPaySlots">—</div><div class="k-sub">All time</div></button>
+        </div>
+
         <div class="oc-grid">
           <div class="panel">
             <div class="panel-head"><h3>Live Today</h3><button class="link-btn" data-goto="admin-today">Admin Today →</button></div>
             <div class="rows">
               <div class="row-item" data-goto="admin-today"><div class="row-main"><div class="row-title">Due today</div><div class="row-sub">Admin actions due today</div></div><div class="row-side"><div class="t num" id="ovDueToday">—</div></div></div>
               <div class="row-item" data-goto="unprocessed"><div class="row-main"><div class="row-title">Unprocessed appointments</div><div class="row-sub">Pending appointments</div></div><div class="row-side"><div class="t num" id="ovUnproc">—</div></div></div>
-              <div class="row-item" data-goto="team"><div class="row-main"><div class="row-title">Waiting on physios</div><div class="row-sub" id="ovWaitingSub">Open tasks linked to a physio</div></div><div class="row-side"><div class="t num" id="ovWaiting">—</div></div></div>
+              <div class="row-item" data-goto="team-tasks"><div class="row-main"><div class="row-title">Waiting on physios</div><div class="row-sub" id="ovWaitingSub">Open tasks linked to a physio</div></div><div class="row-side"><div class="t num" id="ovWaiting">—</div></div></div>
             </div>
           </div>
 
@@ -988,14 +1001,14 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="kpis">
           <button class="kpi kpi-link" data-goto="team-tasks"><div class="k-label">Overdue from yesterday</div><div class="k-value num alert" id="ooOverdue">—</div><div class="k-sub">Tasks past due</div></button>
           <button class="kpi kpi-link" data-goto="team-tasks"><div class="k-label">Actions due today</div><div class="k-value num" id="ooDueToday">—</div><div class="k-sub">Admin actions due today</div></button>
-          <button class="kpi kpi-link" data-goto="team"><div class="k-label">Waiting on physios</div><div class="k-value num" id="ooWaiting">—</div><div class="k-sub" id="ooWaitingSub">Open tasks linked to a physio</div></button>
+          <button class="kpi kpi-link" data-goto="team-tasks"><div class="k-label">Waiting on physios</div><div class="k-value num" id="ooWaiting">—</div><div class="k-sub" id="ooWaitingSub">Open tasks linked to a physio</div></button>
           <button class="kpi kpi-link" data-goto="unprocessed"><div class="k-label">Unprocessed appointments</div><div class="k-value num" id="ooUnproc">—</div><div class="k-sub">Appointments pending</div></button>
           <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Complaints</div><div class="k-value num" id="ooCompRef">—</div><div class="k-sub">All time</div></button>
           <button class="kpi kpi-link" data-goto="patients" data-goto-anchor="referralsPanel"><div class="k-label">Referrals to check</div><div class="k-value num" id="ooRefCount">0</div><div class="k-sub" id="ooRefSub">From Supabase</div></button>
-          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Revenue</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
+          <button class="kpi kpi-link" data-goto="progress"><div class="k-label">Package revenue</div><div class="k-value nodata" id="ooRev">No data yet</div><div class="k-sub" id="ooRevSub">No package data yet</div></button>
           <button class="kpi kpi-link" data-goto="enquiries"><div class="k-label">New patients</div><div class="k-value num" id="ooNewPatients">—</div><div class="k-sub" id="ooNewPatientsSub">New contacts</div></button>
-          <button class="kpi kpi-link" data-goto="team"><div class="k-label">Packages sold</div><div class="k-value nodata" id="ooPkgSold">No data yet</div><div class="k-sub" id="ooPkgSoldSub">No package data yet</div></button>
-          <button class="kpi kpi-link" data-goto="team"><div class="k-label">New patient to package conversion</div><div class="k-value nodata">No data yet</div><div class="k-sub">No package data yet</div></button>
+          <button class="kpi kpi-link" data-goto="progress"><div class="k-label">Packages sold</div><div class="k-value nodata" id="ooPkgSold">No data yet</div><div class="k-sub" id="ooPkgSoldSub">No package data yet</div></button>
+          <button class="kpi kpi-link" data-goto="progress"><div class="k-label">New patient to package conversion</div><div class="k-value nodata">No data yet</div><div class="k-sub">No package data yet</div></button>
           <button class="kpi kpi-link" data-goto="progress"><div class="k-label">Attended appointments</div><div class="k-value num" id="ooAttended">—</div><div class="k-sub" id="ooAttendedSub"></div></button>
           <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">Rebook rate</div><div class="k-value num" id="ooRebookRate">—</div><div class="k-sub" id="ooRebookRateSub">—</div></button>
           <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">Cancel no rebook</div><div class="k-value num" id="ooCancelNoRebook">—</div><div class="k-sub" id="ooCancelNoRebookSub">—</div></button>
@@ -1158,34 +1171,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
       </section>
 
       <!-- ======== TEAM & PACKAGES ======== -->
-      <section class="page" id="page-team">
-        <div class="page-head">
-          <div><h2>Team &amp; Packages</h2></div>
-        </div>
-        <p class="nb-note">Physio tasks — over 4h goes to admin · over 24h shows red and goes to Stuart.</p>
-        <div id="teamList"></div>
-        <div class="panel" style="margin-top:22px">
-          <h3>Packages &amp; memberships</h3>
-          <div id="pkgPanel">
-            <div class="empty-state" style="border:0;padding:18px 10px">
-              <div class="big">No data yet</div>
-              <p>No package data yet</p>
-            </div>
-          </div>
-        </div>
-        <h3 style="font-size:21px;margin:26px 0 14px">All physio tasks</h3>
-<div class="panel" style="margin-bottom:22px">
-          <h3>Open by type</h3>
-          <div class="physio-list">
-            <div id="teamTypeList"><div class="empty-note">No data yet</div></div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="task-group-label">Open</div>
-          <div id="teamAllTasks"><div class="empty-note">No data yet</div></div>
-        </div>
-      </section>
-
       <!-- ======== PHYSIO PERFORMANCE ======== -->
       <section class="page" id="page-performance">
         <div class="page-head">
@@ -1202,7 +1187,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
         <div class="list-card">
           <div class="list-head perf-grid">
-            <span>Physio</span><span>Booked</span><span>New</span><span>Cancels</span><span>No-shows</span><span>Rebook rate</span><span>Complaints / Refunds</span><span>Tasks overdue</span><span>Unprocessed</span><span>Revenue</span>
+            <span>Physio</span><span>Booked</span><span>New</span><span>Cancels</span><span>No-shows</span><span>Rebook rate</span><span>Complaints / Refunds</span><span>Tasks overdue</span><span>Unprocessed</span><span>Packages</span><span>Revenue</span>
           </div>
           <div id="perfList"></div>
         </div>
@@ -1214,6 +1199,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head">
           <div><h2>Cancellations &amp; DNA</h2></div>
         </div>
+        <div id="cxDetail" hidden></div>
+        <div id="cxLists">
         <div class="kpis">
           <div class="kpi"><div class="k-label">Estimated lost revenue</div><div class="k-value num" id="cxLostRev">—</div><div class="k-sub">est. at £75 initial-assessment rate (brief) · upper estimate — follow-ups are £55</div></div>
           <div class="kpi"><div class="k-label">Cancellations</div><div class="k-value num" id="cxCanc">—</div><div class="k-sub">All time</div></div>
@@ -1250,6 +1237,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div id="cxList"></div>
           <div class="empty-note hidden-row" id="cxEmpty">No cancellations or DNAs in this date range.</div>
         </div>
+        </div>
       </section>
 
       <!-- ======== COMPLAINTS & REFUNDS ======== -->
@@ -1257,6 +1245,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head">
           <div><h2>Complaints &amp; Refunds</h2></div>
         </div>
+        <div id="crDetail" hidden></div>
+        <div id="crLists">
         <div class="kpis">
           <div class="kpi"><div class="k-label">Complaint tasks</div><div class="k-value num" id="crComp">—</div><div class="k-sub">All time</div></div>
           <div class="kpi"><div class="k-label">Refund tasks</div><div class="k-value num" id="crRef">—</div><div class="k-sub">All time</div></div>
@@ -1279,6 +1269,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           </div>
           <div id="crRefunds"></div>
           <div class="empty-note hidden-row" id="crRefundsEmpty">No refund tasks.</div>
+        </div>
         </div>
       </section>
 
@@ -1313,6 +1304,16 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div id="payBody"><div class="empty-state"><div class="big">No data yet</div></div></div>
       </section>
 
+      <!-- ======== WAITING LIST ======== -->
+      <!-- Empty placeholder (1 Dec 2026): no data fetch, no rows — the
+           user will say later what goes on this page. -->
+      <section class="page" id="page-waiting-list">
+        <div class="page-head">
+          <div><h2>Waiting List</h2></div>
+        </div>
+        <div class="empty-state"><div class="big">No entries yet — this page is empty for now.</div></div>
+      </section>
+
       <!-- ======== AI AGENTS ======== -->
       <section class="page" id="page-ai">
         <div class="page-head">
@@ -1339,15 +1340,27 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           </div>
           <div class="agent-card">
             <div class="agent-top">
-              <div><h3>Outbound Calling</h3><div class="a-sub">Reactivation &amp; follow-up calls</div></div>
+              <div><h3>Outbound Calling — Discharge</h3><div class="a-sub">Discharge reactivation calls</div></div>
             </div>
             <div class="agent-stats">
-              <div class="as"><div class="v num" id="aiOutBooked">—</div><div class="l">Booked</div></div>
-              <div class="as"><div class="v num" id="aiOutUnbooked">—</div><div class="l">Unbooked</div></div>
-              <div class="as"><div class="v num" id="aiOutNew">—</div><div class="l">New patients</div></div>
-              <div class="as"><div class="v" id="aiOutCost" style="font-size:17px;margin-top:5px">No data yet</div><div class="l" id="aiOutCostLab">Cost</div></div>
+              <div class="as"><div class="v num" id="aiOutDisBooked">—</div><div class="l">Booked</div></div>
+              <div class="as"><div class="v num" id="aiOutDisUnbooked">—</div><div class="l">Unbooked</div></div>
+              <div class="as"><div class="v num" id="aiOutDisNew">—</div><div class="l">New patients</div></div>
+              <div class="as"><div class="v" id="aiOutDisCost" style="font-size:17px;margin-top:5px">No data yet</div><div class="l" id="aiOutDisCostLab">Cost</div></div>
             </div>
-            <div class="ai-booked-wrap" id="aiOutBookedWrap"></div>
+            <div class="ai-booked-wrap" id="aiOutDisBookedWrap"></div>
+          </div>
+          <div class="agent-card">
+            <div class="agent-top">
+              <div><h3>Outbound Calling — Meta</h3><div class="a-sub">Meta speed-to-lead calls</div></div>
+            </div>
+            <div class="agent-stats">
+              <div class="as"><div class="v num" id="aiOutMetaBooked">—</div><div class="l">Booked</div></div>
+              <div class="as"><div class="v num" id="aiOutMetaUnbooked">—</div><div class="l">Unbooked</div></div>
+              <div class="as"><div class="v num" id="aiOutMetaNew">—</div><div class="l">New patients</div></div>
+              <div class="as"><div class="v" id="aiOutMetaCost" style="font-size:17px;margin-top:5px">No data yet</div><div class="l" id="aiOutMetaCostLab">Cost</div></div>
+            </div>
+            <div class="ai-booked-wrap" id="aiOutMetaBookedWrap"></div>
           </div>
           <div class="agent-card">
             <div class="agent-top">
@@ -1403,15 +1416,19 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div><h2>Progress</h2></div>
         </div>
         <div class="list-card" style="margin-bottom:22px">
-          <div class="list-head" style="grid-template-columns:1fr .8fr .8fr .8fr">
-            <span>Month</span><span>Attended</span><span>Cancelled</span><span style="text-align:right">No-shows</span>
+          <div class="list-head" style="grid-template-columns:1fr .8fr .8fr .8fr .8fr">
+            <span>Month</span><span>Attended</span><span>Cancelled</span><span>No-shows</span><span style="text-align:right">Rebooked</span>
           </div>
-          <div class="list-row" style="grid-template-columns:1fr .8fr .8fr .8fr"><div class="cell-main">—</div><div class="num" style="font-weight:800">—</div><div class="num">—</div><div class="num" style="text-align:right">—</div></div>
+          <div class="list-row" style="grid-template-columns:1fr .8fr .8fr .8fr .8fr"><div class="cell-main">—</div><div class="num" style="font-weight:800">—</div><div class="num">—</div><div class="num">—</div><div class="num" style="text-align:right">—</div></div>
         </div>
         <div class="toolbar" style="margin-bottom:14px"><div class="pills" id="progPills"></div><span class="spacer"></span><span class="cell-sub" id="progChartNote"></span></div>
         <div class="panel" style="margin-bottom:22px">
           <div class="panel-head"><h3 id="progChartTitle">—</h3><span class="cell-sub">Attended · Cancelled · No-shows</span></div>
           <div id="progChart"></div>
+        </div>
+        <div class="panel" id="progRevenuePanel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Revenue</h3><span class="cell-sub">Packages + deposits · all time</span></div>
+          <div id="progRevenueBody"><div class="empty-note">Loading revenue…</div></div>
         </div>
         <div class="panel" style="margin-bottom:22px">
           <div class="panel-head"><h3>By physio</h3><span class="cell-sub" id="progPhysioNote"></span></div>
@@ -1443,7 +1460,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
 
         <div class="panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Physio tasks</h3><button class="link-btn" data-goto="team">Team &amp; Packages →</button></div>
+          <div class="panel-head"><h3>Physio tasks</h3><button class="link-btn" data-goto="team-tasks">Team Tasks →</button></div>
           <div id="physioTaskList"></div>
           <h3 style="font-size:16px;margin:18px 0 8px">This week</h3>
           <div class="list-head" id="physioWeekHead" style="grid-template-columns:1fr .7fr .7fr"><span>Physio</span><span>Received</span><span style="text-align:right">Completed</span></div>
@@ -1713,7 +1730,7 @@ function taskEventDetailsText(det){
   if (det && typeof det === "object" && typeof det.note === "string") return det.note;
   return "";
 }
-/* The 19 gated pages — keys match user_page_access.page_key exactly.
+/* The 20 gated pages — keys match user_page_access.page_key exactly.
    The three My Work pages come first, so a physio who only has those
    lands on My Appointments, and the owner sees them first in Users. */
 var PAGE_DEFS = [
@@ -1730,10 +1747,10 @@ var PAGE_DEFS = [
   {key:"cancellations", label:"Cancellations & DNA"},
   {key:"complaints", label:"Complaints & Refunds"},
   {key:"discharged", label:"Discharged Patients"},
-  {key:"team", label:"Team & Packages"},
   {key:"performance", label:"Physio Performance"},
   {key:"progress", label:"Progress"},
   {key:"payments", label:"Payments"},
+  {key:"waiting-list", label:"Waiting List"},
   {key:"ai", label:"AI Agents"},
   {key:"unprocessed", label:"Unprocessed"},
   {key:"dnc", label:"Do Not Call"}
@@ -1880,6 +1897,7 @@ var CHEV = '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="curr
 /* Anchor "today" is Wed 25 Nov 2026 — the live snapshot date, as shown in the top bar. */
 var DATE_STATE = { preset:"all", custom:"2026-11-25", from:"2026-11-19", to:"2026-11-25" };
 var TODAY_ISO = "2026-11-25";
+var USER_EXPANDED = {}; /* Users-page card expansion, keyed by user id (1 Dec 2026) — non-owner cards render collapsed by default; the toggle flips the entry and the render honours it, so expansion survives a pill re-filter. */
 function isoAdd(iso, days){ var d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
 function rangeBounds(){
   if(DATE_STATE.preset==="today") return [TODAY_ISO, TODAY_ISO];
@@ -1925,7 +1943,7 @@ var SLA_RULES = null;
 var APPOINTMENTS = [];
 
 /* ================= NAVIGATION ================= */
-var pages = ["overview","my-appointments","my-patients","my-tasks","team-tasks","owner-overview","admin-today","appointments","unprocessed","patients","progress","enquiries","cancellations","complaints","discharged","team","performance","payments","ai","dnc","patient","physio","users","denied"];
+var pages = ["overview","my-appointments","my-patients","my-tasks","team-tasks","owner-overview","admin-today","appointments","unprocessed","patients","progress","enquiries","cancellations","complaints","discharged","performance","payments","waiting-list","ai","dnc","patient","physio","users","denied"];
 var lastPage = "overview";
 var activePage = "overview";
 var returnPage = "overview";
@@ -2262,6 +2280,58 @@ function closeMyApptDetail(){
    facts. Deposit and payment show "Not recorded" when Supabase holds
    nothing for them — never invented. The patient name is a link to the
    patient file; Back hides the detail and returns to the list. */
+/* Appointment detail — Calls & chats (1 Dec 2026). The appointment
+   contact's interactions from the already-fetched list, newest first,
+   with the same transcript / recording expander as the patient file
+   (the delegated data-comms-toggle listener handles the toggle, and
+   fetchCallDetail runs on demand only). */
+function apptCallsHTML(a){
+  var html = '<div class="panel" style="margin-top:14px"><h3>Calls &amp; chats</h3>';
+  if (!a.pid) return html + '<div class="empty-note">No contact linked — calls can\u2019t be matched.</div></div>';
+  var list = commsForContact(a.pid);
+  if (!list.length) return html + '<div class="empty-note">No calls or chats recorded for this patient.</div></div>';
+  return html + list.map(function(c){ return commsRowHTML(c, "comms-appt-"); }).join("") + '</div>';
+}
+/* Appointment detail — Deposit & follow-ups (1 Dec 2026). Deposits do
+   NOT link to appointments in Supabase (payment_status metadata
+   carries invoice_ref + contact_ref, no appointment_ref), so this
+   section matches the contact's deposit events by contact_ref =
+   "ghl-contact:" + the contact's ghl_contact_id — the same join as
+   payDepositPatient — and shows them with the Payments drill-down row
+   format. Follow-ups come from the per-contact sequence summary
+   (Part 6 matching). "How many messages went for this deposit" has
+   no real count anywhere: the sampled patient_notification_delivery
+   rows are suppressed backfills (delivered:false, "No new patient
+   message was sent") with no invoice/contact link, and journey_events
+   carries no message/reminder metric — so the section says so
+   plainly instead of inventing a count. */
+function apptDepositHTML(a){
+  var html = '<div class="panel" style="margin-top:14px"><h3>Deposit &amp; follow-ups</h3>';
+  if (!a.pid) return html + '<div class="empty-note">No contact linked — deposits can\u2019t be matched.</div></div>';
+  var p = (typeof PATIENTS !== "undefined" && PATIENTS) ? PATIENTS[String(a.pid)] : null;
+  var ghl = p ? String(p.ghl || "").trim() : "";
+  if (!ghl) return html + '<div class="empty-note">No GoHighLevel contact id on file — deposits can\u2019t be matched.</div></div>';
+  if (typeof PAY_EVENTS === "undefined" || PAY_EVENTS == null) return html + '<div class="empty-note">Deposit data not loaded yet — open the Payments page.</div></div>';
+  var want = "ghl-contact:" + ghl;
+  var deps = [];
+  PAY_EVENTS.forEach(function(r){ if (r && payMeta(r).contact_ref === want) deps.push(r); });
+  if (!deps.length) html += '<div class="empty-note">No deposit events recorded for this patient.</div>';
+  else {
+    html += '<div class="list-head" style="grid-template-columns:.6fr 1.6fr .7fr .7fr .9fr .9fr"><span>Status</span><span>Invoice</span><span>Paid</span><span>Due</span><span>Issue date</span><span>Due date</span></div>'
+      + deps.map(function(r){ return payDepositRowHTML(r); }).join("")
+      + '<p class="foot-note" style="text-align:left">Messages sent for this deposit aren\u2019t recorded in Supabase.</p>';
+  }
+  var sq = (typeof SEQ_BY_CONTACT !== "undefined" && SEQ_BY_CONTACT) ? SEQ_BY_CONTACT[String(a.pid)] : null;
+  if (!sq || sq.seqState !== "ok") html += '<div class="empty-note" style="margin-top:10px">No recovery sequence for this patient.</div>';
+  else {
+    var latest = sq.seqEvents && sq.seqEvents[0] ? humanize(sq.seqEvents[0].stage) + " · " + sq.seqEvents[0].when : "—";
+    var prev = sq.seqEvents && sq.seqEvents[1] ? humanize(sq.seqEvents[1].stage) + " · " + sq.seqEvents[1].when : "";
+    html += '<div style="margin-top:10px"><div class="cell-main">' + fmtNum(sq.fu) + ' follow-up' + (sq.fu === 1 ? "" : "s") + ' · ' + escHtml(sq.seq) + '</div>'
+      + '<div class="cell-sub">Latest: ' + escHtml(latest) + '</div>'
+      + (prev ? '<div class="cell-sub">Previous: ' + escHtml(prev) + '</div>' : "") + '</div>';
+  }
+  return html + '</div>';
+}
 function openApptDetail(apptId){
   var a = null;
   APPOINTMENTS.forEach(function(x){ if (String(x.id) === String(apptId)) a = x; });
@@ -2285,7 +2355,8 @@ function openApptDetail(apptId){
   }
   rows += kvRow("Deposit status", escHtml(a.deposit || "Not recorded"));
   rows += kvRow("Payment outcome", escHtml(a.charge || "Not recorded"));
-  det.innerHTML = '<button class="btn" id="apptDetailBack" style="margin-bottom:16px">← Back to Appointments</button><div class="panel"><h3>Appointment detail</h3>' + rows + '</div>';
+  det.innerHTML = '<button class="btn" id="apptDetailBack" style="margin-bottom:16px">← Back to Appointments</button><div class="panel"><h3>Appointment detail</h3>' + rows + '</div>'
+    + apptCallsHTML(a) + apptDepositHTML(a);
   det.hidden = false;
   document.getElementById("apptDetailBack").addEventListener("click", closeApptDetail);
   bindPatientClicks(det);
@@ -2305,7 +2376,8 @@ function closeApptDetail(){
    interaction's created_at), not the appointment time. */
 var AI_BOOKED_AGENTS = {
   "in": { name: "Inbound Calling", sub: "After-hours calls" },
-  out: { name: "Outbound Calling", sub: "Reactivation & follow-up calls" },
+  "out-discharge": { name: "Outbound Calling — Discharge", sub: "Discharge reactivation calls" },
+  "out-meta": { name: "Outbound Calling — Meta", sub: "Meta speed-to-lead calls" },
   chat: { name: "Inbound Chat", sub: "Website chat" }
 };
 var AI_BOOKED_SHOW_N = 20;
@@ -2887,6 +2959,62 @@ renderProgressList();
 var progPhysioSel = document.getElementById("progressPhysioFilter");
 if (progPhysioSel) progPhysioSel.addEventListener("change", function(){ PROG_PATIENT_PHYSIO = progPhysioSel.value; progShowN = 60; renderProgressList(); });
 
+/* ================= PROGRESS REVENUE (1 Dec 2026) ================= */
+/* Revenue the dashboard can prove from Supabase — package sales
+   (dashboard_package_sales_summary) + deposits collected
+   (payment_status events, amount_paid summed). Session balances (£55
+   per appointment) are NOT recorded in Supabase, so this is partial
+   revenue, never a total clinic revenue figure — the panel says so.
+   All time: the month pills above do not narrow it. Called from
+   renderProgressMonth (live-data script) after every live load. */
+function renderProgressRevenue(){
+  var host = document.getElementById("progRevenueBody"); if (!host) return;
+  var rows = (typeof PKG_SUMMARY !== "undefined" && PKG_SUMMARY) ? PKG_SUMMARY : null;
+  if (!rows || !rows.length){
+    host.innerHTML = '<div class="empty-note">No data yet</div><p class="foot-note" style="text-align:left">No package data yet — session balances aren\u2019t recorded in Supabase either.</p>';
+    return;
+  }
+  var totSold = 0, totVal = 0;
+  var byMonth = {};
+  rows.forEach(function(r){
+    var s = Number(r.packages_sold) || 0, v = Number(r.total_value_gbp) || 0;
+    totSold += s; totVal += v;
+    var mk = String(r.sale_month || "");
+    if (mk){ if (!byMonth[mk]) byMonth[mk] = { sold: 0, val: 0 }; byMonth[mk].sold += s; byMonth[mk].val += v; }
+  });
+  /* Deposits collected — sum of amount_paid over deposit_paid rows.
+     PAY_EVENTS is the payments-gated fetch; null = not fetched, so
+     deposits read unknown ("—"), never a fake 0. */
+  var depPaid = null, depVal = null;
+  if (typeof PAY_EVENTS !== "undefined" && PAY_EVENTS){
+    depPaid = 0; depVal = 0;
+    payDepositRows("paid").forEach(function(r){ depPaid++; depVal += Number(payMeta(r).amount_paid) || 0; });
+  }
+  var mks = Object.keys(byMonth).sort().reverse().slice(0, 6);
+  var html = '<div class="kpis kpis-3" style="margin-bottom:14px">'
+    + '<div class="kpi"><div class="k-label">Package revenue · all time</div><div class="k-value num">' + fmtGBP(totVal) + '</div><div class="k-sub">' + fmtNum(totSold) + ' packages sold</div></div>'
+    + '<div class="kpi"><div class="k-label">Deposits collected · all time</div><div class="k-value num">' + (depVal == null ? "—" : fmtGBP(depVal)) + '</div><div class="k-sub">' + (depPaid == null ? "No deposit data yet" : fmtNum(depPaid) + " deposits paid") + '</div></div>'
+    + '</div>'
+    + '<div class="list-head" style="grid-template-columns:1.4fr .7fr .9fr"><span>Month</span><span>Packages</span><span style="text-align:right">Value</span></div>'
+    + mks.map(function(mk){
+        return '<div class="list-row" style="grid-template-columns:1.4fr .7fr .9fr"><div class="cell-main">' + escHtml(pkgMonthLabel(mk)) + '</div><div class="num" style="font-weight:800">' + fmtNum(byMonth[mk].sold) + '</div><div class="num" style="text-align:right">' + fmtGBP(byMonth[mk].val) + '</div></div>';
+      }).join("")
+    + '<div class="list-row" style="grid-template-columns:1.4fr .7fr .9fr"><div class="cell-main" style="font-weight:800">All time</div><div class="num" style="font-weight:800">' + fmtNum(totSold) + '</div><div class="num" style="text-align:right;font-weight:800">' + fmtGBP(totVal) + '</div></div>'
+    /* The moved Packages & memberships panel (1 Dec 2026 — the Team
+       page is gone): the per-physio packages breakdown lives here now,
+       rendered by renderPackages into #pkgPanel. */
+    + '<h3 style="font-size:17px;margin:18px 0 10px">Packages &amp; memberships</h3><div id="pkgPanel"></div>'
+    + '<p class="foot-note" style="text-align:left">Session balances (£55 per appointment) aren\u2019t recorded in Supabase — this is the revenue Supabase can prove (packages + deposits), not total clinic revenue.</p>'
+    + '<p style="margin:8px 0 0"><button class="link-btn" type="button" id="progRevPayLink">View deposit detail on Payments →</button></p>';
+  host.innerHTML = html;
+  /* data-goto is bound once at load to the static markup, so a link
+     rendered here needs its own listener (same showPage + filter
+     reset as the static handler). */
+  var pl = document.getElementById("progRevPayLink");
+  if (pl) pl.addEventListener("click", function(){ showPage("payments"); resetStatusFilters(); rerenderPageFilters("payments"); });
+  if (typeof renderPackages === "function"){ try { renderPackages(); } catch(e){} }
+}
+
 /* ================= SEARCH ================= */
 /* The search box must always start empty — never let a browser-restored or
    autofilled value (e.g. a saved login email) filter the patient list. */
@@ -2977,8 +3105,8 @@ var MY_TASKS_DONE = [];
 var MY_TASKS_CANCELLED = [];
 /* Team Tasks lists — owner only, built in applyLiveData from the same
    tasks fetch: every task EXCEPT the owner's own queue above, split by
-   status like MY_TASKS. Named TT_* because TEAM_TASKS already exists
-   (the Team & Packages page's lightweight per-physio list). */
+   status like MY_TASKS. Named TT_* because the Team page's TEAM_TASKS
+   list used to exist (page removed 1 Dec 2026). */
 var TT_TASKS = [];
 var TT_TASKS_DONE = [];
 var TT_TASKS_CANCELLED = [];
@@ -3079,7 +3207,10 @@ function openPhysio(name){
   var short = name.split(" ")[0];
   var full = PHYSIO_FULL[short] || name;
   var initials = full.split(" ").map(function(w){ return w.charAt(0); }).join("").slice(0,2).toUpperCase();
-  var allTasks = (typeof TEAM_TASKS!=="undefined") ? TEAM_TASKS.filter(function(t){ return t.physio===full; }) : PHYSIO_TASKS.filter(function(t){ return t.physio===short; }).map(function(t){ return {physio:full, req:t.req, pid:t.pid, patient:t.patient, waitH:t.waitH, createdISO:t.createdISO}; });
+  /* The physio file's tasks come from PHYSIO_TASKS (pending appointments
+     for that physio — the Team page's TEAM_TASKS list was the same data
+     and was removed with the page, 1 Dec 2026). */
+  var allTasks = PHYSIO_TASKS.filter(function(t){ return t.physio===short; }).map(function(t){ return {physio:full, req:t.req, pid:t.pid, patient:t.patient, waitH:t.waitH, createdISO:t.createdISO}; });
   var tasks = allTasks.filter(function(t){ return inRange(t.createdISO); });
   var week = null;
   PHYSIO_WEEK.forEach(function(p){ if(p.n===short) week = p; });
@@ -4453,6 +4584,12 @@ function renderEnqLevel2(){
    Follow-ups = sequence_events for that contact; next appointment comes
    from appointments (PracticeHub poll). */
 var CX_ROWS = [];
+var CX_SHOWN = [];
+var cxDetailOpen = false;
+/* Per-contact recovery-sequence summary (1 Dec 2026) — same matching
+   as the Cancellations follow-up detail: best instance + its
+   stage_executed events. Used by the appointment detail. */
+var SEQ_BY_CONTACT = {};
 
 var CX_GROUPS = ["Feeling better","Work / schedule","Cost","Illness","Unhappy with care","No reason given"];
 function cxGroup(raw){
@@ -4491,6 +4628,9 @@ function cxBarsHTML(groups, counts){
 }
 
 function renderCancellations(){
+  /* While a follow-up detail is open the list stays hidden — same
+     pattern as the My Tasks / complaints details. */
+  if (cxDetailOpen) return;
   var listEl = document.getElementById("cxList"); if(!listEl) return;
   var rows = CX_ROWS.filter(function(r){ return inRange(r.dateISO); });
   /* Type + physio filter — counts are the in-range set, so they agree
@@ -4521,7 +4661,10 @@ function renderCancellations(){
   document.getElementById("cxDnaReasons").innerHTML = missed.length ? cxBarsHTML(CX_DNA_GROUPS, dCounts) : '<div class="empty-note">No DNAs in this date range.</div>';
   var sorted = cxList.slice().sort(function(a,b){ return a.dateISO < b.dateISO ? 1 : (a.dateISO > b.dateISO ? -1 : 0); });
   var cxShown = Math.min(cxShowN, sorted.length);
-  listEl.innerHTML = sorted.slice(0, cxShowN).map(function(r){
+  /* The rows actually on screen, for the follow-up detail (1 Dec 2026):
+     data-cx-idx on a sequence cell resolves into this list. */
+  CX_SHOWN = sorted.slice(0, cxShowN);
+  listEl.innerHTML = CX_SHOWN.map(function(r, i){
     var p = enqPatient(r.pid);
     var typeTag = r.type==="cancelled" ? '<span class="tag red">Cancelled</span>' : '<span class="tag amber">DNA</span>';
     var reb = r.rebooked===null
@@ -4533,7 +4676,9 @@ function renderCancellations(){
     var seqCell;
     if (r.seqState === "norecord") seqCell = '<div style="font-weight:700;font-size:14px">Not recorded</div><div class="cell-sub">No contact linked</div>';
     else if (r.seqState === "none") seqCell = '<div style="font-weight:700;font-size:14px">No sequence</div><div class="cell-sub">No recovery sequence</div>';
-    else seqCell = '<div style="font-weight:700;font-size:14px">' + r.fu + ' follow-up' + (r.fu === 1 ? "" : "s") + '</div><div class="cell-sub">' + escHtml(r.seq) + '</div>';
+    /* Recovery sequence cell — clickable only when a sequence exists
+       (1 Dec 2026). "No sequence" / "Not recorded" stay plain text. */
+    else seqCell = '<button class="link-btn" type="button" data-cx-idx="' + i + '" title="Show follow-ups" style="padding:0;min-height:0;text-align:left;display:block"><div style="font-weight:700;font-size:14px">' + r.fu + ' follow-up' + (r.fu === 1 ? "" : "s") + '</div><div class="cell-sub">' + escHtml(r.seq) + '</div></button>';
     return '<div class="list-row cx-grid">'
       + '<div><button class="link-btn cell-main" style="padding:0;min-height:0;text-align:left" data-patient-link="'+r.pid+'">'+escHtml(p.name)+'</button><div style="margin-top:4px">'+typeTag+'</div></div>'
       + '<div><div style="font-weight:700;font-size:14px">'+r.when+'</div><div class="cell-sub">'+escHtml(r.physio)+'</div></div>'
@@ -4545,8 +4690,55 @@ function renderCancellations(){
   var cxEmptyEl = document.getElementById("cxEmpty");
   if (cxEmptyEl && !cxList.length) cxEmptyEl.textContent = (cxTypeFilter === "all" && cxPhysioFilter === "all") ? "No cancellations or DNAs in this date range." : "Nothing matches this filter in this date range.";
   bindPatientClicks(listEl);
+  bindCxSeqCells(listEl);
   var cxb = document.getElementById("cxMore");
   if (cxb) cxb.addEventListener("click", function(){ cxShowN += 60; renderCancellations(); });
+}
+/* Recovery-sequence follow-up detail (1 Dec 2026) — opens from the
+   "Recovery sequence" cell. Shows the sequence name + status and EVERY
+   follow-up in it, newest first, latest and previous marked. "Which
+   message went" is the stage + the planned action from the sequence
+   definition: Supabase stores no message text (sequence_events has
+   only stage + time; its details jsonb holds planning flags, never
+   the message), so the note below says so honestly — never invented. */
+function bindCxSeqCells(container){
+  if (!container || !container.querySelectorAll) return;
+  container.querySelectorAll("[data-cx-idx]").forEach(function(b){
+    b.addEventListener("click", function(){ openCxSeqDetail(parseInt(b.getAttribute("data-cx-idx"), 10)); });
+    b.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openCxSeqDetail(parseInt(b.getAttribute("data-cx-idx"), 10)); } });
+  });
+}
+function openCxSeqDetail(idx){
+  var r = CX_SHOWN[idx];
+  if (!r || r.seqState !== "ok") return;
+  var det = document.getElementById("cxDetail"), lists = document.getElementById("cxLists");
+  if (!det || !lists) return;
+  cxDetailOpen = true;
+  var p = enqPatient(r.pid);
+  var evs = r.seqEvents || [];
+  var rows = evs.map(function(e, i){
+    var tag = i === 0 ? ' <span class="tag green">Latest</span>' : (i === 1 ? ' <span class="tag amber">Previous</span>' : "");
+    var act = e.action ? escHtml(humanize(e.action)) : "—";
+    return '<div class="list-row" style="grid-template-columns:1fr 1fr .9fr"><div class="cell-main">' + escHtml(humanize(e.stage)) + tag + '</div><div class="cell-sub">' + act + '</div><div class="cell-sub" style="text-align:right">' + escHtml(e.when) + '</div></div>';
+  }).join("");
+  det.innerHTML = '<div class="panel"><button class="btn small" type="button" id="cxDetailBack">← Back to Cancellations</button>'
+    + '<h3 style="margin-top:12px">Recovery sequence · ' + escHtml(p.name) + '</h3>'
+    + '<div class="cell-sub" style="margin-bottom:12px">' + escHtml(r.seq) + '</div>'
+    + (evs.length
+      ? '<div class="list-head" style="grid-template-columns:1fr 1fr .9fr"><span>Follow-up</span><span>What was planned</span><span style="text-align:right">When it went</span></div>' + rows
+      : '<div class="empty-note">No follow-ups sent yet.</div>')
+    + '<p class="foot-note" style="text-align:left">Message text is not stored in Supabase — only the stage and the time each follow-up went.</p></div>';
+  det.hidden = false; lists.hidden = true;
+  var back = document.getElementById("cxDetailBack");
+  if (back) back.addEventListener("click", closeCxSeqDetail);
+  if (det.scrollIntoView) det.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function closeCxSeqDetail(){
+  cxDetailOpen = false;
+  var det = document.getElementById("cxDetail"), lists = document.getElementById("cxLists");
+  if (det) det.hidden = true;
+  if (lists) lists.hidden = false;
+  renderCancellations();
 }
 
 /* ================= COMPLAINTS & REFUNDS ================= */
@@ -4557,7 +4749,7 @@ document.getElementById("cxPhysioFilter").addEventListener("change", function(){
 
 function crRowHTML(t){
   var p = enqPatient(t.pid);
-  return '<div class="list-row cr-grid">'
+  return '<div class="list-row cr-grid clickable" data-cr-task="' + (t.id != null ? t.id : "") + '" role="button" tabindex="0" title="Open detail">'
     + '<div><button class="link-btn cell-main" style="padding:0;min-height:0;text-align:left" data-patient-link="'+t.pid+'">'+escHtml(p.name)+'</button><div class="cell-sub">'+fmtISO(t.dateISO)+' · patient file</div></div>'
     + '<div class="cell-sub" style="color:var(--ink-2)">'+escHtml(t.reason)+'</div>'
     + '<div style="font-size:14px;font-weight:600">'+escHtml(t.physio)+(t.physioVia ? '<div class="cell-sub">via patient</div>' : '')+'</div>'
@@ -4565,6 +4757,10 @@ function crRowHTML(t){
 }
 function renderComplaints(){
   var cEl = document.getElementById("crComplaints"); if(!cEl) return;
+  /* Detail open (1 Dec 2026): a re-render (auto-refresh, date pills)
+     must not wipe the open detail or rebind the lists underneath it —
+     same guard pattern as the My Tasks detail. Close re-renders. */
+  if (crDetailOpen) return;
   var rows = CR_TASKS.filter(function(t){ return inRange(t.dateISO); });
   /* Status chips — counts are the in-range set, so they agree with the
      date filter. The chips filter both lists; the KPI boxes above stay
@@ -4591,10 +4787,114 @@ function renderComplaints(){
   if (crCancEl) crCancEl.textContent = rows.filter(function(t){ return t.rawStatus==="cancelled"; }).length + " cancelled · listed";
   bindPatientClicks(cEl);
   bindPatientClicks(document.getElementById("crRefunds"));
+  bindComplaintDetailRows(cEl);
+  bindComplaintDetailRows(document.getElementById("crRefunds"));
   var ccmb = document.getElementById("crCompMore");
   if (ccmb) ccmb.addEventListener("click", function(){ crCompShowN += 60; renderComplaints(); });
   var crmb = document.getElementById("crRefMore");
   if (crmb) crmb.addEventListener("click", function(){ crRefShowN += 60; renderComplaints(); });
+}
+
+/* ================= COMPLAINT / REFUND DETAIL (1 Dec 2026) ========= */
+/* Clicking a complaint or refund row opens the full task detail — the
+   same shared taskDetailRows as the Admin / My Tasks details (History,
+   Calls & chats, outcome picker + guarded Mark done), plus the fields
+   the complaint itself records and the call it came from. */
+var crDetailOpen = false;
+/* Source-call match: the task carries NO agent or provider field
+   (verified on live complaint 3861), so the originating interaction
+   is matched by time + channel + content — the interaction created
+   within ±5 minutes of the task's received_at (fallback created_at),
+   same channel family (voice/call), whose summary mentions a
+   complaint. Exactly one match links it; zero or several means "not
+   linked" — never a guess. Verified pair: task 3861 (received
+   2026-11-04T18:31:15Z, channel call, physio Lucy Byott) ↔
+   interaction 875 (Retell voice, 2026-11-04T18:31:37Z, 22s later, its
+   summary describes this exact complaint and says a complaint task
+   was created; provider_interaction_id
+   call_ce46fe9a6e09e7409fe9f555069). */
+function findComplaintCall(t){
+  if (!t) return null;
+  var md = t.metadata || {};
+  var base = Date.parse(md.received_at || t.createdAt || "");
+  if (isNaN(base)) return null;
+  var ch = String(md.channel || "").toLowerCase();
+  var wantKind = (ch === "call" || ch === "voice" || ch === "") ? "voice" : "web";
+  var cands = (typeof CONVERSATIONS !== "undefined" ? CONVERSATIONS : []).filter(function(c){
+    if (c.kind !== wantKind) return false;
+    var ts = Date.parse(c.ts || "");
+    if (isNaN(ts)) return false;
+    if (Math.abs(ts - base) > 5 * 60 * 1000) return false;
+    return (c.summary || "").toLowerCase().indexOf("complaint") !== -1;
+  });
+  return cands.length === 1 ? cands[0] : null;
+}
+function complaintSourceHTML(t){
+  var c = findComplaintCall(t);
+  var html = '<div style="margin-top:14px"><div style="font-weight:800;font-size:13px;margin-bottom:6px">Source call</div>';
+  if (!c) return html + '<div class="empty-note">Source call not linked in Supabase — no matching call record.</div></div>';
+  html += '<div style="font-size:13px;margin-bottom:8px">' + escHtml(c.agent || "") + ' · ' + escHtml(c.provider || "") + ' · ' + escHtml(c.when || "") + '</div>';
+  html += commsRowHTML(c, "comms-cr-");
+  return html + '</div>';
+}
+/* Row clicks (anywhere except the patient-name link) open the detail —
+   same guard as bindMyTaskDetail: clicks on controls never open it. */
+function bindComplaintDetailRows(container){
+  if (!container) return;
+  container.querySelectorAll("[data-cr-task]").forEach(function(row){
+    row.addEventListener("click", function(e){
+      if (e.target && e.target.closest && e.target.closest("input,select,textarea,button,a")) return;
+      var id = row.getAttribute("data-cr-task");
+      if (id) openComplaintDetail(id);
+    });
+    row.addEventListener("keydown", function(e){
+      if (e.key === "Enter" && e.target === row){
+        e.preventDefault();
+        var id2 = row.getAttribute("data-cr-task");
+        if (id2) openComplaintDetail(id2);
+      }
+    });
+  });
+}
+function openComplaintDetail(taskId){
+  var a = null;
+  CR_TASKS.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
+  if (!a) return;
+  var lists = document.getElementById("crLists");
+  var det = document.getElementById("crDetail");
+  if (!det) return;
+  if (lists) lists.hidden = true;
+  crDetailOpen = true;
+  var md = a.metadata || {};
+  var patientName = (md.reported_patient_name ? String(md.reported_patient_name) : "") || a.patient;
+  /* Complaint fields the task itself records (live shape, e.g. task
+     3861): channel, received time, physio, patient + phone, promised
+     contact by, response SLA, the approved response, assigned owner. */
+  var fields = "";
+  fields += kvRowLeft("Channel", escHtml(md.channel ? String(md.channel) : "—"));
+  fields += kvRowLeft("Received", escHtml(a.receivedLabel || a.createdLabel || "—"));
+  fields += kvRowLeft("Physio", escHtml(md.physio_name ? String(md.physio_name) : a.physio));
+  fields += kvRowLeft("Patient", escHtml(patientName) + (md.contact_phone ? " · " + escHtml(String(md.contact_phone)) : ""));
+  if (a.promisedLabel) fields += kvRowLeft("Promised contact by", escHtml(a.promisedLabel));
+  if (md.response_sla) fields += kvRowLeft("Response SLA", escHtml(String(md.response_sla)));
+  if (md.approved_response) fields += kvRowLeft("Approved response", escHtml(String(md.approved_response)));
+  if (md.assigned_label) fields += kvRowLeft("Assigned to", escHtml(String(md.assigned_label)));
+  if (a.fullReason) fields += '<div style="margin-top:14px"><div style="font-weight:800;font-size:13px;margin-bottom:6px">What happened</div><div style="white-space:pre-wrap;font-size:13px">' + escHtml(a.fullReason) + '</div></div>';
+  var idx = CR_TASKS.indexOf(a);
+  var panel = (idx >= 0 && !a.done) ? detailOutcomePanelHTML(a, 'data-cr-idx="' + idx + '"') : "";
+  var kindLabel = a.kind === "refund" ? "Refund detail" : "Complaint detail";
+  det.innerHTML = '<button class="btn" id="crDetailBack" style="margin-bottom:16px">← Back to Complaints &amp; Refunds</button><div class="panel"><h3>' + kindLabel + '</h3>' + fields + taskDetailRows(a, patientName) + complaintSourceHTML(a) + '</div>' + panel;
+  det.hidden = false;
+  if (panel) bindDetailOutcome(det, a);
+  document.getElementById("crDetailBack").addEventListener("click", closeComplaintDetail);
+  window.scrollTo({top:0});
+}
+function closeComplaintDetail(){
+  var det = document.getElementById("crDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
+  var lists = document.getElementById("crLists"); if (lists) lists.hidden = false;
+  crDetailOpen = false;
+  if (typeof renderComplaints === "function"){ try { renderComplaints(); } catch(e){} }
+  window.scrollTo({top:0});
 }
 
 /* ================= DISCHARGED PATIENTS ================= */
@@ -4848,14 +5148,7 @@ function renderPayments(){
 var TEAM_COUNTS = {};
 
 var TEAM_ORDER = [];
-var TEAM_AV = {"Ethan Redmond":"a3","Aadyaa Madhu":"a2","Lucy Byott":"","Arek Rogozinski":"a6","Stuart Goldfinch":"a4","Kate Bennett":"a5"};
-var TEAM_TASKS = [];
 
-function teamWeek(short){
-  var w = null;
-  PHYSIO_WEEK.forEach(function(p){ if(p.n===short) w = p; });
-  return w;
-}
 /* GBP formatter — package values are GBP in Supabase (dashboard_
    package_sales_summary.total_value_gbp); the $ fmtMoney helper is
    for AI costs only. */
@@ -4889,17 +5182,12 @@ function renderPackages(){
   rows.forEach(function(r){ if (r.sale_month) months[String(r.sale_month)] = true; });
   var mks = Object.keys(months).sort();
   var latest = mks.length ? mks[mks.length - 1] : "";
-  var totSold = 0, totVal = 0;
-  rows.forEach(function(r){ totSold += Number(r.packages_sold) || 0; totVal += Number(r.total_value_gbp) || 0; });
   var latestRows = rows.filter(function(r){ return String(r.sale_month) === latest; }).sort(function(a, b){ return (Number(b.packages_sold) || 0) - (Number(a.packages_sold) || 0); });
-  var latSold = 0, latVal = 0;
-  latestRows.forEach(function(r){ latSold += Number(r.packages_sold) || 0; latVal += Number(r.total_value_gbp) || 0; });
-  var rangeSub = mks.length > 1 ? pkgMonthLabel(mks[0]) + " – " + pkgMonthLabel(latest) : pkgMonthLabel(latest);
-  var html = '<div class="kpis kpis-3" style="margin-bottom:14px">'
-    + '<div class="kpi"><div class="k-label">Packages sold · all time</div><div class="k-value num">' + fmtNum(totSold) + '</div><div class="k-sub">' + fmtGBP(totVal) + ' total value · ' + escHtml(rangeSub) + '</div></div>'
-    + '<div class="kpi"><div class="k-label">Sold · ' + escHtml(pkgMonthLabel(latest)) + '</div><div class="k-value num">' + fmtNum(latSold) + '</div><div class="k-sub">' + fmtGBP(latVal) + ' total value</div></div>'
-    + '</div>'
-    + '<div class="list-head" style="grid-template-columns:1.4fr .7fr .9fr"><span>Physio · ' + escHtml(pkgMonthLabel(latest)) + '</span><span>Sold</span><span style="text-align:right">Value</span></div>'
+  /* Moved into Progress (1 Dec 2026 — the Team page is gone): the
+     revenue panel above already shows the all-time headline, so this
+     panel renders only the latest month's per-physio table + the feed
+     footer — no duplicate KPI row. */
+  var html = '<div class="list-head" style="grid-template-columns:1.4fr .7fr .9fr"><span>Physio · ' + escHtml(pkgMonthLabel(latest)) + '</span><span>Sold</span><span style="text-align:right">Value</span></div>'
     + latestRows.map(function(r){
         return '<div class="list-row" style="grid-template-columns:1.4fr .7fr .9fr"><div class="cell-main">' + escHtml(r.physio || "—") + '</div><div class="num" style="font-weight:800">' + fmtNum(Number(r.packages_sold) || 0) + '</div><div class="num" style="text-align:right">' + fmtGBP(Number(r.total_value_gbp) || 0) + '</div></div>';
       }).join("");
@@ -4968,28 +5256,6 @@ function bindDetailOutcome(det, a){
   if (sel) sel.addEventListener("change", function(){ a.outcome = sel.value; a.custom = txt ? txt.value : ""; });
   if (txt) txt.addEventListener("input", function(){ a.outcome = sel ? sel.value : ""; a.custom = txt.value; });
 }
-function renderTeam(){
-  var wrap = document.getElementById("teamList"); if(!wrap) return;
-  wrap.innerHTML = TEAM_ORDER.map(function(full){
-    var c = TEAM_COUNTS[full];
-    var short = full.split(" ")[0];
-    var initials = full.split(" ").map(function(w){ return w.charAt(0); }).join("").slice(0,2).toUpperCase();
-    var tasks = TEAM_TASKS.filter(function(t){ return t.physio===full && inRange(t.createdISO); });
-    var wk = teamWeek(short);
-    var taskRows = tasks.length ? tasks.map(function(t){
-      var w = (t.waitH==null) ? '<span class="tag grey">Open</span>' : (t.waitH>24 ? '<span class="wait-red">'+t.waitH+'h</span> <span class="tag red">\u2192 Stuart</span>' : (t.waitH>4 ? t.waitH+'h <span class="tag amber">With admin</span>' : t.waitH+'h'));
-      return '<div class="list-row" style="grid-template-columns:1.3fr 1fr .9fr"><div class="cell-main" style="font-weight:700">'+escHtml(t.req)+'</div><div><button class="link-btn" style="padding:0;min-height:0" data-patient-link="'+t.pid+'">'+escHtml(t.patient)+'</button></div><div style="text-align:right">'+w+'</div></div>';
-    }).join("") : '<div class="empty-note">No tasks listed in this date range.</div>';
-    return '<div class="panel" style="margin-bottom:14px">'
-      + '<div class="physio-row" data-physio="'+full+'" role="button" tabindex="0" title="Open '+full+'\u2019s file" style="border-bottom:0;padding-top:0"><span class="avatar sm '+TEAM_AV[full]+'">'+initials+'</span><div style="flex:1;min-width:0"><div class="cell-main" style="font-size:16.5px">'+full+'</div>'
-      + '<div class="team-counts"><span>Processed <b class="num">'+c.processed+'</b></span><span>Cancelled <b class="num">'+c.cancelled+'</b></span><span>No-shows <b class="num">'+c.missed+'</b></span><span>Pending <b class="num">'+c.pending+'</b></span>'
-      + '<span>This week \u00b7 received <b class="num">'+(wk ? wk.r : "\u2014")+'</b> \u00b7 completed <b class="num">'+(wk ? wk.c : "\u2014")+'</b></span></div></div>'+CHEV+'</div>'
-      + '<div class="list-head" style="grid-template-columns:1.3fr 1fr .9fr"><span>Task</span><span>Patient</span><span style="text-align:right">Waiting</span></div>'
-      + taskRows + '</div>';
-  }).join("");
-  bindPatientClicks(wrap);
-  bindPhysioClicks(wrap);
-}
 /* Clinic monthly totals are LIVE (29 Nov 2026): dashboard_monthly_
    performance rows for the months on record, with the per-physio
    booked / cancelled / no-show split from live countRangeQ counts
@@ -5005,9 +5271,18 @@ function renderPerformance(){
   var M = PERF_MONTHS[PERF_MONTH];
   var note = document.getElementById("perfNote");
   if(note) note.textContent = M.label;
-  wrap.innerHTML = TEAM_ORDER.map(function(full){
+  /* Stuart takes no appointments now (1 Dec 2026), so his row is
+     skipped here only — TEAM_ORDER / PHYSIO_FULL keep him, as they
+     are used elsewhere and were deliberately kept. */
+  wrap.innerHTML = TEAM_ORDER.filter(function(full){ return full !== "Stuart Goldfinch"; }).map(function(full){
     var r = M.rows[full];
     var c = TEAM_COUNTS[full];
+    /* Packages + package revenue per physio for the selected month
+       (1 Dec 2026) — from the package sales summary view. pkgOk is
+       false only when the summary fetch failed: then both cells stay
+       honest ("—" / "No data yet") instead of a fake 0. A real 0
+       renders as 0 / £0. */
+    var pkgOk = (typeof PKG_SUMMARY !== "undefined" && PKG_SUMMARY) != null;
     return '<div class="list-row clickable perf-grid" data-physio="'+full+'" role="button" tabindex="0" title="Open '+full+'\u2019s file">'
       + '<div class="cell-main">'+full+'</div>'
       + '<div class="num" style="font-weight:800">'+r.b+'</div>'
@@ -5018,7 +5293,8 @@ function renderPerformance(){
       + '<div class="num">'+r.cr+'</div>'
       + '<div class="num">'+r.od+'</div>'
       + '<div class="num">'+c.pending+'</div>'
-      + '<div class="nd">No data yet</div></div>';
+      + '<div class="num" style="font-weight:700">' + (pkgOk ? fmtNum(r.pkg || 0) : "—") + '</div>'
+      + (pkgOk ? '<div class="num">' + fmtGBP(r.pkgVal || 0) + '</div>' : '<div class="nd">No data yet</div>') + '</div>';
   }).join("");
   bindPhysioClicks(wrap);
 }
@@ -5050,7 +5326,7 @@ function applyDateFilter(){
   });
   renderAppts();
   renderPatients(patientFilter, document.getElementById("globalSearch").value);
-  renderTeam(); renderPerformance();
+  renderPerformance();
   renderAdmin();
   renderOwnerPanels();
   renderEnquiries();
@@ -5288,10 +5564,18 @@ function renderAiCosts(){
   /* Per-agent cells — an agent whose provider key is missing shows an
      honest "Add keys in Supabase", never a fake zero. Inbound Chat minutes
      are "—": Vapi chats carry no duration field, so there is nothing to
-     measure — the function says so in providers.vapi.chat_minutes_note. */
+     measure — the function says so in providers.vapi.chat_minutes_note.
+     Outbound is split into Discharge + Meta (1 Dec 2026), but the cost
+     split is NOT available: the ai-costs response returns only the
+     aggregated agents.out (the function groups by agent_id internally
+     and never exposes it), so the combined figure is shown exactly
+     once, on the Discharge card, clearly labelled — and the Meta card
+     carries no cost figure at all. A function change returning the
+     per-agent aggregates would unlock the split; none is deployed. */
   var cells = [
     { v: "aiInCost", l: "aiInCostLab", key: "in", need: "retell" },
-    { v: "aiOutCost", l: "aiOutCostLab", key: "out", need: "retell" },
+    { v: "aiOutDisCost", l: "aiOutDisCostLab", key: "out", need: "retell", combined: true },
+    { v: "aiOutMetaCost", l: "aiOutMetaCostLab", key: "out", need: "retell", combinedNote: true },
     { v: "aiChatCost", l: "aiChatCostLab", key: "chat", need: "vapi" }
   ];
   cells.forEach(function(c){
@@ -5314,10 +5598,15 @@ function renderAiCosts(){
       if(lel) lel.textContent = "Cost — check the key";
       return;
     }
+    if (c.combinedNote){
+      vel.textContent = "—";
+      if(lel) lel.textContent = "Cost · combined on Discharge card";
+      return;
+    }
     var a = (d.agents && d.agents[c.key]) || { minutes: 0, cost: 0, calls: 0 };
     var noMins = c.key === "chat" && d.providers && d.providers.vapi && d.providers.vapi.chat_minutes_note;
     vel.textContent = (noMins ? "—" : fmtMins(a.minutes)) + " · " + fmtMoney(a.cost);
-    if(lel) lel.textContent = "Cost · " + (a.calls || 0) + " call" + ((a.calls || 0) === 1 ? "" : "s");
+    if(lel) lel.textContent = "Cost · " + (a.calls || 0) + " call" + ((a.calls || 0) === 1 ? "" : "s") + (c.combined ? " · Discharge + Meta combined" : "");
   });
   /* Overview panel — per-agent Calls / Minutes / Cost columns. An agent
      whose provider errored (or is unconfigured) shows "—", never a fake
@@ -6012,6 +6301,33 @@ document.addEventListener("click", function(e){
       });
       return;
     }
+    /* Complaints / Refunds detail button (data-cr-idx into CR_TASKS,
+       1 Dec 2026) — mirrors the Team Tasks detail branch exactly:
+       guarded, and on success the complaint detail closes and the
+       lists refresh. */
+    if (doneBtn.hasAttribute("data-cr-idx")){
+      var crTask = CR_TASKS[parseInt(doneBtn.getAttribute("data-cr-idx"), 10)];
+      if (!crTask || crTask.done) return;
+      if (!(crTask.outcome || (crTask.custom || "").trim())){
+        clearSaveErr(doneBtn);
+        showWarnToast("Please select or type an outcome first");
+        return;
+      }
+      clearSaveErr(doneBtn);
+      doneBtn.disabled = true; doneBtn.textContent = "Saving…";
+      saveTaskDone(crTask.id, crTask.outcome || crTask.custom || null).then(function(ok){
+        if (ok){
+          crTask.done = true;
+          showSaveToast(crTask.outcome || crTask.custom || null);
+          doneBtn.textContent = "Done ✓"; doneBtn.classList.add("done-state"); doneBtn.disabled = true;
+          if (typeof closeComplaintDetail === "function"){ try { var cd = document.getElementById("crDetail"); if (cd && !cd.hidden) closeComplaintDetail(); } catch(e){} }
+          fetchLive(false);
+        } else {
+          doneBtn.disabled = false; doneBtn.textContent = "Mark done"; showSaveErr(doneBtn);
+        }
+      });
+      return;
+    }
     var a = null, viaAdminIdx = doneBtn.hasAttribute("data-admin-idx");
     if (viaAdminIdx){
       a = ADMIN_ACTIONS[parseInt(doneBtn.getAttribute("data-admin-idx"), 10)];
@@ -6151,8 +6467,8 @@ function fetchAll(){
   }
   var listJobs = [
     gated(["patients","overview","owner-overview","enquiries","dnc","admin-today"], function(){ return listAll("contacts","id,first_name,last_name,email,phone_e164,dnc,human_takeover,ghl_contact_id,practicehub_patient_id,created_at","created_at",false).then(function(d){ lists.contacts = d; }); }, function(d){ lists.contacts = d; }),
-    gated(["admin-today","overview","owner-overview","team","team-tasks","complaints"], function(){ return listAll("tasks",TASK_COLS,"created_at",false).then(function(d){ lists.tasks = d; }); }, function(d){ lists.tasks = d; }),
-    gated(["appointments","overview","owner-overview","admin-today","unprocessed","patients","cancellations","team","performance","progress"], function(){ return listAll("appointments",APPT_COLS,"starts_at",false).then(function(d){ lists.appts = d; }); }, function(d){ lists.appts = d; }),
+    gated(["admin-today","overview","owner-overview","team-tasks","complaints"], function(){ return listAll("tasks",TASK_COLS,"created_at",false).then(function(d){ lists.tasks = d; }); }, function(d){ lists.tasks = d; }),
+    gated(["appointments","overview","owner-overview","admin-today","unprocessed","patients","cancellations","performance","progress"], function(){ return listAll("appointments",APPT_COLS,"starts_at",false).then(function(d){ lists.appts = d; }); }, function(d){ lists.appts = d; }),
     gated(["enquiries","ai","overview","patients","admin-today","my-tasks","owner-overview"], function(){ return listAll("interactions","id,contact_id,provider,channel,direction,outcome,summary,created_at,provider_interaction_id","created_at",false).then(function(d){ lists.interactions = d; }); }, function(d){ lists.interactions = d; }),
     /* Supabase call records (durations) for the one aggregate line on the
        AI Agents page. Cost is NULL on all rows, so this line is minutes
@@ -6166,7 +6482,7 @@ function fetchAll(){
        sequence" column and the Discharged page read live from these. */
     gated(["patients","discharged","cancellations"], function(){ return listAll("sequence_definitions","sequence_key,display_name,enabled,stage_plan",null,true).then(function(d){ lists.seqDefs = d; }); }, function(d){ lists.seqDefs = d; }),
     gated(["patients","discharged","cancellations"], function(){ return listAll("sequence_events","sequence_instance_id,event_type,stage,occurred_at","occurred_at",false).then(function(d){ lists.seqEvents = d; }); }, function(d){ lists.seqEvents = d; }),
-    gated(["team","performance","appointments","admin-today","unprocessed","my-appointments","my-patients","my-tasks"], function(){ return listQ("practicehub_practitioners","practitioner_id,name,active",null,false,50).then(function(d){ lists.practitioners = d; }); }, function(d){ lists.practitioners = d; }),
+    gated(["performance","appointments","admin-today","unprocessed","my-appointments","my-patients","my-tasks"], function(){ return listQ("practicehub_practitioners","practitioner_id,name,active",null,false,50).then(function(d){ lists.practitioners = d; }); }, function(d){ lists.practitioners = d; }),
     /* Targeted sets — complaint / refund tasks by task_type, and cancelled /
        missed appointments by status, each fetched on its own so the page
        lists always match their headline counts. */
@@ -6210,8 +6526,8 @@ function fetchAll(){
        Both resolve to null on failure (no id column, so fetchViewRows
        with no ordering); the Team panel + Owner Overview KPI keep
        "No package data yet" instead of breaking. */
-    gated(["team","owner-overview"], function(){ return fetchViewRows("dashboard_package_sales_summary","physio,sale_month,packages_sold,total_value_gbp",null).then(function(d){ lists.pkgSummary = d; }); }, function(d){ lists.pkgSummary = null; }),
-    gated(["team"], function(){ return fetchViewRows("vw_package_pipeline_health","*",null).then(function(d){ lists.pkgHealth = d; }); }, function(d){ lists.pkgHealth = null; }),
+    gated(["owner-overview","progress","performance"], function(){ return fetchViewRows("dashboard_package_sales_summary","physio,sale_month,packages_sold,total_value_gbp",null).then(function(d){ lists.pkgSummary = d; }); }, function(d){ lists.pkgSummary = null; }),
+    gated(["progress"], function(){ return fetchViewRows("vw_package_pipeline_health","*",null).then(function(d){ lists.pkgHealth = d; }); }, function(d){ lists.pkgHealth = null; }),
     /* Per-patient package sales (30 Nov 2026) — the raw package_sales
        table, for the Patients page Package column (matched on
        practicehub_patient_id, latest sale_date wins). No id column, so
@@ -6399,9 +6715,142 @@ function openMyPatientHistory(cid){
   if (typeof canAccessPage === "function" && canAccessPage("patient")
       && (PATIENTS[cid] || (window.EXTRA_PATIENTS || {})[cid])) {
     openPatient(cid);
+  } else if ((typeof ACCESS !== "undefined" && ACCESS && ACCESS.practitionerId != null)
+      && (typeof MY_PATIENTS !== "undefined" && MY_PATIENTS.some(function(x){ return String(x.id) === String(cid); }))) {
+    /* A physio's OWN patient (1 Dec 2026) — the same full file Stuart
+       sees, built from the physio's scoped data only. Anyone outside
+       the physio's own list falls through to the scoped panel below,
+       which returns silently when the patient is not theirs. */
+    openMyPatientFile(cid);
   } else {
     openMyPatient(cid);
   }
+}
+/* Full patient file for a physio's OWN patient (1 Dec 2026) — the same
+   file Stuart sees (header + History timeline + Call/Chat history +
+   Tasks + On file), built ONLY from the physio's scoped data:
+   - Appointments come ONLY from the fn_patient_history RPC (SECURITY
+     DEFINER — it permits a physio to see a linked patient's
+     appointments, so previous physios stay visible). The global
+     APPOINTMENTS list is NEVER read here: for a physio it holds only
+     their own appointments.
+   - Interactions/calls/tasks come ONLY from the physio's scoped
+     fetches (CONVERSATIONS from the RLS-scoped interactions fetch,
+     MY_TASKS from fetchMyWork).
+   - No new global fetch. No data from other physios' patients.
+   SECURITY: the ai-costs call_detail path is service-role and does
+   NOT enforce physio scoping server-side — the dashboard must only
+   ever pass provider_call_ids from the physio's own patients'
+   interactions. Every call id this file can request comes from
+   commsForContact(cid) on the RLS-scoped list, filtered to THIS
+   patient, and the router above is the only entry point — a patient
+   outside MY_PATIENTS never reaches this function. */
+function openMyPatientFile(cid){
+  var p = null;
+  MY_PATIENTS.forEach(function(x){ if (String(x.id) === String(cid)) p = x; });
+  var body = document.getElementById("myPatDetailBody");
+  var panel = document.getElementById("myPatDetail");
+  var nameEl = document.getElementById("myPatDetailName");
+  if (!p || !body || !panel) return;
+  if (nameEl) nameEl.textContent = p.name;
+  panel.hidden = false;
+  if (panel.scrollIntoView) panel.scrollIntoView({behavior:"smooth", block:"start"});
+  body.innerHTML = '<div class="empty-note">Loading history…</div>';
+  sb.rpc("fn_patient_history", { p_contact_id: Number(cid) }).then(function(res){
+    if (res.error) throw res.error;
+    renderMyPatientFile(cid, p, res.data || []);
+  }).catch(function(){
+    body.innerHTML = '<div class="empty-note">Could not load this patient’s history — try again.</div>';
+  });
+}
+function renderMyPatientFile(cid, p, histRows){
+  var body = document.getElementById("myPatDetailBody");
+  var panel = document.getElementById("myPatDetail");
+  var nameEl = document.getElementById("myPatDetailName");
+  if (!body || !panel || !p) return;
+  if (nameEl) nameEl.textContent = p.name;
+  panel.hidden = false;
+  var rows = histRows || [];
+  var comms = commsForContact(cid);
+  var allTasks = (typeof MY_TASKS !== "undefined" ? MY_TASKS : [])
+    .concat(typeof MY_TASKS_DONE !== "undefined" ? MY_TASKS_DONE : [])
+    .concat(typeof MY_TASKS_CANCELLED !== "undefined" ? MY_TASKS_CANCELLED : [])
+    .filter(function(t){ return String(t.pid) === String(cid); });
+  var openTasks = allTasks.filter(function(t){ return !t.done; });
+  var initials = String(p.name || "Patient").split(" ").map(function(w){ return w.charAt(0); }).join("").slice(0,2).toUpperCase();
+  var mainPhysio = rows.length ? (rows[0].practitioner_name || "—") : "—";
+  var tags = p.dnc ? '<span class="tag dnc">Do Not Call</span>' : '<span class="tag blue">Active</span>';
+  var head = '<div class="profile-head"><span class="avatar lg">' + initials + '</span>'
+    + '<div class="ph-main"><h2>' + escHtml(p.name) + '</h2><div class="ph-sub">' + escHtml(p.phone || "—") + ' · ' + escHtml(p.email || "—") + '</div>'
+    + '<div class="ph-sub">Main physio: ' + escHtml(mainPhysio) + '</div>'
+    + '<div class="ph-tags">' + tags + '</div></div>'
+    + '<div class="ph-stats"><div class="ph-stat"><div class="v num">' + rows.length + '</div><div class="l">Appointments</div></div>'
+    + '<div class="ph-stat"><div class="v num">' + comms.length + '</div><div class="l">Calls / chats</div></div>'
+    + '<div class="ph-stat"><div class="v num">' + openTasks.length + '</div><div class="l">Open tasks</div></div></div></div>';
+  /* Merged History timeline — RPC appointments (every physio who saw
+     this patient, with their name) + this patient's interactions
+     (with the recording / transcript expander). Newest first. */
+  var acts = [];
+  rows.forEach(function(h){
+    acts.push({ ts: h.starts_at || "", d: fmtWhen(h.starts_at),
+      dot: h.status === "cancelled" ? "red" : (h.status === "missed" ? "amber" : "blue"),
+      title: "Appointment — " + humanize(h.status || ""), brief: fmtWhen(h.starts_at) + " · " + (h.practitioner_name || "—"),
+      detail: "Status: " + (h.status || "") + ".", conv: null });
+  });
+  comms.forEach(function(c){
+    acts.push({ ts: c.ts || "", d: c.when || "",
+      dot: c.tagCls === "red" ? "red" : (c.tagCls === "green" ? "green" : "violet"),
+      title: "Interaction — " + (c.tagLabel || ""), brief: trunc(c.summary || "", 130), detail: c.summary || "", conv: c });
+  });
+  acts.sort(function(x, y){ return String(x.ts) < String(y.ts) ? 1 : (String(x.ts) > String(y.ts) ? -1 : 0); });
+  var tl = acts.map(function(h){
+    var inner = "";
+    if (h.conv){
+      var c = h.conv;
+      inner = '<div class="tl-detail"><div class="conv-box"><b>What was said — summary:</b> ' + escHtml(c.summary) + '<br><b>AI reason:</b> ' + escHtml(c.reason || "") + '<br><b>Outcome:</b> <span class="tag ' + c.tagCls + '">' + escHtml(c.tagLabel) + '</span></div>' + recBox(c) + '</div>';
+    } else {
+      inner = h.detail ? '<div class="tl-detail">' + escHtml(h.detail) + '</div>' : "";
+    }
+    return '<div class="tl-item"><span class="tl-dot ' + h.dot + '"></span><div class="tl-card"><span class="tl-head" style="display:block;cursor:pointer"><span class="tl-top"><span class="tl-title">' + escHtml(h.title) + '</span><span class="tl-date">' + escHtml(h.d) + '</span></span><span class="tl-brief" style="display:block">' + escHtml(h.brief) + '</span></span></div>' + inner + '</div>';
+  }).join("");
+  /* Tasks — plain rows from the physio's scoped lists only. They do
+     NOT open a task detail: openMyTaskDetail targets the My Tasks
+     page, not this file. */
+  var taskRows = allTasks.length ? allTasks.map(function(t){
+    return '<div class="task-row"><div class="task-body"><div class="task-title">' + escHtml(t.action || t.t || "") + ' <span class="prio ' + (t.priority || "normal") + '">' + String(t.priority || "").toUpperCase() + '</span></div><div class="task-meta">' + escHtml((t.typeLabel || t.type || "") + " · " + (t.st || "") + (t.due ? " · " + t.due : "")) + '</div></div></div>';
+  }).join("") : '<div class="empty-note">No tasks on file.</div>';
+  /* On file — Package reads "—" (unknown) by design: package_sales
+     has no physio branch in its RLS policy and the physio's scoped
+     contacts fetch does not select practicehub_patient_id, so there
+     is no join key. Showing a package state would need a backend
+     change — this is the one part of the file that cannot be built
+     from the physio's scoped data as it stands. */
+  var onFile = '<div class="panel"><h3>On file</h3>'
+    + kvRow("Phone", escHtml(p.phone || "—"))
+    + kvRow("Email", escHtml(p.email || "—"))
+    + kvRow("Do Not Call", p.dnc ? "Yes" : "No")
+    + kvRow("Package", "—")
+    + '<p class="foot-note" style="text-align:left">Package info isn\u2019t available to physios yet — the package records need a backend change (read access for physios + a patient link in the physio\u2019s own data).</p></div>';
+  body.innerHTML = head
+    + '<div class="panel"><h3>History</h3><div class="timeline">' + (tl || '<div class="empty-note">No history on file.</div>') + '</div></div>'
+    + patientCommsSectionsHTML(cid)
+    + '<div class="grid-2eq" style="margin-top:14px"><div class="panel"><h3>Tasks</h3>' + taskRows + '</div>' + onFile + '</div>';
+  body.querySelectorAll(".tl-item").forEach(function(item){
+    var hd = item.querySelector(".tl-head");
+    if (hd) hd.addEventListener("click", function(){
+      var opening = !item.classList.contains("open");
+      item.classList.toggle("open");
+      if (opening){
+        var box = item.querySelector("[data-comms-box]");
+        if (box){
+          var cId = box.getAttribute("data-comms-box");
+          var c = null;
+          (typeof CONVERSATIONS !== "undefined" ? CONVERSATIONS : []).forEach(function(x){ if (x.id === cId) c = x; });
+          if (c) loadCommsInto("comms-tl-" + cId, c);
+        }
+      }
+    });
+  });
 }
 function openMyPatient(cid){
   var p = null;
@@ -7134,12 +7583,44 @@ function applyLiveData(data){
   });
 
   /* Complaints & refunds — from their own targeted fetch by task_type,
-     so the lists cover every complaint and refund task. */
+     so the lists cover every complaint and refund task. Items carry the
+     FULL task shape (same fields as the Admin Today items) so the
+     click-to-detail view (1 Dec 2026) can render everything the task
+     records without a second fetch: full title + reason text, metadata
+     (channel / received_at / physio / phone / SLA / approved response),
+     outcome + history labels. The list keeps showing the truncated
+     title as its Reason column, unchanged. */
   CR_TASKS = [];
   (lists.crComplaint || []).concat(lists.crRefund || []).forEach(function(t){
     var cid = t.contact_id == null ? null : String(t.contact_id);
     var ph = cid ? contactPhysio[cid] : null;
-    CR_TASKS.push({ pid: pidOf(t.contact_id), kind: t.task_type, dateISO: (t.created_at || "").slice(0,10), reason: stripMarkup(trunc(t.title || "", 220)),
+    var md = t.metadata || {};
+    var dueRaw = t.due_at || t.created_at || "";
+    var dueISO = londonISO(dueRaw) || dueRaw.slice(0,10);
+    var doneISO = londonISO(t.completed_at || t.created_at || "") || (t.completed_at || t.created_at || "").slice(0,10);
+    var createdISO = londonISO(t.created_at || "") || (t.created_at || "").slice(0,10);
+    var slaRow = slaMap ? slaMap[String(t.id)] : null;
+    var slaOverdue = (slaRow && slaRow.sla_due_at != null) ? !!slaRow.is_overdue : !!(dueISO && dueISO < TODAY_ISO);
+    var appt = (md.appointment_id != null) ? adminApptById[String(md.appointment_id)] : null;
+    CR_TASKS.push({ id: t.id, pid: pidOf(t.contact_id), kind: t.task_type, dateISO: createdISO, reason: stripMarkup(trunc(t.title || "", 220)),
+      title: stripMarkup(t.title || ""), fullReason: stripMarkup(t.reason || ""),
+      createdAt: t.created_at || "", createdLabel: fmtWhen(t.created_at),
+      createdISO: createdISO, dueISO: dueISO, doneISO: doneISO,
+      due: t.due_at ? fmtDay(t.due_at) : "", completedLabel: t.completed_at ? fmtWhen(t.completed_at) : "",
+      slaLabel: (slaRow && slaRow.sla_due_at) ? fmtWhen(slaRow.sla_due_at) : "", slaOverdue: slaOverdue,
+      receivedLabel: md.received_at ? fmtWhen(md.received_at) : "",
+      promisedLabel: md.promised_contact_by ? fmtWhen(md.promised_contact_by) : "",
+      priority: (t.priority === "urgent" || t.priority === "high") ? "urgent" : "normal",
+      prioLabel: (t.priority === "high" || t.priority === "urgent") ? "High" : (t.priority === "low" ? "Low" : "Medium"),
+      p: (t.priority === "high" || t.priority === "urgent") ? "high" : (t.priority === "low" ? "low" : "med"),
+      done: t.status !== "open", outcome: "", custom: "",
+      savedOutcome: (md.outcome != null && md.outcome !== "") ? String(md.outcome) : "",
+      outcomeAt: md.outcome_at ? fmtWhen(md.outcome_at) : "", outcomeBy: stripMarkup(md.outcome_by || ""),
+      metadata: t.metadata || {},
+      t: stripMarkup(t.title || ""), type: stripMarkup(t.task_type || ""), typeLabel: humanize(t.task_type || "Task"),
+      st: t.status === "open" ? "Open" : (t.status === "completed" ? "Done" : (t.status === "cancelled" ? "Cancelled" : humanize(t.status || ""))),
+      department: stripMarkup(t.department || ""),
+      apptLabel: appt ? (fmtWhen(appt.starts_at) + " · " + (pracName[appt.practitioner_id] || "") + " · " + humanize(appt.status || "")) : "",
       physio: ph || "Not assigned", physioVia: !!ph, rawStatus: t.status,
       tag: t.status === "open" ? "amber" : (t.status === "completed" ? "green" : (t.status === "cancelled" ? "red" : "grey")),
       status: t.status === "open" ? "Open" : (t.status === "completed" ? "Done" : (t.status === "cancelled" ? "Cancelled" : humanize(t.status || ""))) });
@@ -7161,6 +7642,19 @@ function applyLiveData(data){
     var stages = [];
     (d.stage_plan || []).forEach(function(s){ if (s && s.stage) stages.push(String(s.stage)); });
     SEQ_DEF[String(d.sequence_key)] = { name: d.display_name || String(d.sequence_key), stages: stages };
+  });
+  /* Stage → planned action per sequence, from the definitions' stage
+     plans (1 Dec 2026): sequence_events records only the stage that
+     ran + when — no message text is stored anywhere in Supabase (the
+     events' details jsonb holds next_stage / message_planned /
+     send_authorized flags, never the message itself), so the follow-up
+     detail shows stage + planned action + exact time. */
+  var SEQ_ACTION = {};
+  (lists.seqDefs || []).forEach(function(d){
+    if (!d || d.sequence_key == null) return;
+    var m = {};
+    (d.stage_plan || []).forEach(function(s){ if (s && s.stage) m[String(s.stage)] = String(s.action || ""); });
+    SEQ_ACTION[String(d.sequence_key)] = m;
   });
   var SEQ_EVENTS = {};
   (lists.seqEvents || []).forEach(function(e){
@@ -7194,6 +7688,21 @@ function applyLiveData(data){
     if (inst.status) parts.push(humanize(inst.status));
     return parts.join(" · ");
   }
+  /* One contact's recovery-sequence summary (1 Dec 2026) — the shared
+     matching for the Cancellations rows (Part 6) and the per-contact
+     map below: best instance via recoverySeqFor + every stage_executed
+     event on it, newest first, with the planned action per stage. */
+  function seqSummaryFor(cid){
+    if (cid == null) return { fu: null, seq: "Not recorded", seqState: "norecord", seqId: null, seqStatus: "", seqKey: "", seqEvents: [] };
+    var inst = recoverySeqFor(cid);
+    if (!inst) return { fu: null, seq: "No sequence", seqState: "none", seqId: null, seqStatus: "", seqKey: "", seqEvents: [] };
+    var key = String(inst.sequence_key || "");
+    var evs = (lists.seqEvents || []).filter(function(e){ return e && String(e.sequence_instance_id) === String(inst.id) && e.event_type === "stage_executed"; }).map(function(e){
+      var st = String(e.stage || "");
+      return { stage: st, when: fmtWhen(e.occurred_at), ts: String(e.occurred_at || ""), action: (SEQ_ACTION[key] && SEQ_ACTION[key][st]) || "" };
+    }).sort(function(x, y){ return x.ts < y.ts ? 1 : (x.ts > y.ts ? -1 : 0); });
+    return { fu: SEQ_EVENTS[String(inst.id)] || 0, seq: seqLabel(inst), seqState: "ok", seqId: inst.id, seqStatus: String(inst.status || ""), seqKey: key, seqEvents: evs };
+  }
 
   /* Cancellations & DNAs — from their own targeted fetch by status.
      Rebooked is derived from the appointments already fetched: a row is
@@ -7219,16 +7728,20 @@ function applyLiveData(data){
       rebooked = laters.length > 0;
       if (rebooked) next = fmtDay(laters[0].starts_at);
     }
-    var seqInst = recoverySeqFor(a.contact_id);
-    var fu = null, seq = "", seqState = "ok";
-    if (a.contact_id == null){ seqState = "norecord"; seq = "Not recorded"; }
-    else if (!seqInst){ seqState = "none"; seq = "No sequence"; }
-    else { fu = SEQ_EVENTS[String(seqInst.id)] || 0; seq = seqLabel(seqInst); }
+    var ss = seqSummaryFor(a.contact_id);
     return { pid: pidOf(a.contact_id), type: a.status === "missed" ? "missed" : "cancelled",
       dateISO: (a.cancel_date || a.starts_at || "").slice(0,10), when: fmtWhen(a.starts_at),
       mk: (a.starts_at || "").slice(0,7),
       physio: pracName[a.practitioner_id] || "—", reason: stripMarkup(a.cancel_reason || "No reason given"),
-      rebooked: rebooked, next: next, fu: fu, seq: seq, seqState: seqState };
+      rebooked: rebooked, next: next, fu: ss.fu, seq: ss.seq, seqState: ss.seqState,
+      seqId: ss.seqId, seqStatus: ss.seqStatus, seqKey: ss.seqKey, seqEvents: ss.seqEvents };
+  });
+  /* Per-contact sequence map for the appointment detail (1 Dec 2026). */
+  SEQ_BY_CONTACT = {};
+  (lists.sequences || []).forEach(function(s){
+    if (s == null || s.contact_id == null) return;
+    var k = String(s.contact_id);
+    if (!SEQ_BY_CONTACT[k]) SEQ_BY_CONTACT[k] = seqSummaryFor(s.contact_id);
   });
 
   /* Discharged patients — LIVE from sequence_instances with key
@@ -7319,6 +7832,20 @@ function applyLiveData(data){
     PERF_OD[ofull] = (PERF_OD[ofull] || 0) + 1;
   });
 
+  /* Packages + package revenue per physio per month (1 Dec 2026) —
+     from the package sales summary view (physio + sale_month). A
+     physio with no row in a month sold 0 that month; a failed fetch
+     (lists.pkgSummary null) leaves every month at 0 here — the
+     renderer tells the two apart via the PKG_SUMMARY global and shows
+     "No data yet" instead of a fake 0. */
+  var PERF_PKG = {};
+  (lists.pkgSummary || []).forEach(function(r){
+    var mk = String(r.sale_month || "");
+    if (mk.length !== 7 || !r.physio) return;
+    if (!PERF_PKG[mk]) PERF_PKG[mk] = {};
+    PERF_PKG[mk][r.physio] = { sold: Number(r.packages_sold) || 0, val: Number(r.total_value_gbp) || 0 };
+  });
+
   /* Deposits — event counts from vw_journey_metrics_plus (GHL payment
      workflow events, all time; NOT per-appointment deposit status).
      Handles both a single wide row (deposit_* columns) and metric /
@@ -7329,7 +7856,6 @@ function applyLiveData(data){
      outstanding work is their pending (unprocessed) appointments, the same
      rows behind the per-physio pending counts. */
   PHYSIO_TASKS = [];
-  TEAM_TASKS = [];
   (lists.appts || []).forEach(function(a){
     if (a.status !== "pending") return;
     var full = pracName[a.practitioner_id];
@@ -7337,7 +7863,6 @@ function applyLiveData(data){
     var entry = { req: "Unprocessed appointment", pid: pidOf(a.contact_id), patient: nameOf(a.contact_id),
       waitH: null, createdISO: (a.starts_at || "").slice(0,10) };
     PHYSIO_TASKS.push({ physio: full.split(" ")[0], req: entry.req, pid: entry.pid, patient: entry.patient, waitH: null, createdISO: entry.createdISO });
-    TEAM_TASKS.push({ physio: full, req: entry.req, pid: entry.pid, patient: entry.patient, waitH: null, createdISO: entry.createdISO });
   });
 
   /* This week (Mon–Sun) — tasks received and completed, grouped by the
@@ -7466,10 +7991,12 @@ function applyLiveData(data){
     (lists.practitioners || []).forEach(function(p){
       var r = (data.perf[mk] && data.perf[mk][p.name]) || { b: 0, c: 0, d: 0 };
       var rb = (PERF_RB[mk] && PERF_RB[mk][p.name]) || null;
+      var pk = (PERF_PKG[mk] && PERF_PKG[mk][p.name]) || { sold: 0, val: 0 };
       rows[p.name] = { b: r.b, n: (PERF_NEW[mk] && PERF_NEW[mk][p.name]) || 0, c: r.c, d: r.d,
         rb: rb ? Math.round(100 * rb.r / rb.n) + "%" : "—",
         cr: (PERF_CR[mk] && PERF_CR[mk][p.name]) || 0,
-        od: PERF_OD[p.name] || 0 };
+        od: PERF_OD[p.name] || 0,
+        pkg: pk.sold, pkgVal: pk.val };
     });
     PERF_MONTHS[mk] = { label: MONL[parseInt(mk.slice(5,7),10) - 1] + " " + mk.slice(0,4), rows: rows };
   });
@@ -7477,7 +8004,7 @@ function applyLiveData(data){
   ["2026-09","2026-10","2026-11"].forEach(function(mk){
     if (!PERF_MONTHS[mk]){
       var zrows = {};
-      (lists.practitioners || []).forEach(function(p){ zrows[p.name] = { b: 0, n: 0, c: 0, d: 0, rb: "—", cr: 0, od: PERF_OD[p.name] || 0 }; });
+      (lists.practitioners || []).forEach(function(p){ zrows[p.name] = { b: 0, n: 0, c: 0, d: 0, rb: "—", cr: 0, od: PERF_OD[p.name] || 0, pkg: 0, pkgVal: 0 }; });
       PERF_MONTHS[mk] = { label: mk, rows: zrows };
     }
   });
@@ -7501,7 +8028,6 @@ function applyLiveData(data){
   rebuildTaskPanels(lists);
   REFERRALS = lists.referrals || [];
   renderReferrals();
-  if (typeof renderPackages === "function"){ try { renderPackages(); } catch(e){} }
 }
 
 var unprocShowN = 100;
@@ -7569,10 +8095,9 @@ function rebuildAdminDncMini(contacts){
     return '<div class="list-row" style="grid-template-columns:.9fr 1.6fr"><div class="cell-main">' + nm + '</div><div class="cell-sub">Flagged do not call</div></div>';
   }).join("") : '<div class="empty-note">No data yet</div>';
 }
-/* "All physio tasks" on the Team page — first 20 open tasks with Load
-   more +20 (29 Nov 2026); the list used to stop at 6 with no way to
-   expand. */
-var teamAllShowN = 20;
+/* Open-by-type bars for Admin Today (1 Dec 2026 — the Team page is
+   gone, so the teamTypeList / teamAllTasks renders were removed; the
+   Admin Today panel keeps working from the same open-task set). */
 function rebuildTaskPanels(lists){
   var open = (lists.tasks || []).filter(function(t){ return t.status === "open"; });
   function typeHtml(elId, width){
@@ -7591,37 +8116,7 @@ function rebuildTaskPanels(lists){
       return '<div class="physio-row"><span style="width:' + width + 'px;font-weight:700">' + esc(lab) + '</span><div class="meter"><i style="width:' + Math.round(byType[k] / max * 100) + '%"></i></div><span class="num" style="font-weight:800">' + byType[k] + "</span></div>";
     }).join("") : '<div class="empty-note">No data yet</div>';
   }
-  function rowsHtml(elId){
-    var el = document.getElementById(elId); if (!el) return;
-    var rows = ADMIN_ACTIONS.slice(0, teamAllShowN);
-    el.innerHTML = rows.length ? rows.map(function(a){
-      var prio = a.priority === "urgent" ? '<span class="prio high">URGENT</span>' : "";
-      var link = a.pid ? ' \u00b7 <button class="link-btn" style="padding:0;min-height:0" data-patient-link="' + a.pid + '">Patient file</button>' : " \u00b7 No contact linked";
-      /* Outcome picker, same as the list rows (29 Nov 2026) — without
-         it the delegated handler stored a null outcome for Team
-         completions. The picker syncs onto the ADMIN_ACTIONS item
-         below, so the guarded save sees exactly what was chosen. */
-      var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option' + (a.outcome === o ? ' selected' : '') + '>' + o + '</option>'; }).join("");
-      return '<div class="task-row" data-team-task="' + a.id + '"><div class="task-body"><div class="task-title">' + esc(a.action) + " \u2014 " + esc(a.why) + " " + prio + '</div><div class="task-meta">Type: ' + esc(a.action.toLowerCase().replace(/ /g, "_")) + " \u00b7 " + a.dueLabel + link + '</div><div class="a-outcome" style="margin-top:8px"><select class="act-outcome" aria-label="Outcome">' + opts + '</select><input type="text" class="act-custom" placeholder="Or type an outcome…" value="' + String(a.custom || "").replace(/"/g, "&quot;") + '" aria-label="Type your own outcome" /></div></div><button class="btn small task-done" data-task-id="' + a.id + '">Mark done</button></div>';
-    }).join("") + (ADMIN_ACTIONS.length > teamAllShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + Math.min(teamAllShowN, ADMIN_ACTIONS.length) + ' of ' + ADMIN_ACTIONS.length + '</span> <button class="btn" id="teamAllMore">Load more · ' + (ADMIN_ACTIONS.length - teamAllShowN) + ' more</button></div>' : "") : '<div class="empty-note">No data yet</div>';
-    /* "Mark done" clicks are handled by the delegated save-control
-       listener above — bound once on document, so they survive every
-       rebuild of this list. */
-    bindPatientClicks(el);
-    el.querySelectorAll("[data-team-task]").forEach(function(row){
-      var item = null;
-      ADMIN_ACTIONS.forEach(function(x){ if (String(x.id) === String(row.getAttribute("data-team-task"))) item = x; });
-      if (!item) return;
-      var sel = row.querySelector(".act-outcome"), txt = row.querySelector(".act-custom");
-      if (sel) sel.addEventListener("change", function(){ item.outcome = sel.value; item.custom = txt ? txt.value : ""; });
-      if (txt) txt.addEventListener("input", function(){ item.outcome = sel ? sel.value : ""; item.custom = txt.value; });
-    });
-    var tab = document.getElementById("teamAllMore");
-    if (tab) tab.addEventListener("click", function(){ teamAllShowN += 20; if (LIVE) rebuildTaskPanels(LIVE.lists); });
-  }
-  typeHtml("teamTypeList", 210);
   typeHtml("adminTypeList", 190);
-  rowsHtml("teamAllTasks");
   /* adminAllTasks is rendered by renderAdmin instead: it lists every
      open task in range, 120 at a time with Load more. */
 }
@@ -7642,6 +8137,23 @@ function updateLiveTotals(counts, lists){
   setText("kpiInteractions2", fmtNum(counts.interactions));
   setText("kpiCanc", fmtNum(counts.apptsCancelled));
   setText("kpiDna", fmtNum(counts.apptsMissed));
+  /* Deposit strip on the main Overview page (1 Dec 2026) — the same
+     journey-metric figures as the Payments cards (all_time_count),
+     read from the already-fetched JOURNEY_ROWS. Null = the fetch did
+     not run, so the strip honestly reads "—". Hidden unless the user
+     can open Payments (same pattern as the AI card). */
+  var ovPayStrip = document.getElementById("ovPayStrip");
+  if (ovPayStrip) ovPayStrip.hidden = !(typeof canAccessPage === "function" && canAccessPage("payments"));
+  var jr = (typeof JOURNEY_ROWS !== "undefined" && JOURNEY_ROWS) ? JOURNEY_ROWS : null;
+  function ovPayMetric(key){
+    var f = null;
+    (jr || []).forEach(function(x){ if (x && String(x.metric_key) === key) f = x; });
+    return f ? (Number(f.all_time_count) || 0) : null;
+  }
+  var ovPaid = ovPayMetric("deposit_paid"), ovPend = ovPayMetric("deposit_pending"), ovRel = ovPayMetric("slot_released");
+  setText("ovPayPaid", ovPaid == null ? "—" : fmtNum(ovPaid));
+  setText("ovPayPend", ovPend == null ? "—" : fmtNum(ovPend));
+  setText("ovPaySlots", ovRel == null ? "—" : fmtNum(ovRel));
   var lm = latestMonthRow(lists.monthly);
   if (lm){
     var lp = dparts(lm.report_month);
@@ -7670,6 +8182,18 @@ function updateLiveTotals(counts, lists){
   } else {
     if (ooPkg){ ooPkg.textContent = "No data yet"; ooPkg.classList.add("nodata"); ooPkg.classList.remove("num"); }
     if (ooPkgSub) ooPkgSub.textContent = "No package data yet";
+  }
+  /* Package revenue (Owner Overview Revenue card, 1 Dec 2026) — the
+     same package summary rows: total value + sold count. The card
+     links to Progress, where the revenue panel lives. Null keeps
+     "No data yet", as before. */
+  var ooRev = document.getElementById("ooRev"), ooRevSub = document.getElementById("ooRevSub");
+  if (pkgRows && pkgRows.length){
+    if (ooRev){ ooRev.textContent = fmtGBP(pkgVal); ooRev.classList.remove("nodata"); ooRev.classList.add("num"); }
+    if (ooRevSub) ooRevSub.textContent = fmtNum(pkgSold) + " packages · all time";
+  } else {
+    if (ooRev){ ooRev.textContent = "No data yet"; ooRev.classList.add("nodata"); ooRev.classList.remove("num"); }
+    if (ooRevSub) ooRevSub.textContent = "No package data yet";
   }
   var apptsToday = (lists.appts || []).filter(function(a){ return (a.starts_at || "").slice(0,10) === TODAY_ISO; }).length;
   setText("apToday", fmtNum(apptsToday));
@@ -7761,7 +8285,13 @@ function updateLiveTotals(counts, lists){
   }
   function renderAiBookedLists(){
     window.AI_BOOKED = window.AI_BOOKED || {};
-    [["in", ["afterhours"], "aiInBookedWrap"], ["out", ["reactivation", "mastl"], "aiOutBookedWrap"], ["chat", ["chat"], "aiChatBookedWrap"]].forEach(function(cfg){
+    /* Outbound is split into its two agents (1 Dec 2026) — Discharge
+       (src "reactivation": Retell discharge, outbound) and Meta
+       (src "mastl": provider "assistant", Mona speed-to-lead). The
+       split is honest: interactions carry no agent_id, but the
+       dashboard's src classification separates them by provider +
+       direction, so each list holds only its own agent's bookings. */
+    [["in", ["afterhours"], "aiInBookedWrap"], ["out-discharge", ["reactivation"], "aiOutDisBookedWrap"], ["out-meta", ["mastl"], "aiOutMetaBookedWrap"], ["chat", ["chat"], "aiChatBookedWrap"]].forEach(function(cfg){
       var key = cfg[0], wrap = document.getElementById(cfg[2]); if (!wrap) return;
       var rows = aiBookedRows(cfg[1]);
       window.AI_BOOKED[key] = rows.map(function(e){ return { pid: e.pid, when: e.when || e.date }; });
@@ -7790,8 +8320,14 @@ function updateLiveTotals(counts, lists){
     return { booked: rows.filter(function(e){ return e.booked; }).length, total: rows.length, nw: rows.filter(function(e){ return e.isNew; }).length };
   }
   var aiIn = agentStats(["afterhours"]), aiOut = agentStats(["reactivation", "mastl"]), aiChat = agentStats(["chat"]);
+  /* Outbound split (1 Dec 2026) — Booked / Unbooked / New per agent,
+     from the same src classification as the booked lists above. The
+     combined aiOut stays for the Overview card, which keeps its
+     single Outbound row. */
+  var aiOutDis = agentStats(["reactivation"]), aiOutMeta = agentStats(["mastl"]);
   setText("aiInBooked", fmtNum(aiIn.booked)); setText("aiInUnbooked", fmtNum(aiIn.total - aiIn.booked)); setText("aiInNew", fmtNum(aiIn.nw));
-  setText("aiOutBooked", fmtNum(aiOut.booked)); setText("aiOutUnbooked", fmtNum(aiOut.total - aiOut.booked)); setText("aiOutNew", fmtNum(aiOut.nw));
+  setText("aiOutDisBooked", fmtNum(aiOutDis.booked)); setText("aiOutDisUnbooked", fmtNum(aiOutDis.total - aiOutDis.booked)); setText("aiOutDisNew", fmtNum(aiOutDis.nw));
+  setText("aiOutMetaBooked", fmtNum(aiOutMeta.booked)); setText("aiOutMetaUnbooked", fmtNum(aiOutMeta.total - aiOutMeta.booked)); setText("aiOutMetaNew", fmtNum(aiOutMeta.nw));
   setText("aiChatBooked", fmtNum(aiChat.booked)); setText("aiChatUnbooked", fmtNum(aiChat.total - aiChat.booked)); setText("aiChatNew", fmtNum(aiChat.nw));
   /* Overview AI agents card — Booked column holds just the count (the
      header labels it). The .ovAiOut forEach below now reaches only the
@@ -7820,13 +8356,21 @@ function rebuildProgressMonths(monthly){
   if (!rows.length) return;
   var card = rows[0].parentElement;
   var MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  var html = '<div class="list-head" style="grid-template-columns:1fr .8fr .8fr .8fr"><span>Month</span><span>Attended</span><span>Cancelled</span><span style="text-align:right">No-shows</span></div>';
+  /* Rebooked per month (1 Dec 2026) — from the Cancellations
+     derivation already computed in applyLiveData (CX_ROWS: rebooked
+     when the same contact has a later appointment). No new fetch. */
+  function progRebooked(mk){
+    var n = 0;
+    (typeof CX_ROWS !== "undefined" ? CX_ROWS : []).forEach(function(r){ if (r && r.mk === mk && r.rebooked === true) n++; });
+    return n;
+  }
+  var html = '<div class="list-head" style="grid-template-columns:1fr .8fr .8fr .8fr .8fr"><span>Month</span><span>Attended</span><span>Cancelled</span><span>No-shows</span><span style="text-align:right">Rebooked</span></div>';
   PROG_MONTHLY.forEach(function(m){
     var p = dparts(m.report_month);
     var mk = String(m.report_month).slice(0,7);
     var lab = p ? MONL[parseInt(String(m.report_month).slice(5,7),10) - 1] + " " + String(m.report_month).slice(0,4) : m.report_month;
     var sel = (mk === PROG_MONTH);
-    html += '<div class="list-row clickable" data-progmonth="'+mk+'" role="button" tabindex="0" title="Show '+esc(lab)+'" style="grid-template-columns:1fr .8fr .8fr .8fr'+(sel?';background:var(--teal-soft)':'')+'"><div class="cell-main">' + esc(lab) + '</div><div class="num" style="font-weight:800">' + fmtNum(m.attended) + '</div><div class="num">' + fmtNum(m.cancellations) + '</div><div class="num" style="text-align:right">' + fmtNum(m.no_shows) + "</div></div>";
+    html += '<div class="list-row clickable" data-progmonth="'+mk+'" role="button" tabindex="0" title="Show '+esc(lab)+'" style="grid-template-columns:1fr .8fr .8fr .8fr .8fr'+(sel?';background:var(--teal-soft)':'')+'"><div class="cell-main">' + esc(lab) + '</div><div class="num" style="font-weight:800">' + fmtNum(m.attended) + '</div><div class="num">' + fmtNum(m.cancellations) + '</div><div class="num">' + fmtNum(m.no_shows) + '</div><div class="num" style="text-align:right">' + fmtNum(progRebooked(mk)) + "</div></div>";
   });
   if (!PROG_MONTHLY.length) html += '<div class="empty-note">No data yet</div>';
   card.innerHTML = html;
@@ -7864,6 +8408,9 @@ function renderOvTrend(){
    = missed). Months with no split show an honest note, never invented
    numbers. */
 function renderProgressMonth(){
+  /* Revenue panel (1 Dec 2026) — month-independent, so it renders even
+     when the monthly performance rows are empty. */
+  if (typeof renderProgressRevenue === "function"){ try { renderProgressRevenue(); } catch(e){} }
   var pills = document.getElementById("progPills");
   var chart = document.getElementById("progChart");
   var title = document.getElementById("progChartTitle");
@@ -8182,7 +8729,7 @@ var MY_PAGE_KEYS = ["my-appointments", "my-patients", "my-tasks"];
    admin. Admin Today is in this list — and it is also role-gated
    (canAccessPage), so the tick alone could never grant it to a
    non-admin. */
-var ADMIN_PAGE_KEYS = ["overview", "admin-today", "appointments", "unprocessed", "enquiries", "cancellations", "complaints", "dnc", "discharged", "team", "performance", "payments"];
+var ADMIN_PAGE_KEYS = ["overview", "admin-today", "appointments", "unprocessed", "enquiries", "cancellations", "complaints", "dnc", "discharged", "waiting-list", "performance", "payments"];
 /* Pure default tick set per user type (no document access) so the node
    harness can assert the invite defaults on fixtures. */
 function inviteDefaultPages(type){
@@ -8335,6 +8882,22 @@ function practitionerOptions(selectedId){
   }).join("");
 }
 var userStatusFilter = "all";
+/* Users page — expand/collapse one staff card (1 Dec 2026). The
+   collapsed row shows only name + role + email; expanding reveals the
+   full card. Expansion is remembered in USER_EXPANDED (keyed by user
+   id) so a pill re-filter does not collapse it again. The owner card
+   has no toggle — it is always fully visible. */
+function toggleUserCard(card){
+  var body = card.querySelector(".user-card-body");
+  var btn = card.querySelector("[data-user-toggle]");
+  if (!body || !btn) return;
+  var open = body.hidden;
+  body.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  var chev = btn.querySelector(".uc-toggle-chev"); if (chev) chev.textContent = open ? "▾" : "▸";
+  var uid = card.getAttribute("data-user-id");
+  if (uid) USER_EXPANDED[String(uid)] = open;
+}
 function renderUsersList(users){
   var wrap = document.getElementById("usersList"); if (!wrap) return;
   if (!users.length){ wrap.innerHTML = '<div class="empty-note">No users yet.</div>'; return; }
@@ -8374,12 +8937,18 @@ function renderUsersList(users){
   });
   if (userStatusFilter !== "all"){
     users = users.filter(function(u){
+      /* Owner pinned + always visible (1 Dec 2026) — the status pill
+         filters staff only; the owner is always active anyway. */
+      if (u.role === "owner") return true;
       var av = (u.active != null ? u.active : (u.is_active != null ? u.is_active : true));
       return userStatusFilter === "active" ? av !== false : av === false;
     });
     if (!emptyHtml && users.length === 0)
       emptyHtml = '<div class="empty-note">No ' + userStatusFilter + ' users in this period.</div>';
   }
+  /* Owner pinned first (1 Dec 2026) — Stuart's card is always the
+     first card in the list, whatever order list_users returned. */
+  users.sort(function(a, b){ return (a.role === "owner" ? 0 : 1) - (b.role === "owner" ? 0 : 1); });
   wrap.innerHTML = '<div class="toolbar"><div class="pills" id="userStatusPills"></div></div>' + noteHtml + emptyHtml + users.map(function(u, idx){
     var uid = u.id || u.user_id || "";
     var isOwner = (u.role === "owner");
@@ -8408,7 +8977,7 @@ function renderUsersList(users){
       MY_PAGE_KEYS.forEach(function(k){ if (u.practitioner_id != null) allowed.add(k); else allowed.delete(k); });
     }
     var name = esc(u.display_name || u.name || u.email || "User");
-    var email = esc(u.email || "");
+    var email = esc(u.email || "—"); /* list_users returns the Auth email; "—" when it is null, never invented */
     var roleTag = isOwner ? '<span class="tag green">Owner</span>' : (isAdmin ? '<span class="tag blue">Admin</span>' : '<span class="tag blue">User</span>');
     var statusTag = isActive ? '<span class="tag green">Active</span>' : '<span class="tag red">Inactive</span>';
     var addedISO = londonISO(u.created_at || "");
@@ -8453,7 +9022,15 @@ function renderUsersList(users){
        owner-only, like AI and Team Tasks) — Admin Today still counts
        for an admin only. */
     var grantableN = GRANTABLE_PAGE_KEYS.length - 2 - (isAdmin ? 0 : 1);
+    /* Collapsed by default (1 Dec 2026): the row shows ONLY name +
+       role + email; the full card lives in the body, hidden until the
+       row is clicked. Expansion is remembered in USER_EXPANDED (keyed
+       by user id) so a pill re-filter does not collapse it again. */
+    var expanded = !!(USER_EXPANDED && USER_EXPANDED[String(uid)]);
+    var rowTag = isAdmin ? '<span class="tag blue">Admin</span>' : '<span class="tag blue">User</span>';
     return '<div class="user-card" data-user-idx="' + idx + '" data-user-id="' + esc(String(uid)) + '" data-user-state="' + (isActive ? "1" : "0") + '">'
+      + '<button class="user-card-toggle" type="button" data-user-toggle="' + idx + '" aria-expanded="' + (expanded ? "true" : "false") + '"><span class="uc-name">' + name + '</span>' + rowTag + '<span class="uc-email">' + email + '</span><span class="uc-toggle-chev">' + (expanded ? "▾" : "▸") + '</span></button>'
+      + '<div class="user-card-body"' + (expanded ? "" : " hidden") + '>'
       + head
       + '<p class="uc-pages-line">Currently can see ' + allowed.size + ' of ' + grantableN + ' pages. Untick a page to remove access, then Save pages.</p>'
       + physioRow
@@ -8461,6 +9038,7 @@ function renderUsersList(users){
       + tools
       + actions
       + '<p class="users-err" data-user-err role="alert"></p>'
+      + '</div>'
       + '</div>';
   }).join("");
   renderStatusPills("userStatusPills", [
@@ -8558,6 +9136,14 @@ function renderUsersList(users){
         if (MY_PAGE_KEYS.indexOf(c.value) !== -1) c.checked = linked;
         else c.checked = on;
       });
+    });
+  });
+  /* Expand/collapse toggle per staff card (1 Dec 2026) — bound per
+     render like the other card buttons. */
+  wrap.querySelectorAll("[data-user-toggle]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var card = btn.closest(".user-card"); if (!card) return;
+      toggleUserCard(card);
     });
   });
 }
