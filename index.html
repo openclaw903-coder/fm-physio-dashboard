@@ -263,7 +263,8 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
    dark mode. */
 .notif-wrap{position:relative}
 .notif-bell{position:relative;padding:7px 12px}
-.notif-bell svg{width:18px;height:18px;display:block;transform:rotate(-14deg)}
+.notif-bell svg{width:18px;height:18px;display:block}
+.notif-bell.has-unread svg{transform:rotate(14deg)}
 .notif-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
 .notif-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 32px));max-height:440px;overflow:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow);z-index:150;padding:14px 16px;text-align:left}
 .notif-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -6486,9 +6487,12 @@ function showWarnToast(msg){
    opens that task's detail through the role's own opener. Scope is
    the user's own queue only: admin -> adminQueueMatch, physio -> their
    MY_TASKS, owner -> ownerQueueMatch, plain staff -> none (they see
-   no tasks). State is in-memory, so reloading the page re-baselines
-   and never floods old tasks. */
-var NOTIF_SEEN = {};          /* task id -> true, in-scope open tasks already counted */
+   no tasks). State persists in localStorage (per signed-in user), so
+   reloading the page restores the list, read flags and seen-set —
+   and tasks that arrived while the page was closed notify on the
+   next load instead of being silently baselined. First ever use
+   (no stored state) still baselines with no flood. */
+var NOTIF_SEEN = {};          /* task id -> createdAt ISO ("" when unknown), in-scope tasks already counted */
 var NOTIF_BASELINED = false;  /* first scan only records the baseline, never notifies */
 var NOTIF_LIST = [];          /* newest first: {id,type,typeLabel,patient,title,when,whenLabel,read} */
 var NOTIF_TOTAL = 0;          /* notifications received this session (for the "latest 20" note) */
@@ -6497,6 +6501,60 @@ var NOTIF_TOAST_TIMER = null;
 var NOTIF_AUDIO_CTX = null;
 var NOTIF_PANEL_OPEN = false;
 try { if (typeof localStorage !== "undefined" && localStorage.getItem("fm_notif_muted") === "1") NOTIF_MUTED = true; } catch(e){}
+/* Persistence: the list (latest 20), the seen-set and the read flags
+   live in localStorage under a per-user key, so Hamza's and Stuart's
+   notifications never mix on a shared device. Every helper is
+   try/catch — if storage is unavailable or corrupt, everything falls
+   back to the old in-memory behaviour and never throws. */
+var NOTIF_SEEN_MAX = 500;     /* seen-set cap */
+var NOTIF_SEEN_MAX_AGE_MS = 7 * 24 * 3600 * 1000;  /* seen entries older than 7 days are pruned */
+function notifStorageKey(){
+  var uid = "";
+  try { if (typeof ACCESS !== "undefined" && ACCESS && ACCESS.userId) uid = String(ACCESS.userId); } catch(e){}
+  return "fm_notif_" + (uid || "shared");
+}
+function notifPruneSeen(){
+  var now = Date.now(), entries = [];
+  Object.keys(NOTIF_SEEN).forEach(function(k){
+    var at = NOTIF_SEEN[k];
+    var t = (typeof at === "string" && at) ? Date.parse(at) : NaN;
+    if (!isNaN(t) && now - t > NOTIF_SEEN_MAX_AGE_MS){ delete NOTIF_SEEN[k]; return; }
+    entries.push({ k: k, t: isNaN(t) ? -1 : t });
+  });
+  if (entries.length > NOTIF_SEEN_MAX){
+    entries.sort(function(a, b){ return b.t - a.t; });
+    var keep = {};
+    entries.slice(0, NOTIF_SEEN_MAX).forEach(function(e){ keep[e.k] = NOTIF_SEEN[e.k]; });
+    NOTIF_SEEN = keep;
+  }
+}
+function notifSaveState(){
+  try {
+    if (typeof localStorage === "undefined") return;
+    notifPruneSeen();
+    localStorage.setItem(notifStorageKey(), JSON.stringify({ v: 1, savedAt: new Date().toISOString(), total: NOTIF_TOTAL, list: NOTIF_LIST.slice(0, 20), seen: NOTIF_SEEN }));
+  } catch(e){}
+}
+function notifLoadState(){
+  try {
+    if (typeof localStorage === "undefined") return false;
+    var raw = localStorage.getItem(notifStorageKey());
+    if (!raw) return false;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== "object" || !Array.isArray(o.list) || !o.seen || typeof o.seen !== "object") return false;
+    var list = [];
+    o.list.slice(0, 20).forEach(function(x){
+      if (!x || typeof x !== "object" || x.id === undefined || x.id === null) return;
+      list.push({ id: x.id, type: typeof x.type === "string" ? x.type : "", typeLabel: typeof x.typeLabel === "string" ? x.typeLabel : humanize(typeof x.type === "string" ? x.type : "Task"), patient: typeof x.patient === "string" ? x.patient : "", title: typeof x.title === "string" ? x.title : "", when: typeof x.when === "string" ? x.when : "", whenLabel: typeof x.whenLabel === "string" ? x.whenLabel : "", read: !!x.read });
+    });
+    var seen = {};
+    Object.keys(o.seen).forEach(function(k){ var v = o.seen[k]; seen[k] = (typeof v === "string") ? v : ""; });
+    NOTIF_LIST = list;
+    NOTIF_SEEN = seen;
+    NOTIF_TOTAL = (typeof o.total === "number" && isFinite(o.total)) ? o.total : list.length;
+    return true;
+  } catch(e){ return false; }
+}
 /* The signed-in user's own open tasks — the same queue each role sees
    on their home page. Admin + physio (one person, both) gets the
    union, de-duplicated by id. Plain staff see no tasks, so they get
@@ -6524,8 +6582,12 @@ function notifUnreadCount(){
   return n;
 }
 function renderNotifBell(){
+  var bell = document.getElementById("notifBell");
   var badge = document.getElementById("notifBadge");
   var n = notifUnreadCount();
+  /* Tilted only while something is unread (other-side lean, +14deg);
+     straight again once everything is read. */
+  if (bell) bell.classList.toggle("has-unread", n > 0);
   if (badge){ badge.hidden = n === 0; badge.textContent = n > 99 ? "99+" : String(n); }
   var muteBtn = document.getElementById("notifMute");
   if (muteBtn) muteBtn.textContent = NOTIF_MUTED ? "Sound: off" : "Sound: on";
@@ -6546,6 +6608,7 @@ function notifOpenPanel(){
   var panel = document.getElementById("notifPanel"); if (panel) panel.hidden = false;
   NOTIF_LIST.forEach(function(x){ x.read = true; });
   renderNotifBell();
+  notifSaveState();
 }
 function notifClosePanel(){
   NOTIF_PANEL_OPEN = false;
@@ -6610,20 +6673,36 @@ function notifShowToast(fresh){
 }
 /* The diff itself: called at the end of applyLiveData, so every
    refresh (5-min timer, manual Refresh, first load) runs it on the
-   freshly built lists. First run baselines only. Later runs notify
-   for in-scope open tasks never seen before. A refresh with zero new
-   tasks changes nothing — no dot flicker, no toast, no chime. */
+   freshly built lists. First run: restore persisted state when this
+   user has any — tasks that arrived while the page was closed are
+   NOT in the persisted seen-set, so they notify below through the
+   exact same path as a fresh task (same toast, same one Tri-tone
+   chime); with no stored state at all, baseline only and never
+   flood. A refresh with zero new tasks changes nothing — no dot
+   flicker, no toast, no chime. */
 function notifScan(){
   try {
     var items = notifScopeTasks();
+    if (!NOTIF_BASELINED){
+      NOTIF_BASELINED = true;
+      if (!notifLoadState()){
+        items.forEach(function(a){ NOTIF_SEEN[String(a.id)] = a.createdAt || ""; });
+        notifSaveState();
+        renderNotifBell();
+        return;
+      }
+      /* Restored: paint the restored list/badge first, then fall
+         through — the fresh diff below notifies for anything that
+         arrived while away. */
+      renderNotifBell();
+    }
     var fresh = [];
     items.forEach(function(a){
       var k = String(a.id);
       if (!NOTIF_SEEN[k]) fresh.push(a);
-      NOTIF_SEEN[k] = true;
+      NOTIF_SEEN[k] = a.createdAt || NOTIF_SEEN[k] || "";
     });
-    if (!NOTIF_BASELINED){ NOTIF_BASELINED = true; renderNotifBell(); return; }
-    if (!fresh.length) return;
+    if (!fresh.length){ notifSaveState(); return; }
     fresh.sort(function(x, y){ return (x.createdAt || "") < (y.createdAt || "") ? -1 : 1; });
     fresh.forEach(function(a){
       NOTIF_LIST.unshift({ id: a.id, type: a.type || "", typeLabel: a.typeLabel || humanize(a.type || "Task"), patient: a.patient || "", title: a.t || a.why || a.action || "", when: a.createdAt || "", whenLabel: a.createdLabel || a.openedLabel || "", read: false });
@@ -6633,6 +6712,7 @@ function notifScan(){
     renderNotifBell();
     notifShowToast(fresh);
     notifPlayChime();
+    notifSaveState();
   } catch(e){}
 }
 /* Open a notification's task through the role's own detail — after
@@ -6679,7 +6759,7 @@ document.addEventListener("click", function(e){
   var row = t.closest("[data-notif-id]");
   if (row){ notifOpenTask(row.getAttribute("data-notif-id")); return; }
   if (t.closest("#notifMute")){ notifSetMuted(!NOTIF_MUTED); return; }
-  if (t.closest("#notifReadAll")){ NOTIF_LIST.forEach(function(x){ x.read = true; }); renderNotifBell(); return; }
+  if (t.closest("#notifReadAll")){ NOTIF_LIST.forEach(function(x){ x.read = true; }); renderNotifBell(); notifSaveState(); return; }
   if (t.closest("#notifToast")){ var nt = document.getElementById("notifToast"); if (nt) nt.classList.remove("show"); notifOpenPanel(); return; }
   if (NOTIF_PANEL_OPEN && !t.closest("#notifWrap")) notifClosePanel();
 });
@@ -6690,6 +6770,17 @@ document.addEventListener("keydown", notifUnlockAudio);
 function notifState(){ return { baselined: NOTIF_BASELINED, seen: Object.keys(NOTIF_SEEN).length, list: NOTIF_LIST.map(function(x){ return { id: x.id, read: x.read }; }), unread: notifUnreadCount(), total: NOTIF_TOTAL, muted: NOTIF_MUTED, panelOpen: NOTIF_PANEL_OPEN }; }
 function notifReset(){
   NOTIF_SEEN = {}; NOTIF_BASELINED = false; NOTIF_LIST = []; NOTIF_TOTAL = 0; NOTIF_MUTED = false; NOTIF_PANEL_OPEN = false;
+  try { if (typeof localStorage !== "undefined") localStorage.removeItem(notifStorageKey()); } catch(e){}
+  if (NOTIF_TOAST_TIMER){ clearTimeout(NOTIF_TOAST_TIMER); NOTIF_TOAST_TIMER = null; }
+  var p = document.getElementById("notifPanel"); if (p) p.hidden = true;
+  var t = document.getElementById("notifToast"); if (t) t.classList.remove("show");
+  renderNotifBell();
+}
+/* Test-facing reload simulator: drops the in-memory state exactly
+   like a page refresh does, but leaves localStorage untouched, so
+   the next notifScan() must restore the persisted state. */
+function notifClearMemory(){
+  NOTIF_SEEN = {}; NOTIF_BASELINED = false; NOTIF_LIST = []; NOTIF_TOTAL = 0; NOTIF_PANEL_OPEN = false;
   if (NOTIF_TOAST_TIMER){ clearTimeout(NOTIF_TOAST_TIMER); NOTIF_TOAST_TIMER = null; }
   var p = document.getElementById("notifPanel"); if (p) p.hidden = true;
   var t = document.getElementById("notifToast"); if (t) t.classList.remove("show");
