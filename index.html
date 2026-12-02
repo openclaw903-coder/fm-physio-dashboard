@@ -3956,11 +3956,14 @@ function renderOwnerPanels(){
   }
   /* A data refresh while a drill-down or task detail is open:
      re-render it from the fresh lists (fresh Mark done index, fresh
-     outcome state). A task that is gone or done closes the detail. */
+     outcome state). A task that is gone or done returns to the
+     drill-down list when one is open, or closes to the overview when
+     it came from "Needs your decision" (or its group is now empty). */
   if (OO_TASK_ID != null){
     var t = null;
     (ADMIN_ACTIONS || []).forEach(function(x){ if (String(x.id) === String(OO_TASK_ID)) t = x; });
     if (t && !t.done) renderOoTaskDetail(t);
+    else if (OO_DRILL_KEY != null){ OO_TASK_ID = null; renderOoDrill(OO_DRILL_KEY); restoreDetailScroll(); }
     else closeOwnerDetails();
   } else if (OO_DRILL_KEY != null){
     renderOoDrill(OO_DRILL_KEY);
@@ -6439,9 +6442,23 @@ document.addEventListener("click", function(e){
           doneBtn.textContent = "Done ✓"; doneBtn.classList.add("done-state"); doneBtn.disabled = true;
         }
         /* The owner's task detail (Owner Overview drill-down) uses this
-           same Mark done path — close it on success so it never shows
-           a completed task as open. No-op when no owner detail is open. */
-        if (typeof closeOwnerDetails === "function"){ try { closeOwnerDetails(); } catch(e){} }
+           same Mark done path — on success return to the drill-down list
+           when one is open (same as the Back button), or close to the
+           overview when the task came from "Needs your decision". No-op
+           when no owner detail is open. */
+        if (typeof closeOwnerDetails === "function"){
+          try {
+            if (typeof OO_TASK_ID !== "undefined" && OO_TASK_ID != null){
+              if (typeof OO_DRILL_KEY !== "undefined" && OO_DRILL_KEY != null){
+                OO_TASK_ID = null;
+                renderOoDrill(OO_DRILL_KEY);
+                restoreDetailScroll();
+              } else {
+                closeOwnerDetails();
+              }
+            }
+          } catch(e){}
+        }
         /* The Admin Today task detail and the patient-file task detail
            use this same path — close them on success so neither shows
            a completed task as open. Both guards are no-ops when the
