@@ -253,6 +253,29 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .save-toast{position:fixed;top:76px;right:20px;transform:translateX(16px);z-index:200;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-left:4px solid var(--teal);border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:min(420px,calc(100vw - 40px));text-align:left}
 .save-toast.show{opacity:1;transform:translateX(0);pointer-events:auto}
 .save-toast.warn{border-left-color:var(--amber)}
+/* Task notifications bell (2 Dec 2026) — topbar bell with a red dot+count
+   badge, a dropdown panel of new-task notifications, and a toast line
+   near the top-right. The toast reuses the save-toast card pattern but
+   sits one row below it (top:132px vs 76px), so a save toast and a
+   notification toast can show at the same time without overwriting
+   each other. All colours are theme vars, so it reads in light and
+   dark mode. */
+.notif-wrap{position:relative}
+.notif-bell{position:relative;padding:7px 12px}
+.notif-bell svg{width:18px;height:18px;display:block}
+.notif-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.notif-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 32px));max-height:440px;overflow:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow);z-index:150;padding:14px 16px;text-align:left}
+.notif-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.notif-head h3{font-size:16px;margin:0}
+.notif-actions{display:flex;gap:8px;margin-bottom:10px}
+.notif-row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer;color:var(--ink);font:inherit}
+.notif-row:last-child{border-bottom:0}
+.notif-row:hover{background:var(--surface-3)}
+.notif-row.unread .notif-row-main{font-weight:800}
+.notif-row-main{display:block;font-size:14px}
+.notif-row-sub{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.notif-toast{position:fixed;top:132px;right:20px;transform:translateX(16px);z-index:200;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-left:4px solid var(--red);border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:min(420px,calc(100vw - 40px));text-align:left;cursor:pointer}
+.notif-toast.show{opacity:1;transform:translateX(0);pointer-events:auto}
 .agent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}
 .agent-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
 .agent-top{display:flex;gap:12px;align-items:center;margin-bottom:4px}
@@ -691,6 +714,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
 </head>
 <body class="locked">
 <div id="saveToast" class="save-toast" role="status" aria-live="polite"></div>
+<div id="notifToast" class="notif-toast" role="status" aria-live="polite"></div>
 <!-- ============ LOGIN GATE ============ -->
 <div class="gate" id="authGate">
   <div class="gate-card">
@@ -878,6 +902,14 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
       <button class="theme-btn" id="themeToggle" aria-label="Switch to dark theme">Dark</button>
       <button class="theme-btn" id="liveRefresh" type="button">Refresh</button>
       <span id="liveStatus" role="status"></span>
+      <div class="notif-wrap" id="notifWrap">
+        <button class="theme-btn notif-bell" id="notifBell" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge" id="notifBadge" hidden>0</span></button>
+        <div class="notif-panel" id="notifPanel" hidden>
+          <div class="notif-head"><h3>Notifications</h3><span class="cell-sub" id="notifUnread">All caught up</span></div>
+          <div class="notif-actions"><button class="btn small" id="notifMute" type="button">Sound: on</button><button class="btn small" id="notifReadAll" type="button">Mark all read</button></div>
+          <div id="notifList"><div class="empty-note">No new notifications.</div></div>
+        </div>
+      </div>
       <div class="avatar-chip"><span class="avatar" id="topbarAvatar">SG</span><span class="who" id="topbarWho">Stuart G.</span></div>
     </header>
 
@@ -6443,6 +6475,225 @@ function showWarnToast(msg){
   showToast(msg, true);
 }
 
+/* ---------- task notifications (bell) — 2 Dec 2026 ----------
+   The dashboard refreshes every 5 min (fetchLive) and on manual
+   Refresh. A task that appears in the signed-in user's own queue on a
+   LATER refresh — never one already there at first load — raises a
+   notification: a red dot + count on the topbar bell, a two-tone
+   chime (Web Audio, gesture-unlocked, mutable), and a toast line near
+   the top-right. The bell panel lists them newest first; clicking one
+   opens that task's detail through the role's own opener. Scope is
+   the user's own queue only: admin -> adminQueueMatch, physio -> their
+   MY_TASKS, owner -> ownerQueueMatch, plain staff -> none (they see
+   no tasks). State is in-memory, so reloading the page re-baselines
+   and never floods old tasks. */
+var NOTIF_SEEN = {};          /* task id -> true, in-scope open tasks already counted */
+var NOTIF_BASELINED = false;  /* first scan only records the baseline, never notifies */
+var NOTIF_LIST = [];          /* newest first: {id,type,typeLabel,patient,title,when,whenLabel,read} */
+var NOTIF_TOTAL = 0;          /* notifications received this session (for the "latest 20" note) */
+var NOTIF_MUTED = false;      /* persisted in localStorage */
+var NOTIF_TOAST_TIMER = null;
+var NOTIF_AUDIO_CTX = null;
+var NOTIF_PANEL_OPEN = false;
+try { if (typeof localStorage !== "undefined" && localStorage.getItem("fm_notif_muted") === "1") NOTIF_MUTED = true; } catch(e){}
+/* The signed-in user's own open tasks — the same queue each role sees
+   on their home page. Admin + physio (one person, both) gets the
+   union, de-duplicated by id. Plain staff see no tasks, so they get
+   no notifications. */
+function notifScopeTasks(){
+  var out = [], seen = {};
+  function add(list, match){
+    (list || []).forEach(function(a){
+      if (!a || a.done) return;
+      if (match && !match(a.savedOutcome, a.type, a.metadata)) return;
+      var k = String(a.id);
+      if (!seen[k]){ seen[k] = true; out.push(a); }
+    });
+  }
+  if (typeof ACCESS !== "undefined" && ACCESS){
+    if (ACCESS.isOwner) add(ADMIN_ACTIONS, ownerQueueMatch);
+    if (ACCESS.role === "admin") add(ADMIN_ACTIONS, adminQueueMatch);
+    if (ACCESS.practitionerId != null) add(MY_TASKS, null);
+  }
+  return out;
+}
+function notifUnreadCount(){
+  var n = 0;
+  NOTIF_LIST.forEach(function(x){ if (!x.read) n++; });
+  return n;
+}
+function renderNotifBell(){
+  var badge = document.getElementById("notifBadge");
+  var n = notifUnreadCount();
+  if (badge){ badge.hidden = n === 0; badge.textContent = n > 99 ? "99+" : String(n); }
+  var muteBtn = document.getElementById("notifMute");
+  if (muteBtn) muteBtn.textContent = NOTIF_MUTED ? "Sound: off" : "Sound: on";
+  if (NOTIF_PANEL_OPEN) renderNotifPanel();
+}
+function renderNotifPanel(){
+  var list = document.getElementById("notifList"); if (!list) return;
+  var head = document.getElementById("notifUnread");
+  var n = notifUnreadCount();
+  if (head) head.textContent = n ? (n + " unread") : "All caught up";
+  if (!NOTIF_LIST.length){ list.innerHTML = '<div class="empty-note">No new notifications.</div>'; return; }
+  list.innerHTML = NOTIF_LIST.map(function(x){
+    return '<button type="button" class="notif-row' + (x.read ? "" : " unread") + '" data-notif-id="' + x.id + '"><span class="notif-row-main">' + escHtml(x.typeLabel) + (x.patient ? " — " + escHtml(x.patient) : "") + '</span><span class="notif-row-sub">' + escHtml(x.whenLabel || "") + (x.read ? "" : ' <span class="tag">New</span>') + "</span></button>";
+  }).join("") + (NOTIF_TOTAL > 20 ? '<div class="foot-note" style="text-align:left">Showing the latest 20 notifications.</div>' : "");
+}
+function notifOpenPanel(){
+  NOTIF_PANEL_OPEN = true;
+  var panel = document.getElementById("notifPanel"); if (panel) panel.hidden = false;
+  NOTIF_LIST.forEach(function(x){ x.read = true; });
+  renderNotifBell();
+}
+function notifClosePanel(){
+  NOTIF_PANEL_OPEN = false;
+  var panel = document.getElementById("notifPanel"); if (panel) panel.hidden = true;
+}
+function notifTogglePanel(){ if (NOTIF_PANEL_OPEN) notifClosePanel(); else notifOpenPanel(); }
+function notifSetMuted(m){
+  NOTIF_MUTED = !!m;
+  try { if (typeof localStorage !== "undefined") localStorage.setItem("fm_notif_muted", NOTIF_MUTED ? "1" : "0"); } catch(e){}
+  renderNotifBell();
+}
+/* The chime is created only on a user gesture (first click / keypress
+   on the page) — browsers block AudioContext before one. The chime
+   itself resumes the context if it was suspended, and fails silent
+   whenever audio is unavailable, so a refresh can never throw or
+   block on sound. */
+function notifUnlockAudio(){
+  try {
+    var AC = (typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext)) || null;
+    if (!AC) return;
+    if (!NOTIF_AUDIO_CTX) NOTIF_AUDIO_CTX = new AC();
+    if (NOTIF_AUDIO_CTX.state === "suspended" && NOTIF_AUDIO_CTX.resume){ var p = NOTIF_AUDIO_CTX.resume(); if (p && p.catch) p.catch(function(){}); }
+  } catch(e){}
+}
+function notifPlayChime(){
+  if (NOTIF_MUTED) return;
+  try {
+    var AC = (typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext)) || null;
+    if (!AC) return;
+    if (!NOTIF_AUDIO_CTX) NOTIF_AUDIO_CTX = new AC();
+    var ctx = NOTIF_AUDIO_CTX;
+    if (ctx.state === "suspended" && ctx.resume){ var p = ctx.resume(); if (p && p.catch) p.catch(function(){}); }
+    if (ctx.state !== "running") return;
+    /* Two-tone chime: E5 then B5, sine, gentle attack/decay — no file. */
+    var now = ctx.currentTime;
+    [[880, 0], [1318.5, 0.14]].forEach(function(pair){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = pair[0];
+      g.gain.setValueAtTime(0.0001, now + pair[1]);
+      g.gain.exponentialRampToValueAtTime(0.12, now + pair[1] + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + pair[1] + 0.5);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + pair[1]); o.stop(now + pair[1] + 0.55);
+    });
+  } catch(e){}
+}
+/* Own element + own timer, so it never overwrites the save toast. */
+function notifShowToast(fresh){
+  var t = document.getElementById("notifToast"); if (!t) return;
+  var types = [];
+  fresh.forEach(function(a){ var lab = a.typeLabel || humanize(a.type || "Task"); if (types.indexOf(lab) === -1) types.push(lab); });
+  var named = types.slice(0, 2).join(", ");
+  var more = types.length > 2 ? " and more" : "";
+  t.textContent = fresh.length + (fresh.length === 1 ? " new task — " : " new tasks — ") + named + more;
+  t.classList.add("show");
+  if (NOTIF_TOAST_TIMER){ clearTimeout(NOTIF_TOAST_TIMER); NOTIF_TOAST_TIMER = null; }
+  NOTIF_TOAST_TIMER = setTimeout(function(){
+    t.classList.remove("show");
+    NOTIF_TOAST_TIMER = null;
+  }, 5000);
+}
+/* The diff itself: called at the end of applyLiveData, so every
+   refresh (5-min timer, manual Refresh, first load) runs it on the
+   freshly built lists. First run baselines only. Later runs notify
+   for in-scope open tasks never seen before. A refresh with zero new
+   tasks changes nothing — no dot flicker, no toast, no chime. */
+function notifScan(){
+  try {
+    var items = notifScopeTasks();
+    var fresh = [];
+    items.forEach(function(a){
+      var k = String(a.id);
+      if (!NOTIF_SEEN[k]) fresh.push(a);
+      NOTIF_SEEN[k] = true;
+    });
+    if (!NOTIF_BASELINED){ NOTIF_BASELINED = true; renderNotifBell(); return; }
+    if (!fresh.length) return;
+    fresh.sort(function(x, y){ return (x.createdAt || "") < (y.createdAt || "") ? -1 : 1; });
+    fresh.forEach(function(a){
+      NOTIF_LIST.unshift({ id: a.id, type: a.type || "", typeLabel: a.typeLabel || humanize(a.type || "Task"), patient: a.patient || "", title: a.t || a.why || a.action || "", when: a.createdAt || "", whenLabel: a.createdLabel || a.openedLabel || "", read: false });
+      NOTIF_TOTAL++;
+    });
+    if (NOTIF_LIST.length > 20) NOTIF_LIST.length = 20;
+    renderNotifBell();
+    notifShowToast(fresh);
+    notifPlayChime();
+  } catch(e){}
+}
+/* Open a notification's task through the role's own detail — after
+   navigating to that role's page, so the detail is visible, not
+   rendered into a hidden page. Still open = full detail with Mark
+   done. Done / cancelled = the same read-only detail (admin +
+   physio openers render it; the owner has no done-task detail, so
+   the honest toast is the degradation there). Gone entirely = the
+   honest "no longer open" toast, never a dead row or an error. */
+function notifOpenTask(taskId){
+  notifClosePanel();
+  var id = String(taskId);
+  var foundOpen = null, foundDone = false;
+  if (typeof ACCESS !== "undefined" && ACCESS){
+    if (ACCESS.isOwner){
+      (ADMIN_ACTIONS || []).forEach(function(a){ if (String(a.id) === id) foundOpen = a; });
+      if (foundOpen){ if (typeof showPage === "function") showPage("owner-overview"); openOwnerTaskDetail(foundOpen.id); return; }
+      (COMPLETED_TASKS || []).forEach(function(a){ if (String(a.id) === id) foundDone = true; });
+      (CANCELLED_TASKS || []).forEach(function(a){ if (String(a.id) === id) foundDone = true; });
+    } else if (ACCESS.role === "admin"){
+      (ADMIN_ACTIONS || []).forEach(function(a){ if (String(a.id) === id) foundOpen = a; });
+      if (foundOpen){ if (typeof showPage === "function") showPage("admin-today"); openAdminTaskDetail(foundOpen.id); return; }
+      (COMPLETED_TASKS || []).forEach(function(a){ if (String(a.id) === id) foundDone = true; });
+      (CANCELLED_TASKS || []).forEach(function(a){ if (String(a.id) === id) foundDone = true; });
+      if (foundDone){ if (typeof showPage === "function") showPage("admin-today"); openAdminTaskDetail(taskId); return; }
+    } else if (ACCESS.practitionerId != null){
+      (MY_TASKS || []).forEach(function(a){ if (String(a.id) === id) foundOpen = a; });
+      if (foundOpen){ if (typeof showPage === "function") showPage("my-tasks"); openMyTaskDetail(foundOpen.id); return; }
+      (MY_TASKS_DONE || []).forEach(function(a){ if (String(a.id) === id) foundDone = true; });
+      (MY_TASKS_CANCELLED || []).forEach(function(a){ if (String(a.id) === id) foundDone = true; });
+      if (foundDone){ if (typeof showPage === "function") showPage("my-tasks"); openMyTaskDetail(taskId); return; }
+    }
+  }
+  showWarnToast("This task is no longer open.");
+}
+/* Delegated bell + panel clicks — one listener on document, so the
+   bell survives every re-render (the topbar is static, the panel rows
+   are re-rendered on every scan). Clicking anywhere outside the wrap
+   closes the panel. */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest("#notifBell")){ notifTogglePanel(); return; }
+  var row = t.closest("[data-notif-id]");
+  if (row){ notifOpenTask(row.getAttribute("data-notif-id")); return; }
+  if (t.closest("#notifMute")){ notifSetMuted(!NOTIF_MUTED); return; }
+  if (t.closest("#notifReadAll")){ NOTIF_LIST.forEach(function(x){ x.read = true; }); renderNotifBell(); return; }
+  if (t.closest("#notifToast")){ var nt = document.getElementById("notifToast"); if (nt) nt.classList.remove("show"); notifOpenPanel(); return; }
+  if (NOTIF_PANEL_OPEN && !t.closest("#notifWrap")) notifClosePanel();
+});
+document.addEventListener("click", notifUnlockAudio);
+document.addEventListener("keydown", notifUnlockAudio);
+/* Test-facing state — the harness reads state through these instead
+   of reaching into IIFE locals. */
+function notifState(){ return { baselined: NOTIF_BASELINED, seen: Object.keys(NOTIF_SEEN).length, list: NOTIF_LIST.map(function(x){ return { id: x.id, read: x.read }; }), unread: notifUnreadCount(), total: NOTIF_TOTAL, muted: NOTIF_MUTED, panelOpen: NOTIF_PANEL_OPEN }; }
+function notifReset(){
+  NOTIF_SEEN = {}; NOTIF_BASELINED = false; NOTIF_LIST = []; NOTIF_TOTAL = 0; NOTIF_MUTED = false; NOTIF_PANEL_OPEN = false;
+  if (NOTIF_TOAST_TIMER){ clearTimeout(NOTIF_TOAST_TIMER); NOTIF_TOAST_TIMER = null; }
+  var p = document.getElementById("notifPanel"); if (p) p.hidden = true;
+  var t = document.getElementById("notifToast"); if (t) t.classList.remove("show");
+  renderNotifBell();
+}
+
 /* The ONE task-completion helper, shared by the Admin Today row
    Mark done button, the task-detail "Mark done" button and the Overview
    "Mark done" button. Tasks have no outcome column, so the outcome is
@@ -8383,6 +8634,10 @@ function applyLiveData(data){
   rebuildTaskPanels(lists);
   REFERRALS = lists.referrals || [];
   renderReferrals();
+  /* New-task notifications (2 Dec 2026): diff the freshly built lists
+     against the seen-set — first load baselines, later refreshes notify
+     for in-scope tasks that just arrived. */
+  notifScan();
 }
 
 var unprocShowN = 100;
