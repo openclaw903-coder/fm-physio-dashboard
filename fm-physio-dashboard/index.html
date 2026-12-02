@@ -1458,13 +1458,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
 
         <div class="journey" id="journeySteps" aria-label="Today's journey"></div>
 
-        <div class="panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Today&rsquo;s actions</h3><span class="tag blue">Admin only</span></div>
-          <div class="action-head"><span>Complete</span><span>Status</span><span>Patient</span><span>Action</span><span>Why</span><span>Due</span><span>Outcome</span></div>
-          <div id="actionRows"></div>
-          <div class="empty-note hidden-row" id="actionEmpty">No actions due today.</div>
-        </div>
-
         <h3 style="font-size:21px;margin:26px 0 14px">All admin tasks</h3>
 <div class="panel" style="margin-bottom:22px">
           <h3>Open by type</h3>
@@ -3139,8 +3132,12 @@ function urgentSignals(t){
    task renders once, never in a separate Urgent panel. */
 function urgentFirstCmp(x, y){ return (urgentSignals(y).length ? 1 : 0) - (urgentSignals(x).length ? 1 : 0); }
 function sortUrgentFirst(list){ return list.slice().sort(urgentFirstCmp); }
-/* One row renderer for BOTH Today's actions and Urgent — identical columns:
-   Mark done button, Status, Patient, Action, Why, Due, Outcome. */
+/* Row renderer with the shared Mark done + outcome markup: Mark done button,
+   Status, Patient, Action, Why, Due, Outcome. Its only call site was the
+   Admin Today "Today's actions" box, removed 2 Dec 2026 — the function is
+   kept because the harness tests pin this exact markup (Mark done button,
+   no checkbox, no canComplete); the live lists now render through
+   adminBottomRowHTML / myTaskRowHTML. */
 function actionRowHTML(a, kind, idx){
   /* Overdue pill comes from the SLA view via taskOverdue (due-date
      fallback for tasks with no SLA rule). The due-date label itself
@@ -3255,11 +3252,13 @@ function bindPhysioClicks(scope){
    completion date (completed_at): on time + late = completed this week.
    A task marked done on the list below joins the completed counts — an overdue
    task finished now counts as late, a task due today counts as on time.
-   Due today is not a box: it stays in the journey strip and the actions list.
+   Due today is not a box: it stays in the journey strip only.
    "Due today" has ONE definition everywhere on this page — an open task whose
    due date is today (dueISO === TODAY_ISO): the journey strip counts it,
-   Today's actions lists exactly those tasks, and the Urgent list never
-   double-counts them (see the partition in renderAdmin). */
+   and the NEEDS ACTION list below shows it (filter with the Today date
+   pill, or the Urgent tab when it is urgent). The separate "Today's
+   actions" box was removed 2 Dec 2026 — it listed exactly those tasks
+   a second time. */
 function adminStats(){
   /* Admin Today is the admin's own queue only (2 Dec 2026) — every set
      below is the admin queue (adminQueueMatch), never the whole clinic
@@ -3602,44 +3601,21 @@ function renderAdmin(){
   document.getElementById("journeySteps").innerHTML = journeyHTML(s);
   bindAdminKpiClicks();
 
-  /* The page's two task sections overlap by design (30 Nov 2026): Today's
-     actions takes every task due today (the one "due today" definition
-     above), urgent or not; the bottom Open list takes ALL in-range open
-     tasks with urgent rows pinned at the top — so a due-today task shows
-     in both. That duplication predates the Urgent merge; the merge only
-     removed the separate Urgent panel. */
-  var todayList = inR.filter(function(a){ return a.dueISO === TODAY_ISO; });
-  var todayIds = {};
-  todayList.forEach(function(a){ todayIds[a.id] = true; });
-
   /* Nav badge — urgent open tasks in the ADMIN queue, in range. The
      separate Urgent panel is gone (30 Nov 2026): urgent rows pin to
      the top of the Open tab of All admin tasks below instead, so no
-     task renders twice. The badge only updates for the admin role —
-     Admin Today is admin-only, and other roles' ADMIN_ACTIONS are
-     their own scoped lists, never the admin queue. */
-  var urgAdmin = ADMIN_ACTIONS.filter(function(a){ return !a.done && adminQueueMatch(a.savedOutcome, a.type, a.metadata) && inRange(a.dueISO) && urgentSignals(a).length && !todayIds[a.id]; });
+     task renders twice. Due-today urgent tasks count toward the badge
+     too (2 Dec 2026: the Today's actions box was removed, so they are
+     no longer listed anywhere else). The badge only updates for the
+     admin role — Admin Today is admin-only, and other roles'
+     ADMIN_ACTIONS are their own scoped lists, never the admin queue. */
+  var urgAdmin = ADMIN_ACTIONS.filter(function(a){ return !a.done && adminQueueMatch(a.savedOutcome, a.type, a.metadata) && inRange(a.dueISO) && urgentSignals(a).length; });
   var urgExtra = URGENT_EXTRA.filter(function(u){ return !u.done && adminQueueMatch(u.savedOutcome, u.type, u.metadata) && inRange(u.dueISO) && urgentSignals(u).length; });
   var urgCount = urgAdmin.length + urgExtra.length;
   if (ACCESS.role === "admin"){
     var badge = document.getElementById("urgentBadge");
     if(badge) badge.style.display = urgCount ? "" : "none";
   }
-
-  /* Today's actions — every task due today, and nothing else. A due-today
-     task shows here even when it also carries urgent signals, so this list
-     always matches the journey strip's "Due today" count. */
-  var rest = todayList;
-  var restHtml = rest.slice(0, adminShowN).map(function(a){
-    return actionRowHTML(a, "admin", ADMIN_ACTIONS.indexOf(a));
-  }).join("");
-  if(rest.length > adminShowN) restHtml += '<div class="load-more-row"><button class="btn" id="adminMore">Load more · '+(rest.length - adminShowN)+' more</button></div>';
-  document.getElementById("actionRows").innerHTML = restHtml;
-  document.getElementById("actionEmpty").classList.toggle("hidden-row", rest.length>0);
-  bindActionRows(document.getElementById("actionRows"));
-  bindAdminTaskDetail(document.getElementById("actionRows"));
-  var amb = document.getElementById("adminMore");
-  if(amb) amb.addEventListener("click", function(){ adminShowN += 60; renderAdmin(); });
 
   /* Bottom list — "All admin tasks", with status chips above it.
      All = every task regardless of status (open + completed +
@@ -3737,7 +3713,7 @@ function renderAdminCountsOnly(){
   bindAdminKpiClicks();
 }
 /* Admin Today task detail — opens one task from the Admin Today lists
-   (Urgent / Today's actions / All admin tasks) in the same shared
+   (Urgent / All admin tasks) in the same shared
    detail rows as the patient file and My Tasks. The lookup searches
    ADMIN_ACTIONS, then the completed / cancelled lists, then the urgent
    extras. Back returns to Admin Today with the filter state untouched
