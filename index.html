@@ -916,22 +916,22 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div><h2>Overview</h2></div>
         </div>
 
-        <div class="needs-strip" aria-label="Needs attention">
+        <div class="needs-strip" id="ovNeedsStrip" aria-label="Needs attention">
           <span class="ns-label">Needs attention</span>
-          <button class="ns-item" data-goto="admin-today">Overdue tasks · <b class="num" id="nsOverdue">—</b></button>
-          <button class="ns-item" data-goto="unprocessed">Unprocessed · <b class="num" id="nsUnproc">—</b></button>
-          <button class="ns-item" data-goto="complaints">Complaints &amp; refunds · <b class="num" id="nsComplaints">—</b> tasks</button>
-          <button class="ns-item" data-goto="patients" data-goto-anchor="referralsPanel">Referrals to check · <b class="num" id="nsReferrals">0</b></button>
-          <button class="ns-item" data-goto="dnc">Do Not Call · <b class="num" id="nsDnc">—</b></button>
+          <button class="ns-item" data-goto="admin-today" id="nsOverdueBtn">Overdue tasks · <b class="num" id="nsOverdue">—</b></button>
+          <button class="ns-item" data-goto="unprocessed" id="nsUnprocBtn">Unprocessed · <b class="num" id="nsUnproc">—</b></button>
+          <button class="ns-item" data-goto="complaints" id="nsComplaintsBtn">Complaints &amp; refunds · <b class="num" id="nsComplaints">—</b> tasks</button>
+          <button class="ns-item" data-goto="patients" data-goto-anchor="referralsPanel" id="nsReferralsBtn">Referrals to check · <b class="num" id="nsReferrals">0</b></button>
+          <button class="ns-item" data-goto="dnc" id="nsDncBtn">Do Not Call · <b class="num" id="nsDnc">—</b></button>
         </div>
 
         <div class="kpis">
-          <button class="kpi kpi-link" data-goto="appointments"><div class="k-label">Total appointments</div><div class="k-value num" id="kpiAppts">—</div><div class="k-sub">All time</div></button>
-          <button class="kpi kpi-link" data-goto="patients"><div class="k-label">Patients</div><div class="k-value num" id="kpiPatients">—</div><div class="k-sub">Contacts</div></button>
-          <button class="kpi kpi-link" data-goto="admin-today"><div class="k-label">Open tasks</div><div class="k-value num" id="kpiOpenTasks">—</div><div class="k-sub" id="kpiTasksSub"></div></button>
+          <button class="kpi kpi-link" data-goto="appointments" id="kpiApptsBtn"><div class="k-label" id="kpiApptsLabel">Total appointments</div><div class="k-value num" id="kpiAppts">—</div><div class="k-sub">All time</div></button>
+          <button class="kpi kpi-link" data-goto="patients" id="kpiPatientsBtn"><div class="k-label" id="kpiPatientsLabel">Patients</div><div class="k-value num" id="kpiPatients">—</div><div class="k-sub">Contacts</div></button>
+          <button class="kpi kpi-link" data-goto="admin-today" id="kpiOpenTasksBtn"><div class="k-label" id="kpiOpenTasksLabel">Open tasks</div><div class="k-value num" id="kpiOpenTasks">—</div><div class="k-sub" id="kpiTasksSub"></div></button>
           <button class="kpi kpi-link" data-goto="ai" id="ovAiKpi"><div class="k-label">AI interactions</div><div class="k-value num" id="kpiInteractions">—</div><div class="k-sub">All AI agents · all time</div></button>
-          <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">Cancellations</div><div class="k-value num" id="kpiCanc">—</div><div class="k-sub" id="kpiCancSub">All time</div></button>
-          <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">DNAs</div><div class="k-value num" id="kpiDna">—</div><div class="k-sub" id="kpiDnaSub">All time</div></button>
+          <button class="kpi kpi-link" data-goto="cancellations" id="kpiCancBtn"><div class="k-label">Cancellations</div><div class="k-value num" id="kpiCanc">—</div><div class="k-sub" id="kpiCancSub">All time</div></button>
+          <button class="kpi kpi-link" data-goto="cancellations" id="kpiDnaBtn"><div class="k-label">DNAs</div><div class="k-value num" id="kpiDna">—</div><div class="k-sub" id="kpiDnaSub">All time</div></button>
         </div>
 
         <div class="kpis kpis-3" id="ovPayStrip" style="margin-bottom:22px" aria-label="Deposits">
@@ -941,34 +941,36 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
 
         <div class="oc-grid">
-          <div class="panel">
+          <div class="panel" id="ovLiveTodayPanel">
             <div class="panel-head"><h3>Live Today</h3><button class="link-btn" data-goto="admin-today">Admin Today →</button></div>
             <div class="rows">
-              <div class="row-item" data-goto="admin-today"><div class="row-main"><div class="row-title">Due today</div><div class="row-sub">Admin actions due today</div></div><div class="row-side"><div class="t num" id="ovDueToday">—</div></div></div>
-              <div class="row-item" data-goto="unprocessed"><div class="row-main"><div class="row-title">Unprocessed appointments</div><div class="row-sub">Pending appointments</div></div><div class="row-side"><div class="t num" id="ovUnproc">—</div></div></div>
-              <div class="row-item" data-goto="team-tasks"><div class="row-main"><div class="row-title">Waiting on physios</div><div class="row-sub" id="ovWaitingSub">Open tasks linked to a physio</div></div><div class="row-side"><div class="t num" id="ovWaiting">—</div></div></div>
+              <div class="row-item" data-goto="admin-today" id="ovDueTodayRow"><div class="row-main"><div class="row-title">Due today</div><div class="row-sub">Admin actions due today</div></div><div class="row-side"><div class="t num" id="ovDueToday">—</div></div></div>
+              <div class="row-item" data-goto="unprocessed" id="ovUnprocRow"><div class="row-main"><div class="row-title">Unprocessed appointments</div><div class="row-sub">Pending appointments</div></div><div class="row-side"><div class="t num" id="ovUnproc">—</div></div></div>
+              <div class="row-item" data-goto="team-tasks" id="ovWaitingRow"><div class="row-main"><div class="row-title">Waiting on physios</div><div class="row-sub" id="ovWaitingSub">Open tasks linked to a physio</div></div><div class="row-side"><div class="t num" id="ovWaiting">—</div></div></div>
+              <div class="row-item" data-goto="my-appointments" id="ovMyApptsTodayRow" style="display:none"><div class="row-main"><div class="row-title">Appointments today</div><div class="row-sub">Your appointments today</div></div><div class="row-side"><div class="t num" id="ovMyApptsToday">—</div></div></div>
+              <div class="row-item" data-goto="my-appointments" id="ovMyApptsUpcomingRow" style="display:none"><div class="row-main"><div class="row-title">Upcoming appointments</div><div class="row-sub">Your appointments after today</div></div><div class="row-side"><div class="t num" id="ovMyApptsUpcoming">—</div></div></div>
             </div>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="ovPatientAlertsPanel">
             <div class="panel-head"><h3>Patient alerts</h3></div>
             <div class="rows">
-              <div class="row-item" data-goto="complaints"><div class="row-main"><div class="row-title">Complaints &amp; refunds</div><div class="row-sub" id="ovCompSub">Complaints / refunds · all time</div></div><div class="row-side"><div class="t num" id="ovCompTasks">—</div><div class="row-sub">Tasks</div></div></div>
-              <div class="row-item" data-goto="patients" data-goto-anchor="referralsPanel"><div class="row-main"><div class="row-title">Referrals to check</div><div class="row-sub" id="ovRefSub">From Supabase</div></div><div class="row-side"><div class="t num" id="ovRefCount">0</div></div></div>
-              <div class="row-item" data-goto="dnc"><div class="row-main"><div class="row-title">Do Not Call</div><div class="row-sub">Contacts flagged DNC</div></div><div class="row-side"><div class="t num" id="ovDnc">—</div></div></div>
+              <div class="row-item" data-goto="complaints" id="ovCompRow"><div class="row-main"><div class="row-title">Complaints &amp; refunds</div><div class="row-sub" id="ovCompSub">Complaints / refunds · all time</div></div><div class="row-side"><div class="t num" id="ovCompTasks">—</div><div class="row-sub">Tasks</div></div></div>
+              <div class="row-item" data-goto="patients" data-goto-anchor="referralsPanel" id="ovRefRow"><div class="row-main"><div class="row-title">Referrals to check</div><div class="row-sub" id="ovRefSub">From Supabase</div></div><div class="row-side"><div class="t num" id="ovRefCount">0</div></div></div>
+              <div class="row-item" data-goto="dnc" id="ovDncRow"><div class="row-main"><div class="row-title">Do Not Call</div><div class="row-sub">Contacts flagged DNC</div></div><div class="row-side"><div class="t num" id="ovDnc">—</div></div></div>
             </div>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="ovGrowthPanel">
             <div class="panel-head"><h3>Growth</h3><button class="link-btn" data-goto="enquiries">Enquiries →</button></div>
             <div class="rows">
-              <div class="row-item" data-goto="enquiries"><div class="row-main"><div class="row-title">New patients</div><div class="row-sub" id="ovNewSub">New contacts</div></div><div class="row-side"><div class="t num" id="ovNewPatients">—</div></div></div>
-              <div class="row-item" data-goto="progress"><div class="row-main"><div class="row-title">Attended appointments</div><div class="row-sub" id="ovAttendedSub"></div></div><div class="row-side"><div class="t num" id="ovAttended">—</div></div></div>
-              <div class="row-item" data-goto="enquiries"><div class="row-main"><div class="row-title">Lost leads</div><div class="row-sub">Enquiries not booked</div></div><div class="row-side"><div class="t num" id="ovLost">—</div></div></div>
+              <div class="row-item" data-goto="enquiries" id="ovNewRow"><div class="row-main"><div class="row-title">New patients</div><div class="row-sub" id="ovNewSub">New contacts</div></div><div class="row-side"><div class="t num" id="ovNewPatients">—</div></div></div>
+              <div class="row-item" data-goto="progress" id="ovAttendedRow"><div class="row-main"><div class="row-title">Attended appointments</div><div class="row-sub" id="ovAttendedSub"></div></div><div class="row-side"><div class="t num" id="ovAttended">—</div></div></div>
+              <div class="row-item" data-goto="enquiries" id="ovLostRow"><div class="row-main"><div class="row-title">Lost leads</div><div class="row-sub">Enquiries not booked</div></div><div class="row-side"><div class="t num" id="ovLost">—</div></div></div>
             </div>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="ovReactivationPanel">
             <div class="panel-head"><h3>Reactivation</h3><button class="link-btn" data-goto="discharged">Discharged Patients →</button></div>
             <div class="rows">
               <div class="row-item" data-goto="discharged"><div class="row-main"><div class="row-title">Reactivated patients</div><div class="row-sub">Booked again after discharge</div></div></div>
@@ -977,8 +979,8 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           </div>
         </div>
 
-        <div class="panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Appointments · last 3 months</h3><button class="link-btn" data-goto="progress">Progress →</button></div>
+        <div class="panel" style="margin-bottom:22px" id="ovTrendPanel">
+          <div class="panel-head"><h3>Appointments · last 3 months</h3><button class="link-btn" data-goto="progress" id="ovTrendLink">Progress →</button></div>
           <div id="ovTrend"></div>
         </div>
 
@@ -990,6 +992,9 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
             <div class="row-item ai-row" data-goto="ai"><div class="row-main"><div class="row-title">Outbound Calling</div><div class="row-sub">Reactivation &amp; follow-up calls</div></div><div class="ai-num num" id="ovAiOutBooked">—</div><div class="ai-num num" id="ovAiOutCalls">—</div><div class="ai-num num" id="ovAiOutMins">—</div><div class="ai-num num" id="ovAiOutCost">—</div></div>
             <div class="row-item ai-row" data-goto="ai"><div class="row-main"><div class="row-title">Inbound Chat</div><div class="row-sub">Website chat</div></div><div class="ai-num num" id="ovAiChatBooked">—</div><div class="ai-num num" id="ovAiChatCalls">—</div><div class="ai-num num" id="ovAiChatMins">—</div><div class="ai-num num" id="ovAiChatCost">—</div></div>
           </div>
+        </div>
+        <div class="panel" id="ovStaffEmpty" style="display:none">
+          <div class="empty-note" id="ovStaffEmptyText">No overview yet — ask the owner to grant you pages.</div>
         </div>
       </section>
 
@@ -1460,28 +1465,6 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <div class="empty-note hidden-row" id="actionEmpty">No actions due today.</div>
         </div>
 
-        <div class="panel" style="margin-bottom:22px">
-          <div class="panel-head"><h3>Physio tasks</h3><button class="link-btn" data-goto="team-tasks">Team Tasks →</button></div>
-          <div id="physioTaskList"></div>
-          <h3 style="font-size:16px;margin:18px 0 8px">This week</h3>
-          <div class="list-head" id="physioWeekHead" style="grid-template-columns:1fr .7fr .7fr"><span>Physio</span><span>Received</span><span style="text-align:right">Completed</span></div>
-          <div id="physioWeek"></div>
-        </div>
-
-        <div class="grid-2eq">
-          <div class="panel">
-            <div class="panel-head"><h3>Unprocessed appointments</h3><button class="link-btn" data-goto="unprocessed">Full page →</button></div>
-            <div class="list-head" style="grid-template-columns:1fr .8fr .8fr"><span>Physio</span><span>Unprocessed</span><span style="text-align:right">Oldest</span></div>
-            <div id="unprocByPhysio"></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head"><h3>Do not call</h3><button class="link-btn" data-goto="dnc">Full page →</button></div>
-            <div class="list-head" style="grid-template-columns:.9fr 1.6fr"><span>Patient</span><span>Reason</span></div>
-            <div id="adminDncMini"><div class="empty-note">No data yet</div></div>
-          </div>
-        </div>
-
         <h3 style="font-size:21px;margin:26px 0 14px">All admin tasks</h3>
 <div class="panel" style="margin-bottom:22px">
           <h3>Open by type</h3>
@@ -1885,7 +1868,10 @@ function applySidebarAccess(){
   /* Overview links into Admin Today (needs strip, Open tasks KPI, Live
      Today head + Due today row) follow the same admin-only gate — a
      non-admin must never see a path to the denied page. Re-applied on
-     every data render by applyAdminTodayLinkVisibility. */
+     every data render by applyAdminTodayLinkVisibility. The per-role
+     Overview scoping runs first (same retarget-before-hide order as
+     applyDateFilter). */
+  if (typeof applyOverviewScope === "function") applyOverviewScope();
   if (typeof applyAdminTodayLinkVisibility === "function") applyAdminTodayLinkVisibility();
   /* Signed-in identity follows the current user (see renderSidebarIdentity). */
   if (typeof renderSidebarIdentity === "function") renderSidebarIdentity();
@@ -3275,10 +3261,14 @@ function bindPhysioClicks(scope){
    Today's actions lists exactly those tasks, and the Urgent list never
    double-counts them (see the partition in renderAdmin). */
 function adminStats(){
-  var inR = ADMIN_ACTIONS.filter(function(a){ return inRange(a.dueISO); });
+  /* Admin Today is the admin's own queue only (2 Dec 2026) — every set
+     below is the admin queue (adminQueueMatch), never the whole clinic
+     queue. Counts WILL drop vs the old whole-clinic numbers; that is
+     the point. */
+  var inR = ADMIN_ACTIONS.filter(function(a){ return adminQueueMatch(a.savedOutcome, a.type, a.metadata) && inRange(a.dueISO); });
   var wkStart = isoAdd(TODAY_ISO, -((new Date(TODAY_ISO + "T12:00:00").getDay() + 6) % 7));
   var wkEnd = isoAdd(wkStart, 6);
-  var comp = COMPLETED_TASKS.filter(function(t){ return t.doneISO >= wkStart && t.doneISO <= wkEnd; });
+  var comp = COMPLETED_TASKS.filter(function(t){ return adminQueueMatch(t.savedOutcome, t.type, t.metadata) && t.doneISO >= wkStart && t.doneISO <= wkEnd; });
   var onTime = comp.filter(function(t){ return t.doneISO <= t.dueISO; }).length;
   var late = comp.length - onTime;
   inR.filter(function(a){ return a.done; }).forEach(function(a){
@@ -3294,7 +3284,7 @@ function adminStats(){
      every viewer in any timezone. Counted across all open tasks, not
      just those in the current due-date range. */
   var yesterdayISO = isoAdd(TODAY_ISO, -1);
-  var carriedCount = ADMIN_ACTIONS.filter(function(a){ return !a.done && a.createdISO === yesterdayISO; }).length;
+  var carriedCount = ADMIN_ACTIONS.filter(function(a){ return !a.done && adminQueueMatch(a.savedOutcome, a.type, a.metadata) && a.createdISO === yesterdayISO; }).length;
   return {
     inR: inR,
     completed: completed,
@@ -3302,7 +3292,7 @@ function adminStats(){
     late: late,
     notCompleted: open.length,
     overdue: overdue,
-    cancelled: CANCELLED_TASKS.filter(function(t){ return inRange(t.doneISO); }).length,
+    cancelled: CANCELLED_TASKS.filter(function(t){ return adminQueueMatch(t.savedOutcome, t.type, t.metadata) && inRange(t.doneISO); }).length,
     carried: carriedCount,
     dueToday: open.filter(function(a){ return a.dueISO === TODAY_ISO; }).length,
     chosen: inR.filter(function(a){ return !a.done && (a.outcome || a.custom.trim()); }).length,
@@ -3622,15 +3612,19 @@ function renderAdmin(){
   var todayIds = {};
   todayList.forEach(function(a){ todayIds[a.id] = true; });
 
-  /* Nav badge — urgent open tasks in range. The separate Urgent panel
-     is gone (30 Nov 2026): urgent rows pin to the top of the Open tab
-     of All admin tasks below instead, so no task renders twice. Same
-     count as the old panel, so the badge is unchanged. */
-  var urgAdmin = ADMIN_ACTIONS.filter(function(a){ return !a.done && inRange(a.dueISO) && urgentSignals(a).length && !todayIds[a.id]; });
-  var urgExtra = URGENT_EXTRA.filter(function(u){ return !u.done && inRange(u.dueISO) && urgentSignals(u).length; });
+  /* Nav badge — urgent open tasks in the ADMIN queue, in range. The
+     separate Urgent panel is gone (30 Nov 2026): urgent rows pin to
+     the top of the Open tab of All admin tasks below instead, so no
+     task renders twice. The badge only updates for the admin role —
+     Admin Today is admin-only, and other roles' ADMIN_ACTIONS are
+     their own scoped lists, never the admin queue. */
+  var urgAdmin = ADMIN_ACTIONS.filter(function(a){ return !a.done && adminQueueMatch(a.savedOutcome, a.type, a.metadata) && inRange(a.dueISO) && urgentSignals(a).length && !todayIds[a.id]; });
+  var urgExtra = URGENT_EXTRA.filter(function(u){ return !u.done && adminQueueMatch(u.savedOutcome, u.type, u.metadata) && inRange(u.dueISO) && urgentSignals(u).length; });
   var urgCount = urgAdmin.length + urgExtra.length;
-  var badge = document.getElementById("urgentBadge");
-  if(badge) badge.style.display = urgCount ? "" : "none";
+  if (ACCESS.role === "admin"){
+    var badge = document.getElementById("urgentBadge");
+    if(badge) badge.style.display = urgCount ? "" : "none";
+  }
 
   /* Today's actions — every task due today, and nothing else. A due-today
      task shows here even when it also carries urgent signals, so this list
@@ -3654,8 +3648,8 @@ function renderAdmin(){
      Completed / Cancelled come from their own lists (by completion
      date, in range). Completed/cancelled rows are read-only — no
      Mark done button. */
-  var doneInR = COMPLETED_TASKS.filter(function(t){ return inRange(t.doneISO); });
-  var cancInR = CANCELLED_TASKS.filter(function(t){ return inRange(t.doneISO); });
+  var doneInR = COMPLETED_TASKS.filter(function(t){ return adminQueueMatch(t.savedOutcome, t.type, t.metadata) && inRange(t.doneISO); });
+  var cancInR = CANCELLED_TASKS.filter(function(t){ return adminQueueMatch(t.savedOutcome, t.type, t.metadata) && inRange(t.doneISO); });
   /* Open is the home tab (30 Nov 2026): Pending + Overdue inside it,
      urgent rows pinned at the top of the same list — no separate
      Urgent panel, no duplication. Completed / Cancelled are history. */
@@ -3709,30 +3703,6 @@ function renderAdmin(){
     bindPatientClicks(bottomEl);
     bindAdminTaskDetail(bottomEl);
   }
-
-  /* Physio tasks — each physio's pending (unprocessed) appointments, the
-     same rows behind the per-physio pending counts. */
-  var pt = PHYSIO_TASKS.filter(function(t){ return inRange(t.createdISO); });
-  var ptHtml = pt.slice(0, ptShowN).map(function(t){
-    var w = t.waitH==null ? '<span class="tag grey">Open</span>' : (t.waitH>24 ? '<span class="wait-red">'+t.waitH+'h</span> <span class="tag red">→ Stuart</span>' : (t.waitH>4 ? t.waitH+'h <span class="tag amber">With admin</span>' : t.waitH+'h'));
-    var pat = t.pid ? '<button class="link-btn" style="padding:0;min-height:0" data-patient-link="'+t.pid+'">'+escHtml(t.patient)+'</button>' : escHtml(t.patient);
-    return '<div class="list-row" style="grid-template-columns:.7fr 1.3fr 1fr .9fr"><div><button class="link-btn cell-main" style="padding:0;min-height:0" data-physio="'+escHtml(t.physio)+'">'+escHtml(t.physio)+'</button></div><div class="cell-sub">'+escHtml(t.req)+'</div><div>'+pat+'</div><div style="text-align:right">'+w+'</div></div>';
-  }).join("");
-  if(pt.length > ptShowN) ptHtml += '<div class="load-more-row"><button class="btn" id="ptMore">Load more · '+(pt.length - ptShowN)+' more</button></div>';
-  document.getElementById("physioTaskList").innerHTML = pt.length ? ptHtml : '<div class="empty-note">No physio tasks in this date range.</div>';
-  bindPatientClicks(document.getElementById("physioTaskList"));
-  bindPhysioClicks(document.getElementById("physioTaskList"));
-  var ptb = document.getElementById("ptMore");
-  if(ptb) ptb.addEventListener("click", function(){ ptShowN += 50; renderAdmin(); });
-  var pwHead = document.getElementById("physioWeekHead");
-  if (pwHead) pwHead.style.display = PHYSIO_WEEK.length ? "" : "none";
-  document.getElementById("physioWeek").innerHTML = PHYSIO_WEEK.length ? PHYSIO_WEEK.map(function(p){
-    var nameCell = p.n==="Not assigned"
-      ? '<span class="cell-main">'+escHtml(p.n)+'</span>'
-      : '<button class="link-btn cell-main" style="padding:0;min-height:0" data-physio="'+escHtml(p.n)+'">'+escHtml(p.n)+'</button>';
-    return '<div class="list-row" style="grid-template-columns:1fr .7fr .7fr"><div>'+nameCell+'</div><div class="num">'+p.r+'</div><div class="num" style="text-align:right;'+(p.c<p.r?"color:var(--red);font-weight:800":"")+'">'+p.c+'</div></div>';
-  }).join("") : '<div class="empty-note">No tasks recorded this week.</div>';
-  bindPhysioClicks(document.getElementById("physioWeek"));
 
   /* Passed to Admin inbox (29 Nov 2026) — completed tasks physios
      escalated to the admin (metadata.outcome "Passed to Admin"),
@@ -3826,6 +3796,30 @@ function ownerQueueMatch(savedOutcome, type, metadata){
      no task carries that type live. */
   return savedOutcome === "Passed to Stuart" || type === "complaint" || type === "refund"
     || !!(metadata && metadata.subtype === "professional_enquiry");
+}
+/* The admin's queue (2 Dec 2026) — Admin Today shows ONLY the admin's
+   own tasks, mirroring ownerQueueMatch: a task belongs to the admin when
+   the SLA rule for its type names the admin ("Monique", or the joint
+   "Monique + Omni Voice" label), or when it was passed to the admin
+   (metadata.outcome "Passed to Admin"). Everything else is OUT:
+   physio-team types, Omni Voice-only types (api_outage,
+   technical_failure), and Stuart's queue (complaint, refund,
+   professional_enquiry, "Passed to Stuart"). The label check reads the
+   live task_sla_rules via slaRuleFor — never a hardcoded person-to-type
+   map. When SLA_RULES failed to load, the label branches read as
+   no-rule (the With flag hides the same way); only the Passed-to-Admin
+   branch can still match. Same (savedOutcome, type, metadata) shape as
+   ownerQueueMatch, so the same item shapes work in both. */
+function adminQueueMatch(savedOutcome, type, metadata){
+  /* "Passed to Stuart" leaves the admin's queue even when the task's
+     type rule names the admin — the outcome is the latest routing
+     decision, and Stuart's queue (ownerQueueMatch) claims it, so the
+     two queues stay a partition instead of both showing the task. */
+  if (savedOutcome === "Passed to Stuart") return false;
+  if (savedOutcome === "Passed to Admin") return true;
+  var r = slaRuleFor(type);
+  if (!r || !r.owner) return false;
+  return r.owner === "Monique" || r.owner === "Monique + Omni Voice";
 }
 function ownerDecisionTasks(){
   var seen = {}, out = [];
@@ -5419,6 +5413,11 @@ function applyDateFilter(){
      sees the card (or its "AI page →" link), and fetchAiCosts itself
      refuses to run for them — the summary must not leak through the
      card when the page is denied. */
+  /* Per-role Overview scoping runs BEFORE the two visibility passes:
+     it retargets the physio's admin-today links to the My pages, so the
+     admin-today hiding pass below no longer selects them; and it
+     restores them for the owner, so the hiding pass hides them again. */
+  if (typeof applyOverviewScope === "function") applyOverviewScope();
   applyOvAiCardVisibility();
   applyAdminTodayLinkVisibility();
   if (typeof fetchAiCosts === "function") fetchAiCosts();
@@ -5635,6 +5634,160 @@ function applyAdminTodayLinkVisibility(){
   document.querySelectorAll('[data-goto="admin-today"]').forEach(function(el){
     el.style.display = show ? "" : "none";
   });
+}
+/* ================= PER-ROLE OVERVIEW (2 Dec 2026) =================
+   The plain Overview page is ONE page whose content is scoped by the
+   signed-in user's role. The owner's Overview is the global one
+   (everything) and stays owner-only: no other role ever sees the
+   global numbers or panels. Each other role sees only its own scoped
+   version. Section visibility follows granted pages exactly: a section
+   renders exactly when the user is granted its page AND the owner's
+   Overview has that section. The performance section is the
+   "Appointments · last 3 months" trend panel (its data is the
+   dashboard_monthly_performance view); its link retargets to the
+   tracking page the user actually holds (Progress for the owner,
+   Performance for the admin). */
+function overviewScope(){
+  if (!ACCESS.loaded) return "owner";
+  if (ACCESS.isOwner) return "owner";
+  if (ACCESS.role === "admin") return "admin";
+  if (ACCESS.practitionerId) return "physio";
+  return "staff";
+}
+function applyOverviewScope(){
+  var scope = overviewScope();
+  var isOwner = scope === "owner";
+  var isAdmin = scope === "admin";
+  var isPhysio = scope === "physio";
+  function show(id, on){ var el = document.getElementById(id); if (el) el.style.display = on ? "" : "none"; }
+  function can(p){ return (typeof canAccessPage === "function") ? canAccessPage(p) : true; }
+  function label(id, text){ var el = document.getElementById(id); if (el) el.textContent = text; }
+  /* Link retargets — the delegated [data-goto] handler reads the
+     attribute at click time, so changing it reroutes the link. The
+     original is kept in data-goto-orig so a user-switch in the same tab
+     restores it. */
+  function retarget(id, page){ var el = document.getElementById(id); if (!el) return; if (el.getAttribute("data-goto-orig") == null) el.setAttribute("data-goto-orig", el.getAttribute("data-goto") || ""); el.setAttribute("data-goto", page); }
+  function restore(id){ var el = document.getElementById(id); if (!el) return; var o = el.getAttribute("data-goto-orig"); if (o != null && o !== "") el.setAttribute("data-goto", o); }
+  /* Needs strip — one button per page it links to. The Overdue button
+     links to Admin Today, which is admin-only: for the owner it stays
+     hidden (applyAdminTodayLinkVisibility hides admin-today links for
+     non-admins); for the physio it retargets to My Tasks. */
+  show("ovNeedsStrip", isOwner || isAdmin || isPhysio);
+  show("nsOverdueBtn", isAdmin || isPhysio);
+  show("nsUnprocBtn", isOwner || isAdmin);
+  show("nsComplaintsBtn", isOwner || isAdmin);
+  show("nsReferralsBtn", isOwner);
+  show("nsDncBtn", isOwner || isAdmin);
+  /* KPI row. The Patients KPI links to the global Patients page, which
+     is owner-only — the admin never sees it. The physio's KPIs relabel
+     to "My …" and retarget to the My pages. */
+  show("kpiApptsBtn", isOwner || isAdmin || isPhysio);
+  show("kpiPatientsBtn", isOwner || isPhysio);
+  show("kpiOpenTasksBtn", isAdmin || isPhysio);
+  show("kpiCancBtn", isOwner || isAdmin);
+  show("kpiDnaBtn", isOwner || isAdmin);
+  if (isPhysio){
+    label("kpiApptsLabel", "My appointments");
+    label("kpiPatientsLabel", "My patients");
+    label("kpiOpenTasksLabel", "My open tasks");
+    retarget("kpiApptsBtn", "my-appointments");
+    retarget("kpiPatientsBtn", "my-patients");
+    retarget("kpiOpenTasksBtn", "my-tasks");
+    retarget("nsOverdueBtn", "my-tasks");
+    retarget("ovDueTodayRow", "my-tasks");
+  } else {
+    label("kpiApptsLabel", "Total appointments");
+    label("kpiPatientsLabel", "Patients");
+    label("kpiOpenTasksLabel", "Open tasks");
+    restore("kpiApptsBtn"); restore("kpiPatientsBtn"); restore("kpiOpenTasksBtn"); restore("nsOverdueBtn"); restore("ovDueTodayRow");
+  }
+  /* Deposits strip follows the Payments page (same gate as
+     updateLiveTotals, but applied here too so it hides before data
+     loads for a user without Payments). */
+  var pay = document.getElementById("ovPayStrip");
+  if (pay) pay.hidden = !can("payments");
+  /* Live Today — the Due-today row is the admin queue for the admin,
+     the physio's own due-today tasks for the physio (retargeted above).
+     "Waiting on physios" is physio-team data: owner only. The two
+     physio rows show only the physio's own appointments today /
+     after today. */
+  show("ovLiveTodayPanel", isOwner || isAdmin || isPhysio);
+  show("ovDueTodayRow", isAdmin || isPhysio);
+  show("ovUnprocRow", isOwner || isAdmin);
+  show("ovWaitingRow", isOwner);
+  show("ovMyApptsTodayRow", isPhysio);
+  show("ovMyApptsUpcomingRow", isPhysio);
+  /* Patient alerts — Referrals lives on the global Patients page
+     (owner-only); the admin keeps Complaints + DNC, the physio keeps
+     none of it. */
+  show("ovPatientAlertsPanel", isOwner || isAdmin);
+  show("ovCompRow", isOwner || isAdmin);
+  show("ovRefRow", isOwner);
+  show("ovDncRow", isOwner || isAdmin);
+  /* Growth — the Attended row links to Progress (owner-only); the
+     admin keeps the Enquiries rows, the physio keeps none of it. */
+  show("ovGrowthPanel", isOwner || isAdmin);
+  show("ovNewRow", isOwner || isAdmin);
+  show("ovAttendedRow", isOwner);
+  show("ovLostRow", isOwner || isAdmin);
+  /* Reactivation — the admin holds Discharged; the physio holds
+     neither Discharged nor AI. */
+  show("ovReactivationPanel", isOwner || isAdmin);
+  /* Performance section — the Appointments trend panel. It renders
+     exactly when the user holds a tracking page (Performance or
+     Progress); its link goes to the tracking page they hold, Progress
+     preferred. The data is monthly totals only — no per-physio names —
+     so the admin's scoped view is the clinic aggregate, never a
+     physio breakdown. */
+  var showTrend = isOwner || can("performance") || can("progress");
+  show("ovTrendPanel", showTrend);
+  var trendLink = document.getElementById("ovTrendLink");
+  if (trendLink){
+    if (can("progress")){ restore("ovTrendLink"); trendLink.textContent = "Progress →"; }
+    else if (can("performance")){ retarget("ovTrendLink", "performance"); trendLink.textContent = "Performance →"; }
+    else { restore("ovTrendLink"); trendLink.textContent = "Progress →"; }
+  }
+  /* Staff (plain user, no physio link): no scoped data exists for
+     them — every section above is hidden, and this honest empty state
+     shows instead. Never another role's data. */
+  var staffEmpty = document.getElementById("ovStaffEmpty");
+  if (staffEmpty){
+    staffEmpty.style.display = scope === "staff" ? "" : "none";
+    var t = document.getElementById("ovStaffEmptyText");
+    if (t && scope === "staff") t.textContent = "No overview yet — ask the owner to grant you pages.";
+  }
+}
+/* Overview numbers scoped by role (2 Dec 2026) — updateLiveTotals fills
+   the global numbers first; this overwrites the ones a non-owner must
+   never see global. Owner: no-op (the global numbers stay). Staff:
+   no-op (every section is hidden). Admin: task numbers come from the
+   admin queue; the rest stay the aggregates updateLiveTotals computed
+   (the admin holds those pages). Physio: every number comes from the
+   physio's own scoped lists (MY_APPTS / MY_PATIENTS / MY_TASKS). */
+function scopeOverviewNumbers(){
+  var scope = overviewScope();
+  if (scope === "owner" || scope === "staff") return;
+  if (scope === "admin"){
+    var q = ADMIN_ACTIONS.filter(function(a){ return adminQueueMatch(a.savedOutcome, a.type, a.metadata); });
+    var qDone = COMPLETED_TASKS.filter(function(a){ return adminQueueMatch(a.savedOutcome, a.type, a.metadata); });
+    var qCanc = CANCELLED_TASKS.filter(function(a){ return adminQueueMatch(a.savedOutcome, a.type, a.metadata); });
+    setText("kpiOpenTasks", fmtNum(q.length));
+    setText("kpiTasksSub", "Of " + fmtNum(q.length + qDone.length + qCanc.length) + " total tasks");
+    setText("nsOverdue", fmtNum(q.filter(function(a){ return taskOverdue(a); }).length));
+    setText("ovDueToday", fmtNum(q.filter(function(a){ return !a.done && a.dueISO === TODAY_ISO; }).length));
+    return;
+  }
+  setText("kpiAppts", fmtNum(MY_APPTS.length));
+  setText("kpiPatients", fmtNum(MY_PATIENTS.length));
+  setText("kpiOpenTasks", fmtNum(MY_TASKS.length));
+  setText("kpiTasksSub", "Of " + fmtNum(MY_TASKS.length + MY_TASKS_DONE.length + MY_TASKS_CANCELLED.length) + " total tasks");
+  setText("nsOverdue", fmtNum(MY_TASKS.filter(function(a){ return taskOverdue(a); }).length));
+  setText("ovDueToday", fmtNum(MY_TASKS.filter(function(a){ return !a.done && a.dueISO === TODAY_ISO; }).length));
+  /* Today / upcoming appointments — dateISO is the appointment's London
+     date on the MY_APPTS item; cancelled + missed are not upcoming
+     work, so they are excluded from both counts. */
+  setText("ovMyApptsToday", fmtNum(MY_APPTS.filter(function(a){ return a.dateISO === TODAY_ISO && a.status !== "cancelled" && a.status !== "missed"; }).length));
+  setText("ovMyApptsUpcoming", fmtNum(MY_APPTS.filter(function(a){ return a.dateISO > TODAY_ISO && a.status !== "cancelled" && a.status !== "missed"; }).length));
 }
 function renderAiCosts(){
   var st = AI_COSTS.status, d = AI_COSTS.data;
@@ -8198,7 +8351,11 @@ function rebuildAdminDncMini(contacts){
    gone, so the teamTypeList / teamAllTasks renders were removed; the
    Admin Today panel keeps working from the same open-task set). */
 function rebuildTaskPanels(lists){
-  var open = (lists.tasks || []).filter(function(t){ return t.status === "open"; });
+  /* Open-by-type bars for Admin Today — the ADMIN queue only (2 Dec
+     2026), so physio-team / Omni Voice / Stuart types never appear
+     here. Raw task rows carry metadata.outcome verbatim, so the
+     predicate reads it straight off the row. */
+  var open = (lists.tasks || []).filter(function(t){ return t.status === "open" && adminQueueMatch((t.metadata && t.metadata.outcome) || "", t.task_type, t.metadata || {}); });
   function typeHtml(elId, width){
     var el = document.getElementById(elId); if (!el) return;
     /* Every open task is bucketed — tasks with no type recorded get their
@@ -8445,6 +8602,12 @@ function updateLiveTotals(counts, lists){
     var c = TEAM_COUNTS[btn.getAttribute("data-physio")];
     if (c) num.textContent = fmtNum(c.pending);
   });
+  /* Per-role Overview (2 Dec 2026) — the global numbers above are
+     overwritten with the signed-in role's scoped numbers (admin queue /
+     the physio's own lists; owner unchanged), then the section
+     visibility is re-applied for the current role. */
+  if (typeof scopeOverviewNumbers === "function") scopeOverviewNumbers();
+  if (typeof applyOverviewScope === "function") applyOverviewScope();
 }
 
 var PROG_MONTH = "2026-11";
@@ -8821,6 +8984,13 @@ function pageChecksHTML(namePrefix, allowedSet, disabled, excludeKeys, disabledK
 }
 var invitePagesEl = document.getElementById("invitePages");
 var MY_PAGE_KEYS = ["my-appointments", "my-patients", "my-tasks"];
+/* Physio default pages (2 Dec 2026) — the physio's own scoped Overview
+   plus the 3 My Work pages. Overview is a normal tick here (the inviter
+   can untick it); the 3 My boxes stay disabled/derived from the physio
+   picked, exactly as before — MY_PAGE_KEYS itself is unchanged, so the
+   derived-tick and user-card self-heal logic still keys off the 3 My
+   pages only. */
+var PHYSIO_PAGE_KEYS = ["overview", "my-appointments", "my-patients", "my-tasks"];
 /* The admin's pages: the 12 operational pages, and nothing else (30
    Nov 2026: Patients + Progress are owner-only — the admin has no
    patients). Owner Overview, AI Agents and Users & Access stay
@@ -8832,7 +9002,7 @@ var ADMIN_PAGE_KEYS = ["overview", "admin-today", "appointments", "unprocessed",
 /* Pure default tick set per user type (no document access) so the node
    harness can assert the invite defaults on fixtures. */
 function inviteDefaultPages(type){
-  if (type === "physio") return MY_PAGE_KEYS.slice();
+  if (type === "physio") return PHYSIO_PAGE_KEYS.slice();
   if (type === "admin") return ADMIN_PAGE_KEYS.slice();
   return [];
 }
@@ -8887,7 +9057,7 @@ function renderInvitePages(){
     var sel = document.getElementById("invitePhysio");
     if (sel) sel.value = "";
     refreshInvitePhysioOptions();
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(MY_PAGE_KEYS), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(PHYSIO_PAGE_KEYS), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
   } else if (type === "admin"){
     var selA = document.getElementById("invitePhysio");
     if (selA) selA.value = "";
