@@ -95,7 +95,6 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 @media (prefers-reduced-motion: reduce){.page.active{animation:none}}
 
 .page-head{margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-#page-admin-today .page-head{justify-content:flex-end;text-align:right}
 .page-head h2{font-size:30px;letter-spacing:-.2px}
 .page-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
 
@@ -479,6 +478,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .journey .j-step:last-child::after{display:none}
 .journey .j-v{font-family:"Fraunces",Georgia,serif;font-size:24px;font-weight:600;line-height:1.1}
 .journey .j-l{font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.journey .j-sub{font-size:11px;color:var(--muted);margin-top:3px}
 .urgent-panel{border-color:var(--red-dot)}
 .action-head,.action-row{display:grid;grid-template-columns:104px .8fr 1.1fr 1.3fr 1.7fr .7fr 1.5fr;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
 .action-head{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding-top:4px}
@@ -1082,6 +1082,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
       <section class="page" id="page-appointments">
         <div class="page-head">
           <div><h2>Appointments</h2></div>
+          <button class="btn" id="apptBackBtn" type="button" hidden>← Back to Overview</button>
         </div>
         <div id="apptDetail" hidden></div>
         <div class="kpis kpis-5">
@@ -1971,6 +1972,11 @@ var returnScrollY = 0;
 function rememberScroll(){
   if(activePage!=="patient" && activePage!=="physio"){ returnPage = activePage; returnScrollY = window.scrollY || window.pageYOffset || 0; }
 }
+/* Back to Overview on Appointments (2 Dec 2026): the flag is set only
+   by the Overview data-goto path (the Total appointments KPI); every
+   other navigation clears it, so the button never shows on a direct
+   arrival. Applied in showPage, so it survives list re-renders. */
+var apptFromOverview = false;
 function showPage(id, restoreY){
   /* Real per-page gating: a page the signed-in user is not allowed
      never renders — the Access not granted page shows instead. */
@@ -1981,8 +1987,10 @@ function showPage(id, restoreY){
   activePage=id;
   closeSidebar();
   window.scrollTo({top:(typeof restoreY==="number" ? restoreY : 0)});
+  var apptBack = document.getElementById("apptBackBtn");
+  if (apptBack) apptBack.hidden = !(id === "appointments" && apptFromOverview);
 }
-document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "team-tasks") closeTeamTaskDetail(); if (pg === "admin-today") { closeAdminTaskDetail(); closeAdminKpiOverlay(); } if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
+document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); apptFromOverview = false; try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "team-tasks") closeTeamTaskDetail(); if (pg === "admin-today") { closeAdminTaskDetail(); closeAdminKpiOverlay(); } if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
 /* Scroll to the Referrals to check panel — the referrals entry points
    (Overview strip + Patient alerts row + Owner Overview KPI) open the
    Patients page and land straight on the panel instead of the top of a
@@ -2006,7 +2014,8 @@ function scrollToReferralsPanel(){
   if (typeof requestAnimationFrame === "function") requestAnimationFrame(function(){ requestAnimationFrame(go); });
   else go();
 }
-document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-goto"); showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); if (b.getAttribute("data-goto-anchor") === "referralsPanel") scrollToReferralsPanel(); }); });
+document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-goto"); apptFromOverview = (pg === "appointments"); showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); if (b.getAttribute("data-goto-anchor") === "referralsPanel") scrollToReferralsPanel(); }); });
+document.getElementById("apptBackBtn").addEventListener("click", function(){ apptFromOverview = false; showPage("overview"); resetStatusFilters(); rerenderPageFilters("overview"); });
 var sidebar=document.getElementById("sidebar"), scrim=document.getElementById("scrim");
 function closeSidebar(){ sidebar.classList.remove("open"); scrim.classList.remove("show"); }
 document.getElementById("menuBtn").addEventListener("click", function(){ sidebar.classList.add("open"); scrim.classList.add("show"); });
@@ -3358,10 +3367,10 @@ function adminKpisHTML(s){
 }
 function journeyHTML(s){
   var steps = [
-    {k:"carried", l:"Carried over", v:s.carried}, {k:"duetoday", l:"Due today", v:s.dueToday}, {k:"chosen", l:"Outcome chosen", v:s.chosen}, {k:"completed-week", l:"Completed", v:s.completed}, {k:"cancelled", l:"Cancelled", v:s.cancelled}
+    {k:"carried", l:"Carried over", v:s.carried, sub:"Yesterday's tasks, still open"}, {k:"duetoday", l:"Due today", v:s.dueToday}, {k:"chosen", l:"Outcome chosen", v:s.chosen}, {k:"completed-week", l:"Completed", v:s.completed}, {k:"cancelled", l:"Cancelled", v:s.cancelled}
   ];
   return steps.map(function(st){
-    return '<div class="j-step clickable" data-kpi="' + st.k + '" role="button" tabindex="0" title="Show tasks"><div class="j-v num">'+st.v+'</div><div class="j-l">'+st.l+'</div></div>';
+    return '<div class="j-step clickable" data-kpi="' + st.k + '" role="button" tabindex="0" title="Show tasks"><div class="j-v num">'+st.v+'</div><div class="j-l">'+st.l+'</div>' + (st.sub ? '<div class="j-sub">'+st.sub+'</div>' : '') + '</div>';
   }).join("");
 }
 var adminShowN = 60;
