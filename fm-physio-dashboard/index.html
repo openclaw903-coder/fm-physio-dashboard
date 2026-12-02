@@ -9739,8 +9739,14 @@ function mergedPractitioners(){
   });
   return base.concat(extra);
 }
+/* Physios for the dropdowns (invite form and user cards). Stuart
+   Goldfinch (id 1) is the owner, not a physio — he takes no
+   appointments (30 Nov 2026) — so he never appears here. Excluded
+   by practitioner_id, never by name. mergedPractitioners() itself
+   is untouched: patient→physio derivation still skips Stuart's
+   appointments there. */
 function practitionerOptions(selectedId){
-  return mergedPractitioners().map(function(p){
+  return mergedPractitioners().filter(function(p){ return Number(p.practitioner_id) !== 1; }).map(function(p){
     var sel = (selectedId != null && String(p.practitioner_id) === String(selectedId)) ? " selected" : "";
     return '<option value="' + p.practitioner_id + '"' + sel + '>' + esc(p.name) + '</option>';
   }).join("");
