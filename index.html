@@ -1635,7 +1635,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="page-head"><div><h2>Users &amp; Access</h2><p>Invite users, choose exactly which pages each one can see, deactivate or delete accounts. Only the owner can use this page.</p></div></div>
         <div class="panel" style="margin-bottom:22px">
           <h3>Invite a user</h3>
-          <p class="nb-note">They set their own password from the email invite and see only the pages you tick. Choose Physio or Admin first — the pages are ticked for you.</p>
+          <p class="nb-note">They set their own password from the email invite and see the pages you tick — every user also gets their own Overview automatically. Choose Physio or Admin first — the pages are ticked for you.</p>
           <form id="inviteForm">
             <div class="field"><label>User type</label><div class="invite-type-row">
               <label class="type-opt"><input type="radio" name="invite-type" value="physio" /> Physio</label>
@@ -1793,8 +1793,11 @@ var PAGE_DEFS = [
 ];
 var ALL_PAGE_KEYS = PAGE_DEFS.map(function(p){ return p.key; });
 /* Pages the owner can grant to a user. AI Agents and Team Tasks are
-   owner-only and are never offered at invite time or on a staff card. */
-var GRANTABLE_PAGE_KEYS = ALL_PAGE_KEYS.filter(function(k){ return k !== "ai" && k !== "team-tasks"; });
+   owner-only and are never offered at invite time or on a staff card.
+   Overview is not grantable either (2 Dec 2026) — every user gets
+   their own role-scoped Overview automatically, so it is not a tick
+   anywhere and never counts in the "Can see N of M pages" totals. */
+var GRANTABLE_PAGE_KEYS = ALL_PAGE_KEYS.filter(function(k){ return k !== "ai" && k !== "team-tasks" && k !== "overview"; });
 /* Session access state — filled after login from admin_users +
    user_page_access by the live-data script. Until loaded, nothing is
    gated (the login gate covers the screen anyway). */
@@ -1802,6 +1805,12 @@ var ACCESS = { loaded:false, role:null, active:true, isOwner:false, userId:null,
 function canAccessPage(id){
   if(!ACCESS.loaded) return true;
   if(id==="denied") return true;
+  /* Overview is not grantable (2 Dec 2026) — every signed-in user has
+     their own role-scoped Overview, so the invite form and the user
+     card offer no Overview tick at all. The owner's global view is
+     the separate owner-overview page, never this one. A stale
+     user_page_access row saying overview=false can never hide it. */
+  if(id==="overview") return true;
   /* Admin Today is the admin's work queue — only the admin role sees
      it. The owner follows the clinic from Owner Overview + My Tasks
      (which show everything for the owner); physios and other staff
@@ -9564,21 +9573,23 @@ function pageChecksHTML(namePrefix, allowedSet, disabled, excludeKeys, disabledK
 }
 var invitePagesEl = document.getElementById("invitePages");
 var MY_PAGE_KEYS = ["my-appointments", "my-patients", "my-tasks"];
-/* Physio default pages (2 Dec 2026) — the physio's own scoped Overview
-   plus the 3 My Work pages. Overview is a normal tick here (the inviter
-   can untick it); the 3 My boxes stay disabled/derived from the physio
-   picked, exactly as before — MY_PAGE_KEYS itself is unchanged, so the
-   derived-tick and user-card self-heal logic still keys off the 3 My
-   pages only. */
-var PHYSIO_PAGE_KEYS = ["overview", "my-appointments", "my-patients", "my-tasks"];
-/* The admin's pages: the 12 operational pages, and nothing else (30
+/* Physio default pages (2 Dec 2026) — the 3 My Work pages. Overview
+   is NOT in this list: every user gets their own role-scoped Overview
+   automatically (canAccessPage backstop), so it is never a tick the
+   inviter can set or unset. The 3 My boxes stay disabled/derived from
+   the physio picked, exactly as before — MY_PAGE_KEYS itself is
+   unchanged, so the derived-tick and user-card self-heal logic still
+   keys off the 3 My pages only. */
+var PHYSIO_PAGE_KEYS = ["my-appointments", "my-patients", "my-tasks"];
+/* The admin's pages: the 11 operational pages, and nothing else (30
    Nov 2026: Patients + Progress are owner-only — the admin has no
-   patients). Owner Overview, AI Agents and Users & Access stay
-   owner-only, and the My Work pages belong to physios, not to the
-   admin. Admin Today is in this list — and it is also role-gated
-   (canAccessPage), so the tick alone could never grant it to a
-   non-admin. */
-var ADMIN_PAGE_KEYS = ["overview", "admin-today", "appointments", "unprocessed", "enquiries", "cancellations", "complaints", "dnc", "discharged", "waiting-list", "performance", "payments"];
+   patients; 2 Dec 2026: Overview left the list — every user gets
+   their own role-scoped Overview automatically, it is not a tick).
+   Owner Overview, AI Agents and Users & Access stay owner-only, and
+   the My Work pages belong to physios, not to the admin. Admin Today
+   is in this list — and it is also role-gated (canAccessPage), so the
+   tick alone could never grant it to a non-admin. */
+var ADMIN_PAGE_KEYS = ["admin-today", "appointments", "unprocessed", "enquiries", "cancellations", "complaints", "dnc", "discharged", "waiting-list", "performance", "payments"];
 /* Pure default tick set per user type (no document access) so the node
    harness can assert the invite defaults on fixtures. */
 function inviteDefaultPages(type){
@@ -9605,12 +9616,16 @@ function syncInviteTypeHighlight(){
 }
 /* The invite form is user-type-first. Physio: the physio dropdown shows
    and only the 3 My Work pages are ticked (the physio is required).
-   Admin: the 12 operational pages are ticked (no Owner Overview, no AI
+   Admin: the 11 operational pages are ticked (no Owner Overview, no AI
    Agents, no Users & Access); the physio dropdown also shows, optional
    — picking a physio adds the 3 My Work pages on top, clearing it
    removes them again. Other staff: all grantable pages, none ticked.
    The AI Agents checkbox is never offered at invite time, for any
-   type — AI is owner-only, and Team Tasks is owner-only too. The 3 My Work checkboxes are ALWAYS
+   type — AI is owner-only, and Team Tasks is owner-only too. Overview
+   is never offered either (2 Dec 2026): every user gets their own
+   role-scoped Overview automatically, so there is no Overview tick to
+   confuse the owner — but the invite payload still always carries it
+   (see the submit handler). The 3 My Work checkboxes are ALWAYS
    disabled: their ticks are derived from the physio picked, never set
    by hand — so an admin or other staff can never end up with My pages
    and no physio linked (they would open an empty "No physio linked"
@@ -9637,14 +9652,14 @@ function renderInvitePages(){
     var sel = document.getElementById("invitePhysio");
     if (sel) sel.value = "";
     refreshInvitePhysioOptions();
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(PHYSIO_PAGE_KEYS), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(PHYSIO_PAGE_KEYS), false, ["ai", "team-tasks", "overview"], MY_PAGE_KEYS);
   } else if (type === "admin"){
     var selA = document.getElementById("invitePhysio");
     if (selA) selA.value = "";
     refreshInvitePhysioOptions();
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(ADMIN_PAGE_KEYS), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(ADMIN_PAGE_KEYS), false, ["ai", "team-tasks", "overview"], MY_PAGE_KEYS);
   } else {
-    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(), false, ["ai", "team-tasks"], MY_PAGE_KEYS);
+    if (invitePagesEl) invitePagesEl.innerHTML = pageChecksHTML("invite-page", new Set(), false, ["ai", "team-tasks", "overview"], MY_PAGE_KEYS);
   }
   syncInviteTypeHighlight();
 }
@@ -9658,10 +9673,10 @@ document.querySelectorAll('input[name="invite-type"]').forEach(function(r){
 var invitePhysioSel = document.getElementById("invitePhysio");
 if (invitePhysioSel) invitePhysioSel.addEventListener("change", deriveInviteMyTicks);
 /* Invite-form Tick all / Clear all. They only touch the checkboxes
-   actually rendered in #invitePages (18 in every mode — neither the AI
-   Agents box nor the Team Tasks box is rendered there and neither can
-   ever be ticked by Tick all;
-   Physio ticks 3 by default, Admin ticks 14, Other staff ticks none).
+   actually rendered in #invitePages (17 in every mode — neither the AI
+   Agents box, the Team Tasks box nor the Overview box is rendered
+   there and none can ever be ticked by Tick all;
+   Physio ticks 3 by default, Admin ticks 11, Other staff ticks none).
    The 3 My Work boxes are always skipped — their ticks are derived
    from the physio picked, so Tick all / Clear all re-derive them
    afterwards instead of forcing them. Switching user type re-renders
@@ -9817,8 +9832,11 @@ function renderUsersList(users){
     /* Global Patients / Progress are owner-only (30 Nov 2026) — the
        admin has no patients: never show them on a staff card, even if
        a stale row still allows them (canAccessPage blocks them
-       anyway), and Save can never re-grant them from here. */
-    if (!isOwner){ allowed.delete("patients"); allowed.delete("progress"); }
+       anyway), and Save can never re-grant them from here. Overview
+       leaves the card the same way (2 Dec 2026): it is not grantable,
+       every user gets their own role-scoped Overview automatically —
+       so it is never a tick and never counts in "Can see N of M". */
+    if (!isOwner){ allowed.delete("patients"); allowed.delete("progress"); allowed.delete("overview"); }
     /* My Work ticks are derived from the physio link, never from stored
        ticks — a user with My pages ticked but no physio linked renders
        them unchecked, and the next Save pages stores the corrected set. */
@@ -9868,7 +9886,9 @@ function renderUsersList(users){
        does not count in their denominator; for an admin it does. */
     /* Patients + Progress leave every staff denominator too (they are
        owner-only, like AI and Team Tasks) — Admin Today still counts
-       for an admin only. */
+       for an admin only. Overview left every denominator as well
+       (2 Dec 2026): it is not grantable, every user gets their own
+       automatically — GRANTABLE_PAGE_KEYS already excludes it. */
     var grantableN = GRANTABLE_PAGE_KEYS.length - 2 - (isAdmin ? 0 : 1);
     /* Collapsed by default (1 Dec 2026): the row shows ONLY name +
        role + email; the full card lives in the body, hidden until the
@@ -9882,7 +9902,7 @@ function renderUsersList(users){
       + head
       + '<p class="uc-pages-line">Currently can see ' + allowed.size + ' of ' + grantableN + ' pages. Untick a page to remove access, then Save pages.</p>'
       + physioRow
-      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, isAdmin ? ["ai", "team-tasks", "patients", "progress"] : ["ai", "admin-today", "team-tasks", "patients", "progress"], MY_PAGE_KEYS) + '</div>'
+      + '<div class="page-checks">' + pageChecksHTML("user-page-" + idx, allowed, false, isAdmin ? ["ai", "team-tasks", "patients", "progress", "overview"] : ["ai", "admin-today", "team-tasks", "patients", "progress", "overview"], MY_PAGE_KEYS) + '</div>'
       + tools
       + actions
       + '<p class="users-err" data-user-err role="alert"></p>'
@@ -9931,6 +9951,10 @@ function renderUsersList(users){
       var errEl = card.querySelector("[data-user-err]"); if (errEl) errEl.textContent = "";
       var pages = [];
       card.querySelectorAll('input[type="checkbox"]:checked').forEach(function(c){ pages.push(c.value); });
+      /* Overview is not grantable (2 Dec 2026) — there is no Overview
+         tick on the card, but the stored rows must still carry it so
+         they agree with the canAccessPage backstop. */
+      if (pages.indexOf("overview") === -1) pages.push("overview");
       btn.disabled = true; btn.textContent = "Saving…";
       adminFn({ action: "set_pages", user_id: uid, pages: pages }).then(function(){
         btn.disabled = false; btn.textContent = "Saved ✓";
@@ -10036,6 +10060,12 @@ if (inviteForm) inviteForm.addEventListener("submit", function(e){
   var name = document.getElementById("inviteName").value.trim();
   var pages = [];
   inviteForm.querySelectorAll('input[name="invite-page"]:checked').forEach(function(c){ pages.push(c.value); });
+  /* Overview is not grantable (2 Dec 2026) — there is no Overview tick
+     in the form, but every user gets their own role-scoped Overview
+     automatically, so the stored rows always carry it. Without this
+     the code backstop (canAccessPage) and the stored rows would
+     disagree for a brand-new user. */
+  if (pages.indexOf("overview") === -1) pages.push("overview");
   if (!email){ err.textContent = "Enter the user's email."; return; }
   if (!name){ err.textContent = "Enter the user's display name."; return; }
   var type = inviteUserType();
@@ -10116,9 +10146,13 @@ function enterDashboard(){
     if (homePage) showPage(homePage);
   }
   /* If the current page is not allowed for this user, land on the
-     first allowed page instead of a denied screen. */
+     first allowed page instead of a denied screen. The filter uses
+     canAccessPage, not the stored rows: Overview is not grantable
+     (2 Dec 2026) and always returns true there, so a legacy user
+     whose rows predate the change still lands on their Overview
+     instead of the locked view. */
   if (ACCESS.loaded && !ACCESS.isOwner && !canAccessPage(activePage)){
-    var firstAllowed = ALL_PAGE_KEYS.filter(function(k){ return ACCESS.allowed.has(k); })[0];
+    var firstAllowed = ALL_PAGE_KEYS.filter(function(k){ return canAccessPage(k); })[0];
     if (firstAllowed) showPage(firstAllowed);
     else { document.body.classList.add("locked"); showView("noaccess"); return; }
   }
