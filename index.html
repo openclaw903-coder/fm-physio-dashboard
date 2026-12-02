@@ -5588,6 +5588,15 @@ function applyDateFilter(){
   renderComplaints();
   renderDischarged();
   renderPayments();
+  /* The four My pages (2 Dec 2026): the date pills were ignored here —
+     Yesterday showed tasks opened today. Same guarded pattern as
+     rerenderPageFilters: the renderers live in the live-data script
+     and are published on window; the guard keeps this safe before it
+     loads. */
+  if (typeof renderMyAppts === "function") renderMyAppts();
+  if (typeof renderMyPatients === "function") renderMyPatients();
+  if (typeof renderMyTasks === "function") renderMyTasks();
+  if (typeof renderTeamTasks === "function") renderTeamTasks();
   if (typeof window.refreshUsersDateFilter === "function") window.refreshUsersDateFilter();
   /* AI call costs follow the same date range — re-fetch only when the
      range actually changed (guarded inside fetchAiCosts). The Overview
@@ -5924,7 +5933,9 @@ function applyOverviewAccessGating(){
   if (staffEmpty){
     staffEmpty.style.display = anyVisible ? "none" : "";
     var t = document.getElementById("ovStaffEmptyText");
-    if (t && !anyVisible) t.textContent = "No overview yet — ask the owner to grant you pages.";
+    /* Empty-state text (2 Dec 2026): a user who holds My pages but has
+       no physio linked is not missing pages — the link is missing. */
+    if (t && !anyVisible) t.textContent = ((can("my-appointments") || can("my-patients") || can("my-tasks")) && ACCESS.practitionerId == null) ? "No physio is linked to this account — ask the owner to link a physio." : "No overview yet — ask the owner to grant you pages.";
   }
 }
 function applyOverviewScope(){
@@ -7457,6 +7468,14 @@ function renderMyWork(){
    the same pattern as the clinic-wide Appointments list; the owner
    sees up to 1,491 rows here. */
 var myApptShowN = 120;
+/* Date-range filtering for the My pages (2 Dec 2026): the global date
+   pills apply here exactly like everywhere else. Open tasks filter by
+   due date (dueISO already falls back to the created date when due_at
+   is null — see applyLiveData); completed/cancelled tasks filter by
+   done date, falling back to the created date when absent. */
+function myTaskDateInRange(a, done){
+  return inRange(done ? (a.doneISO || a.createdISO) : (a.dueISO || a.createdISO));
+}
 function renderMyAppts(){
   var un = document.getElementById("myApptUnmapped"); if (un) un.hidden = !myUnmapped();
   var card = document.getElementById("myApptCard"); if (card) card.hidden = myUnmapped();
@@ -7467,14 +7486,17 @@ function renderMyAppts(){
   /* Status chips — counts come from the scoped list (the signed-in
      physio's own appointments, or all of them for the owner), so they
      are right for whoever is signed in. */
-  var apCounts = { all: MY_APPTS.length, pending: 0, processed: 0, cancelled: 0, missed: 0 };
-  MY_APPTS.forEach(function(a){ if (apCounts[a.status] != null) apCounts[a.status]++; });
+  /* Date range (2 Dec 2026): filter by appointment date, like the
+     Appointments page — counts and list read the same filtered set. */
+  var apInR = MY_APPTS.filter(function(a){ return inRange(a.dateISO); });
+  var apCounts = { all: apInR.length, pending: 0, processed: 0, cancelled: 0, missed: 0 };
+  apInR.forEach(function(a){ if (apCounts[a.status] != null) apCounts[a.status]++; });
   renderStatusPills("myApptPills", [
     {key:"all", label:"All"}, {key:"pending", label:"Pending"}, {key:"processed", label:"Processed"},
     {key:"cancelled", label:"Cancelled"}, {key:"missed", label:"No-show"}
   ], apCounts, myApptFilter, function(k){ myApptFilter = k; myApptShowN = 120; renderMyAppts(); });
   var empty = document.getElementById("myApptEmpty");
-  var list = myApptFilter === "all" ? MY_APPTS : MY_APPTS.filter(function(a){ return a.status === myApptFilter; });
+  var list = myApptFilter === "all" ? apInR : apInR.filter(function(a){ return a.status === myApptFilter; });
   if (myUnmapped() || !list.length){
     rows.innerHTML = "";
     if (empty){
@@ -7509,17 +7531,21 @@ function renderMyPatients(){
   if (sub) sub.textContent = ACCESS.isOwner ? "All patients." : "Patients whose most recent appointment was with you.";
   var rows = document.getElementById("myPatRows"); if (!rows) return;
   var empty = document.getElementById("myPatEmpty");
-  if (myUnmapped() || !MY_PATIENTS.length){
+  /* Date range (2 Dec 2026): filter by last-activity date, the same
+     LAST_ISO rule as the Patients page. A patient with no recorded
+     activity stays visible (inRange("") is true). */
+  var patInR = MY_PATIENTS.filter(function(p){ return inRange(LAST_ISO[p.id]); });
+  if (myUnmapped() || !patInR.length){
     rows.innerHTML = "";
     if (empty) empty.classList.toggle("hidden-row", myUnmapped());
     return;
   }
   if (empty) empty.classList.add("hidden-row");
-  var patShown = Math.min(myPatShowN, MY_PATIENTS.length);
-  rows.innerHTML = MY_PATIENTS.slice(0, myPatShowN).map(function(p){
+  var patShown = Math.min(myPatShowN, patInR.length);
+  rows.innerHTML = patInR.slice(0, myPatShowN).map(function(p){
     var dnc = p.dnc ? ' <span class="tag dnc">Do Not Call</span>' : "";
     return '<div class="list-row" style="grid-template-columns:1.5fr 1fr .8fr"><div class="cell-main">' + escHtml(p.name) + dnc + '</div><div class="cell-sub">' + escHtml(p.lastSeen) + '</div><div style="text-align:right"><button class="btn small primary" type="button" data-my-patient="' + p.id + '">View history</button></div></div>';
-  }).join("") + (MY_PATIENTS.length > myPatShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + patShown + ' of ' + MY_PATIENTS.length + '</span> <button class="btn" id="myPatMore">Load more · ' + (MY_PATIENTS.length - myPatShowN) + ' more</button></div>' : "");
+  }).join("") + (patInR.length > myPatShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + patShown + ' of ' + patInR.length + '</span> <button class="btn" id="myPatMore">Load more · ' + (patInR.length - myPatShowN) + ' more</button></div>' : "");
   rows.querySelectorAll("[data-my-patient]").forEach(function(btn){
     btn.addEventListener("click", function(){ openMyPatientHistory(btn.getAttribute("data-my-patient")); });
   });
@@ -7814,12 +7840,19 @@ function renderMyTasks(){
      the kind dropdown for the owner (Urgent + Professional shows urgent
      open professional tasks). The Open tab is unchanged — all open tasks
      with urgent rows pinned at the top. */
-  var urgentOpen = MY_TASKS.filter(function(a){ return urgentSignals(a).length; });
+  /* Date range (2 Dec 2026): the global pills filter these lists, like
+     everywhere else — open by due date, done/cancelled by done date.
+     Counts, the kind dropdown and the lists all read the same
+     date-filtered sets, so they never disagree. */
+  var openInR = MY_TASKS.filter(function(a){ return myTaskDateInRange(a, false); });
+  var doneInR = MY_TASKS_DONE.filter(function(a){ return myTaskDateInRange(a, true); });
+  var cancInR = MY_TASKS_CANCELLED.filter(function(a){ return myTaskDateInRange(a, true); });
+  var urgentOpen = openInR.filter(function(a){ return urgentSignals(a).length; });
   var mtCounts = {
     urgent: urgentOpen.filter(function(a){ return myTaskKindMatch(a); }).length,
-    open: MY_TASKS.filter(function(a){ return myTaskKindMatch(a); }).length,
-    completed: MY_TASKS_DONE.filter(function(a){ return myTaskKindMatch(a); }).length,
-    cancelled: MY_TASKS_CANCELLED.filter(function(a){ return myTaskKindMatch(a); }).length
+    open: openInR.filter(function(a){ return myTaskKindMatch(a); }).length,
+    completed: doneInR.filter(function(a){ return myTaskKindMatch(a); }).length,
+    cancelled: cancInR.filter(function(a){ return myTaskKindMatch(a); }).length
   };
   renderStatusPills("myTaskPills", [
     {key:"urgent", label:"Urgent"}, {key:"open", label:"Open"}, {key:"completed", label:"Completed"}, {key:"cancelled", label:"Cancelled"}
@@ -7835,7 +7868,7 @@ function renderMyTasks(){
   var kindSel = document.getElementById("myTaskKindSelect");
   if (kindSel) kindSel.hidden = !ACCESS.isOwner || myUnmapped();
   if (ACCESS.isOwner){
-    var kindBase = myTaskFilter === "completed" ? MY_TASKS_DONE : (myTaskFilter === "cancelled" ? MY_TASKS_CANCELLED : (myTaskFilter === "urgent" ? urgentOpen : MY_TASKS));
+    var kindBase = myTaskFilter === "completed" ? doneInR : (myTaskFilter === "cancelled" ? cancInR : (myTaskFilter === "urgent" ? urgentOpen : openInR));
     var kindCounts = {
       all: kindBase.length,
       professional: kindBase.filter(function(a){ return isProfessionalEnquiry(a); }).length,
@@ -7872,6 +7905,7 @@ function renderMyTasks(){
     MY_TASKS.forEach(function(a, i){
       if (myTaskFilter !== "open" && myTaskFilter !== "urgent") return;
       if (!myTaskKindMatch(a)) return;
+      if (!myTaskDateInRange(a, false)) return;
       if (myTaskFilter === "urgent" && !urgentSignals(a).length) return;
       openIdx.push(i);
     });
@@ -7900,7 +7934,7 @@ function renderMyTasks(){
 function renderMyTasksCancelled(){
   var wrap = document.getElementById("myTaskCancRows"); if (!wrap) return;
   var empty = document.getElementById("myTaskCancEmpty");
-  var list = MY_TASKS_CANCELLED.filter(function(a){ return myTaskKindMatch(a); });
+  var list = MY_TASKS_CANCELLED.filter(function(a){ return myTaskKindMatch(a) && myTaskDateInRange(a, true); });
   if (!list.length){ wrap.innerHTML = ""; if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskKindFilter === "professional" ? "No professional tasks here." : (myTaskKindFilter === "clinical" ? "No clinical tasks here." : "Nothing cancelled yet."); } return; }
   if (empty) empty.classList.add("hidden-row");
   /* Capped at 50 with Load more (29 Nov 2026) — the list used to stop
@@ -7919,7 +7953,7 @@ function renderMyTasksCancelled(){
 function renderMyTasksDone(){
   var wrap = document.getElementById("myTaskDoneRows"); if (!wrap) return;
   var empty = document.getElementById("myTaskDoneEmpty");
-  var list = MY_TASKS_DONE.filter(function(a){ return myTaskKindMatch(a); });
+  var list = MY_TASKS_DONE.filter(function(a){ return myTaskKindMatch(a) && myTaskDateInRange(a, true); });
   if (!list.length){ wrap.innerHTML = ""; if (empty){ empty.classList.remove("hidden-row"); empty.textContent = myTaskKindFilter === "professional" ? "No professional tasks here." : (myTaskKindFilter === "clinical" ? "No clinical tasks here." : "Nothing completed yet."); } return; }
   if (empty) empty.classList.add("hidden-row");
   /* Capped at 50 with Load more (29 Nov 2026) — same as Cancelled. */
@@ -8000,7 +8034,7 @@ function renderTeamTasks(){
      the lists always agree. */
   var f = teamTaskPhysio || "all";
   function inF(a){ return f === "all" || teamTaskGroupKey(a) === f; }
-  var fOpen = TT_TASKS.filter(inF), fDone = TT_TASKS_DONE.filter(inF), fCanc = TT_TASKS_CANCELLED.filter(inF);
+  var fOpen = TT_TASKS.filter(function(a){ return inF(a) && myTaskDateInRange(a, false); }), fDone = TT_TASKS_DONE.filter(function(a){ return inF(a) && myTaskDateInRange(a, true); }), fCanc = TT_TASKS_CANCELLED.filter(function(a){ return inF(a) && myTaskDateInRange(a, true); });
   var ttCounts = {
     urgent: fOpen.filter(function(a){ return urgentSignals(a).length; }).length,
     open: fOpen.length,
@@ -8029,6 +8063,7 @@ function renderTeamTasks(){
   var openIdx = [];
   TT_TASKS.forEach(function(a, i){
     if (!inF(a)) return;
+    if (!myTaskDateInRange(a, false)) return;
     if (teamTaskFilter !== "open" && teamTaskFilter !== "urgent") return;
     if (teamTaskFilter === "urgent" && !urgentSignals(a).length) return;
     openIdx.push(i);
@@ -8054,7 +8089,7 @@ function renderTeamTasks(){
 function renderTeamTasksDone(){
   var wrap = document.getElementById("teamTaskDoneRows"); if (!wrap) return;
   var empty = document.getElementById("teamTaskDoneEmpty");
-  var list = TT_TASKS_DONE.filter(function(a){ return teamTaskPhysio === "all" || teamTaskGroupKey(a) === teamTaskPhysio; });
+  var list = TT_TASKS_DONE.filter(function(a){ return (teamTaskPhysio === "all" || teamTaskGroupKey(a) === teamTaskPhysio) && myTaskDateInRange(a, true); });
   if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
   if (empty) empty.classList.add("hidden-row");
   var doneShown = Math.min(teamDoneShowN, list.length);
@@ -8071,7 +8106,7 @@ function renderTeamTasksDone(){
 function renderTeamTasksCancelled(){
   var wrap = document.getElementById("teamTaskCancRows"); if (!wrap) return;
   var empty = document.getElementById("teamTaskCancEmpty");
-  var list = TT_TASKS_CANCELLED.filter(function(a){ return teamTaskPhysio === "all" || teamTaskGroupKey(a) === teamTaskPhysio; });
+  var list = TT_TASKS_CANCELLED.filter(function(a){ return (teamTaskPhysio === "all" || teamTaskGroupKey(a) === teamTaskPhysio) && myTaskDateInRange(a, true); });
   if (!list.length){ wrap.innerHTML = ""; if (empty) empty.classList.remove("hidden-row"); return; }
   if (empty) empty.classList.add("hidden-row");
   var cancShown = Math.min(teamCancShowN, list.length);
