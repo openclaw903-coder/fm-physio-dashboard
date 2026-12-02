@@ -175,6 +175,10 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .physio-row:last-child{border-bottom:0}
 .meter{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;flex:1}
 .meter i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+/* "Open by type" bars are clickable filters (2 Dec 2026) — same toggle
+   pattern as the Enquiries source rows; .sel marks the active filter. */
+.physio-row.clickable{cursor:pointer}
+.physio-row.sel{background:var(--teal-soft);outline:2px solid var(--teal-deep);outline-offset:-2px}
 
 .count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .count-cell{background:var(--surface-3);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px}
@@ -222,6 +226,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .journey .j-step.selected{outline:2px solid var(--teal-deep);outline-offset:2px}
 #page-admin-today.detail-open > *{display:none}
 #page-admin-today.detail-open > #adminTaskDetail{display:block}
+#page-admin-today.detail-open > #adminKpiDetail{display:block}
 /* Owner Overview drill-down + task detail share one container (#ooDetail,
    same pattern as Admin Today's detail): while it is open the KPIs and
    panels hide and only the detail shows. */
@@ -1450,6 +1455,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
       <!-- ======== ADMIN TODAY ======== -->
       <section class="page" id="page-admin-today">
         <div id="adminTaskDetail" hidden></div>
+        <div id="adminKpiDetail" hidden></div>
         <div class="page-head">
           <div><h2>Admin Today</h2><p id="adminSubtitle">Today&rsquo;s admin work · All dates</p></div>
         </div>
@@ -1942,7 +1948,7 @@ function showPage(id, restoreY){
   closeSidebar();
   window.scrollTo({top:(typeof restoreY==="number" ? restoreY : 0)});
 }
-document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "team-tasks") closeTeamTaskDetail(); if (pg === "admin-today") closeAdminTaskDetail(); if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
+document.querySelectorAll(".nav-item").forEach(function(b){ b.addEventListener("click", function(){ var pg = b.getAttribute("data-page"); try { if (pg === "my-appointments") closeMyApptDetail(); if (pg === "my-tasks") closeMyTaskDetail(); if (pg === "team-tasks") closeTeamTaskDetail(); if (pg === "admin-today") { closeAdminTaskDetail(); closeAdminKpiOverlay(); } if (pg === "owner-overview") closeOwnerDetails(); if (pg === "ai") closeAiBookedDetail(); } catch(e){} showPage(pg); resetStatusFilters(); rerenderPageFilters(pg); }); });
 /* Scroll to the Referrals to check panel — the referrals entry points
    (Overview strip + Patient alerts row + Owner Overview KPI) open the
    Patients page and land straight on the panel instead of the top of a
@@ -3310,8 +3316,10 @@ function adminKpisHTML(s){
     {k:"carried", l:"Carried over", v:s.carried, sub:"from yesterday, still open"}
   ];
   return kpis.map(function(k){
-    var sel = (adminKpiFilter === k.k) ? " selected" : "";
-    return '<div class="kpi clickable' + sel + '" data-kpi="' + k.k + '" role="button" tabindex="0" title="Filter tasks"><div class="k-label">'+k.l+'</div><div class="k-value num">'+k.v+'</div>'+(k.sub?'<div class="k-sub">'+k.sub+'</div>':"")+'</div>';
+    /* KPI cards are NOT filters any more (2 Dec 2026) — clicking one
+       opens the bucket as a drill-down overlay instead, so there is no
+       selected state to show. The pills are the main list's only filter. */
+    return '<div class="kpi clickable" data-kpi="' + k.k + '" role="button" tabindex="0" title="Show tasks"><div class="k-label">'+k.l+'</div><div class="k-value num">'+k.v+'</div>'+(k.sub?'<div class="k-sub">'+k.sub+'</div>':"")+'</div>';
   }).join("");
 }
 function journeyHTML(s){
@@ -3319,8 +3327,7 @@ function journeyHTML(s){
     {k:"carried", l:"Carried over", v:s.carried}, {k:"duetoday", l:"Due today", v:s.dueToday}, {k:"chosen", l:"Outcome chosen", v:s.chosen}, {k:"completed-week", l:"Completed", v:s.completed}, {k:"cancelled", l:"Cancelled", v:s.cancelled}
   ];
   return steps.map(function(st){
-    var sel = (adminKpiFilter === st.k) ? " selected" : "";
-    return '<div class="j-step clickable' + sel + '" data-kpi="' + st.k + '" role="button" tabindex="0" title="Filter tasks"><div class="j-v num">'+st.v+'</div><div class="j-l">'+st.l+'</div></div>';
+    return '<div class="j-step clickable" data-kpi="' + st.k + '" role="button" tabindex="0" title="Show tasks"><div class="j-v num">'+st.v+'</div><div class="j-l">'+st.l+'</div></div>';
   }).join("");
 }
 var adminShowN = 60;
@@ -3466,6 +3473,22 @@ function adminKpiMatch(a, key, ctx){
   if (key === "chosen") return inOpen && !a.done && !!(a.outcome || (a.custom || "").trim());
   return true;
 }
+/* "Open by type" bar filter (2 Dec 2026) — matches the raw task_type on
+   the normalized item (a.type is stripMarkup(task_type)); "__none" is
+   the bucket for tasks with no type recorded. Same shape as
+   adminKpiMatch so the two filters read identically. */
+function adminTypeMatch(a, key){
+  if (!a || key === "all") return true;
+  if (key === "__none") return !a.type;
+  return a.type === key;
+}
+/* Lowercase label for the type-filter empty state ("No cancellation
+   tasks in this date range."). */
+function adminTypeLabel(key){
+  if (key === "__none") return "no type recorded";
+  var h = humanize(key || "");
+  return h.charAt(0).toLowerCase() + h.slice(1);
+}
 /* Top N values by count (count desc, label asc for a stable tie-break)
    plus the long tail as Other. Used by Enquiries, where the outcome
    column holds ~30 real values — too many for one chip each. */
@@ -3510,7 +3533,12 @@ function renderStatusPills(containerId, defs, counts, activeKey, onPick){
    (the active .pill) plus the patientFilter var; the physio selects
    reset to "all" too. */
 var adminTaskFilter = "open";
-var adminKpiFilter = "all";
+/* Type filter for the "Open by type" bars (2 Dec 2026) — a raw task_type,
+   or "__none" for tasks with no type recorded, or "all". Same toggle
+   pattern as the Enquiries source rows: click a bar to filter the
+   NEEDS ACTION list to that type, click it again to clear. It composes
+   with the pills + date filter, and never changes the pill selection. */
+var adminTypeFilter = "all";
 /* My Work filters — globals HERE (script 2), not in script 3's IIFE:
    resetStatusFilters() + rerenderPageFilters() live in this script and
    must see them (29 Nov 2026 IIFE-scope fix). Script 3's IIFE reads
@@ -3551,17 +3579,28 @@ var crStatusFilter = "all";
    (29 Nov 2026). */
 var crCompShowN = 60;
 var crRefShowN = 60;
-/* KPI / journey-strip filter labels, for the bottom-list empty state. */
+/* KPI / journey-strip bucket labels, for the drill-down overlay's empty
+   state ("No completed on time tasks in this date range."). */
 var ADMIN_KPI_LABELS = {
   "completed-week": "completed this week", "ontime": "completed on time", "late": "late completed",
   "notcompleted": "not completed", "cancelled": "cancelled", "carried": "carried over",
   "duetoday": "due today", "chosen": "outcome chosen"
 };
+/* Overlay titles for the KPI drill-down (2 Dec 2026) — the card labels,
+   not the lowercase bucket labels above. */
+var ADMIN_KPI_TITLES = {
+  "completed-week": "Completed this week", "ontime": "Completed on time", "late": "Late completed",
+  "notcompleted": "Not completed", "cancelled": "Cancelled", "carried": "Carried over",
+  "duetoday": "Due today", "chosen": "Outcome chosen"
+};
+/* KPI drill-down overlay state (2 Dec 2026) — the open bucket key, or
+   null when no overlay is open. Mirrors OO_DRILL_KEY on Owner Overview. */
+var ADMIN_KPI_KEY = null;
+var ADMIN_KPI_SHOW_N = 60;
 function resetStatusFilters(){
   try {
-    adminTaskFilter = "open"; enqOutcomeFilter = "all"; enqBucketFilter = "all"; enqSourceFilter = "all";
+    adminTaskFilter = "open"; adminTypeFilter = "all"; enqOutcomeFilter = "all"; enqBucketFilter = "all"; enqSourceFilter = "all";
     cxTypeFilter = "all"; cxPhysioFilter = "all"; crStatusFilter = "all";
-    adminKpiFilter = "all";
     if (typeof myTaskFilter !== "undefined") myTaskFilter = "open";
     if (typeof myTaskKindFilter !== "undefined") myTaskKindFilter = "all";
     if (typeof myApptFilter !== "undefined") myApptFilter = "all";
@@ -3599,7 +3638,6 @@ function renderAdmin(){
   var inR = s.inR;
   document.getElementById("adminKpis").innerHTML = adminKpisHTML(s);
   document.getElementById("journeySteps").innerHTML = journeyHTML(s);
-  bindAdminKpiClicks();
 
   /* Nav badge — urgent open tasks in the ADMIN queue, in range. The
      separate Urgent panel is gone (30 Nov 2026): urgent rows pin to
@@ -3648,21 +3686,19 @@ function renderAdmin(){
     else if (adminTaskFilter === "cancelled") bottom = cancInR;
     else if (adminTaskFilter === "urgent") bottom = inR.filter(function(a){ return !a.done && urgentSignals(a).length; });
     else bottom = inR;
-    /* KPI / journey-strip filter intersects with the status pills:
-       it narrows the same bottom list (pill counts stay the counts of
-       the full in-range set). Carried over counts open tasks created
-       yesterday across ALL tasks, while this list is the in-range
-       subset — under "All dates" they agree exactly. */
-    if (adminKpiFilter !== "all"){
-      var kpiCtx = { wkStart: s.wkStart, wkEnd: s.wkEnd, yesterdayISO: s.yesterdayISO, inR: inR, doneInR: doneInR, cancInR: cancInR };
-      bottom = bottom.filter(function(a){ return adminKpiMatch(a, adminKpiFilter, kpiCtx); });
+    /* Type filter (2 Dec 2026, "Open by type" bars): it narrows the same
+       bottom list (pill counts stay the counts of the full in-range
+       set). The old KPI-card filter lived here — KPI cards now open a
+       drill-down overlay instead and never touch this list. */
+    if (adminTypeFilter !== "all"){
+      bottom = bottom.filter(function(a){ return adminTypeMatch(a, adminTypeFilter); });
     }
     /* Urgent rows pin to the top of the Open list (30 Nov 2026) — the
        Urgent tab's rows are all urgent by definition, so the sort is a
        no-op there and keeps the list stable. */
     if (adminTaskFilter === "open" || adminTaskFilter === "urgent") bottom = sortUrgentFirst(bottom);
-    var bottomEmpty = (adminKpiFilter !== "all")
-      ? '<div class="empty-note">No ' + (ADMIN_KPI_LABELS[adminKpiFilter] || adminKpiFilter) + ' tasks in this date range.</div>'
+    var bottomEmpty = (adminTypeFilter !== "all")
+      ? '<div class="empty-note">No ' + escHtml(adminTypeLabel(adminTypeFilter)) + ' tasks in this date range.</div>'
       : '<div class="empty-note">No ' + adminTaskFilter + ' tasks in this date range.</div>';
     var bHtml = bottom.length ? bottom.slice(0, adminAllShowN).map(function(a){
       if (doneInR.indexOf(a) !== -1) return adminDoneRowHTML(a, "completed");
@@ -3704,13 +3740,18 @@ function renderAdmin(){
   }
   var paCount = document.getElementById("passedAdminCount");
   if (paCount) paCount.textContent = passedAdmin.length ? (passedAdmin.length + " passed up") : "";
+  /* KPI drill-down overlay (2 Dec 2026): while open, a refresh
+     re-renders it from the fresh lists (same as the Owner drill-down) —
+     a task completed inside it leaves the bucket without closing it. */
+  if (ADMIN_KPI_KEY != null) renderAdminKpiOverlay(ADMIN_KPI_KEY);
 }
 function renderAdminCountsOnly(){
-  /* Update only the KPI boxes + journey — never re-render the rows while typing. */
+  /* Update only the KPI boxes + journey — never re-render the rows while typing.
+     KPI clicks need no re-binding: the overlay opener is delegated on
+     document (2 Dec 2026), so it survives every re-render. */
   var s = adminStats();
   document.getElementById("adminKpis").innerHTML = adminKpisHTML(s);
   document.getElementById("journeySteps").innerHTML = journeyHTML(s);
-  bindAdminKpiClicks();
 }
 /* Admin Today task detail — opens one task from the Admin Today lists
    (Urgent / All admin tasks) in the same shared
@@ -3719,6 +3760,10 @@ function renderAdminCountsOnly(){
    extras. Back returns to Admin Today with the filter state untouched
    (the filter vars are never reset here). */
 function openAdminTaskDetail(taskId){
+  /* The task may be opened from inside the KPI drill-down overlay —
+     hide the overlay first so its rows do not stay mounted behind the
+     detail (Back then returns to Admin Today, not the overlay). */
+  if (ADMIN_KPI_KEY != null) hideAdminKpiOverlay();
   var a = null;
   ADMIN_ACTIONS.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
   if (!a) COMPLETED_TASKS.forEach(function(x){ if (String(x.id) === String(taskId)) a = x; });
@@ -4057,21 +4102,103 @@ function bindAdminTaskDetail(container){
     });
   });
 }
-/* KPI cards + journey strip as filters for the bottom "All admin tasks"
-   list. Clicking a card sets the filter; clicking the active card again
-   clears it. The filter intersects with the status pills + date filter. */
-function bindAdminKpiClicks(){
-  document.querySelectorAll("#adminKpis [data-kpi], #journeySteps [data-kpi]").forEach(function(el){
-    el.addEventListener("click", function(){
-      var k = el.getAttribute("data-kpi");
-      adminKpiFilter = (adminKpiFilter === k) ? "all" : k;
-      renderAdmin();
-    });
-    el.addEventListener("keydown", function(e){
-      if (e.key === "Enter"){ e.preventDefault(); var k = el.getAttribute("data-kpi"); adminKpiFilter = (adminKpiFilter === k) ? "all" : k; renderAdmin(); }
-    });
+/* KPI drill-down overlay (2 Dec 2026) — the KPI cards + journey steps
+   used to FILTER the bottom list (adminKpiFilter), which fought with
+   the pills and left users staring at an empty list with no visible
+   filter on. Now a card/step opens its bucket as an overlay list
+   (Owner Overview drill-down pattern: same task rows + Mark done
+   guard, Back returns to Admin Today). The pills are the main list's
+   only filter; Urgent stays the first pill, unchanged. */
+function adminKpiBucket(key){
+  var s = adminStats();
+  var inR = s.inR;
+  var doneInR = COMPLETED_TASKS.filter(function(t){ return adminQueueMatch(t.savedOutcome, t.type, t.metadata) && inRange(t.doneISO); });
+  var cancInR = CANCELLED_TASKS.filter(function(t){ return adminQueueMatch(t.savedOutcome, t.type, t.metadata) && inRange(t.doneISO); });
+  var ctx = { wkStart: s.wkStart, wkEnd: s.wkEnd, yesterdayISO: s.yesterdayISO, inR: inR, doneInR: doneInR, cancInR: cancInR };
+  var cands = inR.concat(doneInR, cancInR);
+  return { tasks: cands.filter(function(a){ return adminKpiMatch(a, key, ctx); }), doneInR: doneInR, cancInR: cancInR };
+}
+function openAdminKpiOverlay(key){
+  ADMIN_KPI_KEY = key; ADMIN_KPI_SHOW_N = 60;
+  var sec = document.getElementById("page-admin-today"); if (sec) sec.classList.add("detail-open");
+  renderAdminKpiOverlay(key);
+  saveDetailScroll();
+  window.scrollTo({top:0});
+}
+function renderAdminKpiOverlay(key){
+  var det = document.getElementById("adminKpiDetail"); if (!det) return;
+  var b = adminKpiBucket(key);
+  var tasks = b.tasks || [];
+  var title = ADMIN_KPI_TITLES[key] || ADMIN_KPI_LABELS[key] || key;
+  var label = ADMIN_KPI_LABELS[key] || key;
+  var rows = tasks.length ? tasks.slice(0, ADMIN_KPI_SHOW_N).map(function(a){
+    if (b.doneInR.indexOf(a) !== -1) return adminDoneRowHTML(a, "completed");
+    if (b.cancInR.indexOf(a) !== -1) return adminDoneRowHTML(a, "cancelled");
+    return adminBottomRowHTML(a);
+  }).join("") : '<div class="empty-note">No ' + escHtml(label) + ' tasks in this date range.</div>';
+  var more = tasks.length > ADMIN_KPI_SHOW_N
+    ? '<div class="load-more-row"><button class="btn" id="adminKpiMore">Load more · ' + (tasks.length - ADMIN_KPI_SHOW_N) + ' more</button></div>' : "";
+  det.innerHTML = '<button class="btn" id="adminKpiBack" style="margin-bottom:16px">← Back to Admin Today</button>'
+    + '<div class="panel"><div class="panel-head"><h3>' + escHtml(title) + '</h3><span class="cell-sub">' + tasks.length + ' tasks</span></div>'
+    + '<div class="rows">' + rows + '</div>' + more + '</div>';
+  det.hidden = false;
+  var bb = document.getElementById("adminKpiBack");
+  if (bb) bb.addEventListener("click", closeAdminKpiOverlay);
+  var mb = document.getElementById("adminKpiMore");
+  if (mb) mb.addEventListener("click", function(){ ADMIN_KPI_SHOW_N += 60; renderAdminKpiOverlay(key); });
+  bindPatientClicks(det);
+  bindAdminTaskDetail(det);
+}
+function closeAdminKpiOverlay(){
+  hideAdminKpiOverlay();
+  renderAdmin();
+  restoreDetailScroll();
+}
+/* Hide only — for opening a task detail from inside the overlay: the
+   detail saves its own scroll position, so the overlay's restore must
+   not fire (it would scroll the detail away a frame later). */
+function hideAdminKpiOverlay(){
+  ADMIN_KPI_KEY = null; ADMIN_KPI_SHOW_N = 60;
+  var det = document.getElementById("adminKpiDetail"); if (det){ det.hidden = true; det.innerHTML = ""; }
+  var sec = document.getElementById("page-admin-today"); if (sec) sec.classList.remove("detail-open");
+}
+/* "Open by type" bar toggle (2 Dec 2026) — click a bar to filter the
+   NEEDS ACTION list to that type, click it again to clear (same toggle
+   pattern as the Enquiries source rows). Never changes the pill
+   selection. Every click scrolls the view to the pills/list area, so
+   the filtered results are in front of the user with no manual scroll. */
+function syncAdminTypeBars(){
+  document.querySelectorAll("[data-admin-type]").forEach(function(el){
+    el.classList.toggle("sel", el.getAttribute("data-admin-type") === adminTypeFilter);
   });
 }
+function adminTypeBarToggle(key){
+  adminTypeFilter = (adminTypeFilter === key) ? "all" : key;
+  syncAdminTypeBars();
+  renderAdmin();
+  var pills = document.getElementById("adminTaskPills");
+  if (pills && pills.scrollIntoView) pills.scrollIntoView({behavior:"smooth", block:"start"});
+}
+/* Delegated clicks for the Admin Today KPI cards / journey steps and
+   the "Open by type" bars — one listener each on document, so they
+   survive every re-render (same pattern as the Owner drill-down). */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var k = t.closest("[data-kpi]");
+  if (k){ openAdminKpiOverlay(k.getAttribute("data-kpi")); return; }
+  var b = t.closest("[data-admin-type]");
+  if (b){ adminTypeBarToggle(b.getAttribute("data-admin-type")); return; }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Enter" && e.key !== " ") return;
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var k = t.closest("[data-kpi]");
+  if (k){ e.preventDefault(); openAdminKpiOverlay(k.getAttribute("data-kpi")); return; }
+  var b = t.closest("[data-admin-type]");
+  if (b){ e.preventDefault(); adminTypeBarToggle(b.getAttribute("data-admin-type")); return; }
+});
 /* One row of the Admin Today bottom list (same look as the task rows used
    elsewhere) — carries its ADMIN_ACTIONS index so Mark done hits the
    same task object the other lists use. */
@@ -8345,7 +8472,12 @@ function rebuildTaskPanels(lists){
     var max = keys.length ? byType[keys[0]] : 1;
     el.innerHTML = keys.length ? keys.map(function(k){
       var lab = k === "__none" ? "No type recorded" : humanize(k);
-      return '<div class="physio-row"><span style="width:' + width + 'px;font-weight:700">' + esc(lab) + '</span><div class="meter"><i style="width:' + Math.round(byType[k] / max * 100) + '%"></i></div><span class="num" style="font-weight:800">' + byType[k] + "</span></div>";
+      /* Clickable filter (2 Dec 2026): the bar carries its raw type as
+         data-admin-type; the delegated listener toggles adminTypeFilter
+         on click (click again to clear) and .sel marks the active bar.
+         Counts are unchanged — still the admin queue's open tasks. */
+      var sel = (typeof adminTypeFilter !== "undefined" && adminTypeFilter === k) ? " sel" : "";
+      return '<div class="physio-row clickable' + sel + '" data-admin-type="' + esc(k) + '" role="button" tabindex="0" title="Filter tasks by this type"><span style="width:' + width + 'px;font-weight:700">' + esc(lab) + '</span><div class="meter"><i style="width:' + Math.round(byType[k] / max * 100) + '%"></i></div><span class="num" style="font-weight:800">' + byType[k] + "</span></div>";
     }).join("") : '<div class="empty-note">No data yet</div>';
   }
   typeHtml("adminTypeList", 190);
