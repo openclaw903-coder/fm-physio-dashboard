@@ -11480,7 +11480,6 @@ window.applyLiveData = applyLiveData;
   /* page -> list of sections. mgr:true = owner/admin only (the database also enforces this). */
   var CFG = {
     "owner-overview": [
-      { id:"mxTaskMetrics", title:"Task totals", sub:"all tasks", view:"dashboard_task_metrics", kind:"kpi", cols:["open_tasks","overdue_tasks","unassigned_tasks","urgent_open_tasks","completed_tasks","avg_completion_seconds"] },
       { id:"mxNotDone", title:"Past escalation time", sub:"not completed after the escalation deadline", view:"dashboard_not_completed", cols:["summary","task_type","assigned_person","priority","created_at","hours_past_escalation"], limit:50 },
       { id:"mxProf", title:"Professional enquiries", sub:"owner only", view:"dashboard_professional_inquiries", cols:["received_at","inquiry_details","about_patient","channel","status","assigned_to","completed_at"], limit:50, mgr:true },
       { id:"mxAlerts", title:"Open alerts", sub:"operational alerts", view:"dashboard_alert_feed", cols:["occurred_at","severity","title","summary","status","linked_task_title"], order:"occurred_at", limit:30, mgr:true }
@@ -11498,8 +11497,7 @@ window.applyLiveData = applyLiveData;
       { id:"mxRefCounts", title:"Referrals by status", view:"dashboard_referral_counts", cols:["status","number_of_referrals"], mgr:true }
     ],
     "enquiries": [
-      { id:"mxChannels", title:"Conversations by channel", sub:"last 500 conversations", view:"dashboard_interaction_feed", select:"channel,provider,status,outcome,ai_outcome_tag,duration_seconds,cost_minor_units", order:"started_at", limit:500, transform:byChannel, cols:["channel","conversations","booked","handed_to_staff","failed","total_seconds","cost_minor_units"], mgr:true },
-      { id:"mxJourney", title:"Patient journey counts", sub:"all time, last 30 days, previous 30 days", view:"dashboard_journey_metrics", cols:["label","category","all_time_count","current_30d_count","previous_30d_count","last_event_at"], order:"ordinal", asc:true, limit:100, mgr:true }
+      { id:"mxChannels", title:"Conversations by channel", sub:"last 500 conversations", view:"dashboard_interaction_feed", select:"channel,provider,status,outcome,ai_outcome_tag,duration_seconds,cost_minor_units", order:"started_at", limit:500, transform:byChannel, cols:["channel","conversations","booked","handed_to_staff","failed","total_seconds","cost_minor_units"], mgr:true }
     ],
     "cancellations": [
       { id:"mxRecovery", title:"Recovery follow-ups by type", view:"vw_recovery_by_category", cols:["display_name","total_patients","still_active","completed","suppressed","cancelled","replied_with_reason"], mgr:true },
