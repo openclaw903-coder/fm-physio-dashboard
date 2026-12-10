@@ -167,6 +167,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .tag.green{background:var(--green-bg);color:var(--green)}
 .tag.amber{background:var(--amber-bg);color:var(--amber)}
 .tag.red{background:var(--red-bg);color:var(--red)}
+.rf-panel{border-color:var(--red);border-left-width:4px}
 .tag.blue{background:var(--blue-bg);color:var(--blue)}
 .tag.violet{background:var(--violet-bg);color:var(--violet)}
 .tag.grey{background:var(--surface-2);color:var(--ink-2)}
@@ -449,6 +450,44 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .enq-nb-grid{grid-template-columns:1.25fr 1.7fr .85fr auto}
 .enq-bk-grid{grid-template-columns:1.25fr 1.9fr .9fr}
 @media (max-width:860px){.enq-nb-grid,.enq-bk-grid{grid-template-columns:1fr !important}}
+/* Meta speed-to-lead — one card per lead. Every sentence on the card is
+   written in Supabase (view dashboard_meta_stl_leads) and printed as-is. */
+.ml-row{display:block;padding:16px 4px;border-bottom:1px solid var(--line)}
+.ml-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ml-now{font-size:14.5px;font-weight:700;margin:10px 0 12px}
+.ml-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px}
+.ml-k{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.ml-v{display:block;font-size:13.5px}
+.ml-hist{margin-top:12px}
+.ml-hist>summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--teal-deep)}
+.ml-steps{list-style:none;margin:10px 0 0;padding:0;border-left:2px solid var(--line)}
+.ml-steps li{padding:6px 0 8px 14px}
+.ml-when{display:inline-block;min-width:128px;font-size:12.5px;color:var(--muted)}
+.ml-line{font-size:13.5px;font-weight:700}
+.ml-enq-head{font-size:12.5px;font-weight:800;color:var(--muted);margin:14px 0 0}
+@media (max-width:860px){.ml-facts{grid-template-columns:1fr 1fr}}
+/* Meta lead "Full activity" panel — slides in from the right. */
+.ml-click{cursor:pointer;border-radius:6px}
+.ml-click:hover{background:var(--surface-3)}
+.ml-scrim{position:fixed;inset:0;z-index:95;background:rgba(20,18,15,.38);display:none}
+.ml-scrim.open{display:block}
+.ml-drawer{position:fixed;top:0;right:0;bottom:0;z-index:96;width:min(620px,100vw);background:var(--surface);color:var(--ink);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(20,18,15,.18);display:flex;flex-direction:column;visibility:hidden;transform:translateX(100%);transition:transform .22s ease,visibility 0s linear .22s}
+.ml-drawer.open{visibility:visible;transform:none;transition:transform .22s ease,visibility 0s}
+.ml-d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.ml-d-body{padding:16px 20px 28px;overflow-y:auto;flex:1}
+.ml-d-body .ml-facts{grid-template-columns:1fr 1fr}
+.ml-d-h{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:22px 0 2px}
+.ml-step{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--radius-s);padding:11px 14px 12px;margin-top:10px;background:var(--surface-3)}
+.ml-step.call{border-left-color:var(--teal)}
+.ml-step.text{border-left-color:var(--amber-dot)}
+.ml-step.reply{border-left-color:var(--sage)}
+.ml-step.escalation{border-left-color:var(--red-dot)}
+.ml-step .ml-when{display:block;min-width:0}
+.ml-step .ml-line{display:block;margin-top:2px;font-size:14px}
+.ml-kv{font-size:13px;margin-top:7px}
+.ml-kv b{font-weight:800;color:var(--ink-2)}
+.ml-quote{font-size:13px;margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);white-space:pre-wrap}
+body.locked .ml-drawer,body.locked .ml-scrim{display:none !important}
 
 /* Enquiries not booked */
 .nb-note{font-size:13px;color:var(--muted);margin:0 0 14px}
@@ -508,6 +547,51 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;m
 .cr-grid{grid-template-columns:1.15fr 1.8fr .9fr .8fr}
 .dc-grid{grid-template-columns:1.15fr .8fr .95fr 1.1fr 1.2fr}
 @media (max-width:860px){.cx-grid,.cr-grid,.dc-grid{grid-template-columns:1fr !important}}
+/* Discharged patients — one card per patient + a "Full activity" panel
+   that slides in from the right (3 Dec 2026). Same look as the Meta lead
+   cards, but with its OWN class names (dx-) so neither depends on the
+   other. Every sentence on a card is written in Supabase (view
+   dashboard_discharge_patients) and printed as-is. */
+.dx-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:22px}
+.dx-row{display:block;padding:16px 4px;border-bottom:1px solid var(--line)}
+.dx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.dx-now{font-size:14.5px;font-weight:700;margin:10px 0 12px}
+.dx-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}
+.dx-k{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.dx-v{display:block;font-size:13.5px}
+.dx-hist{margin-top:12px}
+.dx-hist>summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--teal-deep)}
+.dx-steps{list-style:none;margin:10px 0 0;padding:0;border-left:2px solid var(--line)}
+.dx-steps li{padding:6px 0 8px 14px}
+.dx-when{display:inline-block;min-width:128px;font-size:12.5px;color:var(--muted)}
+.dx-line{font-size:13.5px;font-weight:700}
+.dx-run-head{font-size:12.5px;font-weight:800;color:var(--muted);margin:14px 0 0}
+.dx-click{cursor:pointer}
+.dx-click:hover{background:var(--surface-3)}
+.dx-row.dx-click{padding-left:12px;padding-right:12px;margin:0 -8px;border-radius:8px}
+.dx-row .dx-hist,.dx-row .dx-hist *{cursor:auto}
+.dx-row .dx-hist>summary{cursor:pointer}
+.dx-scrim{position:fixed;inset:0;z-index:95;background:rgba(20,18,15,.38);display:none}
+.dx-scrim.open{display:block}
+.dx-drawer{position:fixed;top:0;right:0;bottom:0;z-index:96;width:min(620px,100vw);background:var(--surface);color:var(--ink);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(20,18,15,.18);display:flex;flex-direction:column;visibility:hidden;transform:translateX(100%);transition:transform .22s ease,visibility 0s .22s}
+.dx-drawer.open{visibility:visible;transform:none;transition:transform .22s ease,visibility 0s}
+.dx-d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.dx-d-body{padding:16px 20px 28px;overflow-y:auto;flex:1}
+.dx-d-body .dx-facts{grid-template-columns:1fr 1fr}
+.dx-d-h{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:22px 0 2px}
+.dx-step{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--radius-s);padding:11px 14px 12px;margin-top:10px;background:var(--surface-3)}
+.dx-step.call{border-left-color:var(--teal)}
+.dx-step.text{border-left-color:var(--amber-dot)}
+.dx-step.callback{border-left-color:var(--sage)}
+.dx-step.escalation{border-left-color:var(--red-dot)}
+.dx-step .dx-when{display:block;min-width:0}
+.dx-step .dx-line{display:block;margin-top:2px;font-size:14px}
+.dx-kv{font-size:13px;margin-top:7px}
+.dx-kv b{font-weight:800;color:var(--ink-2)}
+.dx-quote{font-size:13px;margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);white-space:pre-wrap}
+body.locked .dx-drawer,body.locked .dx-scrim{display:none !important}
+@media (max-width:1100px){.dx-kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){.dx-facts{grid-template-columns:1fr 1fr}.dx-kpis{grid-template-columns:1fr 1fr}}
 
 /* Team & Performance */
 .perf-grid{grid-template-columns:1.2fr .52fr .48fr .52fr .62fr .58fr .92fr .68fr .72fr .62fr .78fr;font-size:13px}
@@ -713,8 +797,54 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
 .page-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .page-tools .pt-label{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-right:2px}
 
+/* ===================== V2 REDESIGN — Stage 2: badges, tags, priority ===================== */
+.badge,.tag{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 9px;border-radius:var(--r-pill);font:600 13px/1 var(--font-body);letter-spacing:0;text-transform:none;white-space:nowrap;border:1px solid transparent;vertical-align:middle}
+.badge .b-ico{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.b-flag{background:var(--danger);color:var(--on-danger)}
+.b-urg{background:var(--danger-bg);color:var(--danger-ink);border-color:color-mix(in srgb,var(--danger) 25%,transparent)}
+.b-over{background:var(--warn-bg);color:var(--warn-ink);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.b-dnc{background:var(--dnc-bg);color:var(--dnc-ink)}
+.b-pause{background:var(--violet-bg);color:var(--violet-ink);border-color:color-mix(in srgb,var(--violet) 25%,transparent)}
+.b-corr{background:var(--info-bg);color:var(--info-ink);border-color:color-mix(in srgb,var(--info) 25%,transparent)}
+.b-done{background:var(--success-bg);color:var(--success-ink);border-color:color-mix(in srgb,var(--success) 25%,transparent)}
+.tag.green{background:var(--success-bg);color:var(--success-ink)}
+.tag.amber{background:var(--warn-bg);color:var(--warn-ink)}
+.tag.red{background:var(--danger-bg);color:var(--danger-ink)}
+.tag.blue{background:var(--info-bg);color:var(--info-ink)}
+.tag.violet{background:var(--violet-bg);color:var(--violet-ink)}
+.tag.grey{background:var(--surface-2);color:var(--ink-2);border-color:var(--line)}
+.tag.dnc{background:var(--dnc-bg);color:var(--dnc-ink)}
+.prio{display:inline-flex;align-items:center;min-height:22px;font:600 12px/1 var(--font-body);letter-spacing:0;text-transform:none;border-radius:var(--r-pill);padding:0 8px;vertical-align:middle;border:1px solid transparent}
+.prio.urgent,.prio.high{background:var(--danger-bg);color:var(--danger-ink);border-color:color-mix(in srgb,var(--danger) 25%,transparent)}
+.prio.low{background:var(--surface-2);color:var(--ink-2);border-color:var(--line)}
+.prio.normal,.prio.med{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+/* Buttons + badge icons kept from the redesign, in the ORIGINAL palette, no gradients (10 Dec 2026) */
+:root{--danger:var(--red);--danger-bg:var(--red-bg);--danger-ink:var(--red);--on-danger:#fff;
+  --warn:var(--amber);--warn-bg:var(--amber-bg);--warn-ink:var(--amber);
+  --info:var(--blue);--info-bg:var(--blue-bg);--info-ink:var(--blue);
+  --violet-ink:var(--violet);--success:var(--green);--success-bg:var(--green-bg);--success-ink:var(--green);
+  --dnc-bg:var(--ink);--dnc-ink:var(--surface);--r-pill:99px;--r-md:var(--radius-s);--font-body:inherit}
+button,select,input:not([type="checkbox"],[type="radio"]),.btn,.pill,.select,.theme-btn,.link-btn,.nav-item{min-height:44px}
+.btn,.select{border-radius:var(--radius-s)}
+.pill,.theme-btn{border-radius:99px}
+.btn{font-weight:700;box-shadow:0 1px 2px rgba(43,38,30,.06);justify-content:center}
+.btn:hover{background:var(--surface-2);border-color:var(--line-strong);color:var(--ink)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.btn.danger{background:var(--red-bg);color:var(--red)}
+.btn.danger.confirm{background:var(--red);border-color:var(--red);color:#fff}
+.btn.done-state{background:var(--green-bg);color:var(--green)}
+.link-btn{display:inline-flex;align-items:center}
+@media (pointer:fine){.btn.small{min-height:36px}}
+@media (pointer:coarse){.btn.small{min-height:44px}}
+.kpi-link{transition:border-color .15s,box-shadow .15s,transform .15s}
+.kpi-link:hover{border-color:var(--line-strong);box-shadow:var(--shadow);transform:translateY(-1px)}
+.needs-strip .ns-item{min-height:44px;border-radius:99px}
+@media (prefers-reduced-motion:reduce){.kpi-link:hover{transform:none}}
+</style>
 </head>
 <body class="locked">
 <div id="saveToast" class="save-toast" role="status" aria-live="polite"></div>
@@ -1055,15 +1185,15 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="kpi kpi-link" data-goto="progress"><div class="k-label">Package revenue</div><div class="k-value nodata" id="ooRev">No data yet</div><div class="k-sub" id="ooRevSub">No package data yet</div></button>
           <button class="kpi kpi-link" data-goto="enquiries"><div class="k-label">New patients</div><div class="k-value num" id="ooNewPatients">—</div><div class="k-sub" id="ooNewPatientsSub">New contacts</div></button>
           <button class="kpi kpi-link" data-goto="progress"><div class="k-label">Packages sold</div><div class="k-value nodata" id="ooPkgSold">No data yet</div><div class="k-sub" id="ooPkgSoldSub">No package data yet</div></button>
-          <button class="kpi kpi-link" data-goto="progress"><div class="k-label">New patient to package conversion</div><div class="k-value nodata">No data yet</div><div class="k-sub">No package data yet</div></button>
+          <button class="kpi kpi-link" data-goto="progress"><div class="k-label">New patient to package conversion</div><div class="k-value nodata" id="ooConv">No data yet</div><div class="k-sub">No package data yet</div></button>
           <button class="kpi kpi-link" data-goto="progress"><div class="k-label">Attended appointments</div><div class="k-value num" id="ooAttended">—</div><div class="k-sub" id="ooAttendedSub"></div></button>
           <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">Rebook rate</div><div class="k-value num" id="ooRebookRate">—</div><div class="k-sub" id="ooRebookRateSub">—</div></button>
           <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">Cancel no rebook</div><div class="k-value num" id="ooCancelNoRebook">—</div><div class="k-sub" id="ooCancelNoRebookSub">—</div></button>
           <button class="kpi kpi-link" data-goto="cancellations"><div class="k-label">DNAs</div><div class="k-value num" id="ooDna">—</div><div class="k-sub" id="ooDnaSub">All time</div></button>
           <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Average spend per appointment</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
-          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Late cancellation fees</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Late cancellation fees</div><div class="k-value nodata" id="ooLateFees">No data yet</div><div class="k-sub">No payment data yet</div></button>
           <button class="kpi kpi-link" data-goto="enquiries"><div class="k-label">Lost leads</div><div class="k-value num" id="ooLost">—</div><div class="k-sub">Enquiries not booked</div></button>
-          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Payment issues</div><div class="k-value nodata">No data yet</div><div class="k-sub">No payment data yet</div></button>
+          <button class="kpi kpi-link" data-goto="payments"><div class="k-label">Payment issues</div><div class="k-value nodata" id="ooPayIssues">No data yet</div><div class="k-sub">No payment data yet</div></button>
           <button class="kpi kpi-link" data-goto="complaints"><div class="k-label">Refunds</div><div class="k-value num" id="ooCompRef2">—</div><div class="k-sub">All time</div></button>
         </div>
 
@@ -1137,6 +1267,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         <div class="toolbar">
           <div class="pills" id="patientPills">
             <button class="pill active" data-pfilter="all">All · <span id="pillPatAll">—</span></button>
+            <button class="pill" data-pfilter="redflag">Red flag · <span id="pillPatRf">—</span></button>
             <button class="pill" data-pfilter="dnc">Do Not Call · <span id="pillDnc">—</span></button>
             <button class="pill" data-pfilter="takeover">Human takeover · <span id="pillPatTake">—</span></button>
             <button class="pill" data-pfilter="tasks">With open tasks · <span id="pillPatTasks">—</span></button>
@@ -1156,7 +1287,7 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
         </div>
         <div class="panel" id="referralsPanel" style="margin-bottom:22px">
           <div class="panel-head"><h3>Referrals to check</h3><span class="cell-sub" id="refSummary"></span></div>
-          <p class="nb-note">Named on the pre-physio form. Mark valid or not.</p>
+          <p class="nb-note">Flagged by the AI agents when a patient says someone referred them. Check the referral credit, then mark valid or not.</p>
           <div id="refList"></div>
         </div>
         <div class="list-card">
@@ -1333,12 +1464,14 @@ body.locked .app,body.locked .assist-fab,body.locked .assist-panel,body.locked .
           <button class="btn ovBackBtn" id="ovBackDischargedBtn" data-back-page="discharged" type="button" hidden>← Back to Overview</button>
         </div>
         <div class="off-banner" id="dcOffBanner"><b>Discharge engine is OFF in n8n</b> — sequences not running; this list is from historical data.</div>
-        <div class="kpis kpis-3">
+        <!-- One card per discharged patient (3 Dec 2026). Filled by renderDischargeCards when Supabase answers fn_discharge_patients; hidden otherwise, and the original table below is used. -->
+        <div id="dxWrap" hidden></div>
+        <div class="kpis kpis-3" id="dcOldKpis">
           <div class="kpi"><div class="k-label">Booked again after discharge</div><div class="k-value num" id="dcBooked">—</div><div class="k-sub" id="dcBookedSub">reactivated patients listed below</div></div>
           <div class="kpi"><div class="k-label">With open tasks</div><div class="k-value num" id="dcTasks">—</div></div>
           <div class="kpi"><div class="k-label">Discharge sequence</div><div class="k-value num" style="font-size:25px;margin-top:13px" id="dcSeq">—</div><div class="k-sub" id="dcSeqSub">—</div></div>
         </div>
-        <div class="list-card">
+        <div class="list-card" id="dcOldCard">
           <div class="list-head dc-grid">
             <span>Patient</span><span>Discharged</span><span>Booked again</span><span>Next appointment</span><span>Open tasks</span>
           </div>
@@ -2080,7 +2213,7 @@ function kvRowLeft(k, v){
 function filePanels(id, p){
   var f = FILES[id] || {seq:"None active", tasks:[]};
   var tasks = f.tasks.length ? f.tasks.map(function(t, i){
-    return '<div class="task-row clickable" data-task-detail="'+i+'" role="button" tabindex="0" title="Open task detail"><div class="task-body"><div class="task-title">'+escHtml(t.t)+' <span class="prio '+t.p+'">'+t.p.toUpperCase()+'</span></div><div class="task-meta">'+escHtml(t.type)+' · '+t.st+(t.due ? ' · '+t.due : '')+'</div></div></div>';
+    return '<div class="task-row clickable" data-task-detail="'+i+'" role="button" tabindex="0" title="Open task detail"><div class="task-body"><div class="task-title">'+(rfTaskFlag(t.metadata) && t.st === "Open" ? RF_TAG+' ' : '')+taskExtraBadges(t)+escHtml(t.t)+' <span class="prio '+t.p+'">'+escHtml(t.prioLabel || humanize(t.p))+'</span></div><div class="task-meta">'+escHtml(t.typeLabel || typeLabel(t.type))+' · '+t.st+(t.due ? ' · '+t.due : '')+'</div></div></div>';
   }).join("") : '<div class="empty-note">No tasks on file.</div>';
   return '<div class="grid-2eq" style="margin-top:14px">'
     + '<div class="panel"><h3>Tasks</h3>'+tasks+'</div>'
@@ -2108,6 +2241,7 @@ function taskDetailRows(t, patientName){
   var rows = "";
   rows += kvRowLeft("Title", escHtml(t.t || t.title || ""));
   rows += kvRowLeft("Type", escHtml(t.typeLabel || t.type));
+  if (rfTaskFlag(t.metadata)) rows += kvRowLeft("Red flag", "Yes \u2014 sent to Stuart");
   rows += kvRowLeft("Status", escHtml(t.st));
   var withText = taskWithText(t);
   if (withText) rows += kvRowLeft("Currently with", escHtml(withText));
@@ -2126,7 +2260,9 @@ function taskDetailRows(t, patientName){
      task the dash stands: nothing has been recorded yet. Outcome time
      falls back to the completion time when no outcome_at was stored. */
   var doneNow = taskIsDone(t);
-  var outVal = t.outcome || t.savedOutcome || "";
+  /* A copy closed by its pair (refund: Monique + Stuart) has no outcome
+     of its own — show who completed the other copy instead. */
+  var outVal = t.outcome || t.savedOutcome || (doneNow ? taskPairClosedText(t) : "") || "";
   rows += kvRowLeft("Outcome", escHtml(outVal || (doneNow ? "No outcome recorded" : "—")));
   if (t.outcomeAt) rows += kvRowLeft("Outcome time", escHtml(t.outcomeAt));
   else if (doneNow && t.completedLabel) rows += kvRowLeft("Outcome time", escHtml(t.completedLabel));
@@ -2137,6 +2273,8 @@ function taskDetailRows(t, patientName){
   /* History — task_events as recorded in Supabase, newest first.
      Created / Updated / Note only: no handoff event type exists in the
      data, so nothing here claims a journey or a current holder. */
+  /* Fee / refund decision buttons (9 Dec 2026) — see fmDecisionBlock at the end of the file. */
+  if (typeof window.fmDecisionBlock === "function") { try { rows += window.fmDecisionBlock(t); } catch(_e) {} }
   var evs = (typeof TASK_EVENTS_BY_ID !== "undefined" && TASK_EVENTS_BY_ID[String(t.id)]) ? TASK_EVENTS_BY_ID[String(t.id)] : [];
   rows += '<div style="margin-top:14px"><div style="font-weight:800;font-size:13px;margin-bottom:6px">History</div>';
   if (!evs.length){
@@ -2615,6 +2753,7 @@ function openPatient(id){
   var bb0 = document.getElementById("backBtn"); if (bb0) bb0.style.display = "";
   rememberScroll();
   var tags = "";
+  if(p.redFlag) tags += RF_TAG;
   if(p.dnc) tags += '<span class="tag dnc">Do Not Call</span>';
   if(p.takeover) tags += '<span class="tag amber">Human takeover</span>';
   if(!p.dnc && !p.takeover) tags += '<span class="tag blue">Active</span>';
@@ -2646,6 +2785,7 @@ function openPatient(id){
     + '<div class="ph-stats"><div class="ph-stat"><div class="v num">'+p.appts+'</div><div class="l">Appointments</div></div>'
     + '<div class="ph-stat"><div class="v num">'+p.interactions+'</div><div class="l">Calls / chats</div></div>'
     + '<div class="ph-stat"><div class="v num">'+p.openTasks+'</div><div class="l">Open tasks</div></div></div></div>'
+    + rfPanelHTML(id, p)
     + '<div class="panel"><h3>History</h3><div class="timeline">'+tl+'</div></div>'
     + patientCommsSectionsHTML(id)
     + '<div id="inlineChat" style="margin-top:14px"></div>'
@@ -2680,6 +2820,7 @@ function openPatient(id){
     el.addEventListener("click", function(){ openTaskDetail(currentPatientId, parseInt(el.getAttribute("data-task-detail"), 10)); });
     el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); openTaskDetail(currentPatientId, parseInt(el.getAttribute("data-task-detail"), 10)); } });
   });
+  bindRfClear(id);
   showPage("patient");
 }
 document.getElementById("backBtn").addEventListener("click", function(){ showPage(returnPage, returnScrollY); });
@@ -2708,7 +2849,7 @@ function renderPatients(filter, query){
      the current physio selection, so they agree with the date filter
      (and are independent of the search text). */
   var cpMap = (typeof CONTACT_PHYSIO !== "undefined") ? CONTACT_PHYSIO : {};
-  var patCounts = { all: 0, dnc: 0, takeover: 0, tasks: 0 };
+  var patCounts = { all: 0, dnc: 0, takeover: 0, tasks: 0, redflag: 0 };
   /* Package pill counts — same in-range + physio set as the other pills,
      so they agree with the date filter and the dropdown. Undetermined
      patients (no PH id, or the package fetch failed) count in NEITHER
@@ -2720,6 +2861,7 @@ function renderPatients(filter, query){
     var pp = PATIENTS[id];
     patCounts.all++;
     if(pp.dnc) patCounts.dnc++;
+    if(pp.redFlag) patCounts.redflag++;
     if(pp.takeover) patCounts.takeover++;
     if(pp.openTasks) patCounts.tasks++;
     var pk = patPackage(pp);
@@ -2729,6 +2871,7 @@ function renderPatients(filter, query){
   function setPillCount(id, n){ var el = document.getElementById(id); if (el) el.textContent = fmtCount(n); }
   setPillCount("pillPatAll", patCounts.all);
   setPillCount("pillDnc", patCounts.dnc);
+  setPillCount("pillPatRf", patCounts.redflag);
   setPillCount("pillPatTake", patCounts.takeover);
   setPillCount("pillPatTasks", patCounts.tasks);
   setPillCount("pillPatPkg", patPkgCounts.package);
@@ -2737,6 +2880,7 @@ function renderPatients(filter, query){
   ids.forEach(function(id){
     var p = PATIENTS[id];
     if(filter==="dnc" && !p.dnc) return;
+    if(filter==="redflag" && !p.redFlag) return;
     if(filter==="takeover" && !p.takeover) return;
     if(filter==="tasks" && !p.openTasks) return;
     if(filter==="package" && patPackage(p).state!=="package") return;
@@ -2768,7 +2912,7 @@ function renderPatients(filter, query){
   });
   matched.slice(0, patShowN).forEach(function(id){
     var p = PATIENTS[id];
-    var flag = p.dnc ? ' <span class="tag dnc">DNC</span>' : (p.takeover ? ' <span class="tag amber">Human takeover</span>' : '');
+    var flag = (p.redFlag ? ' ' + RF_TAG : '') + (p.dnc ? ' ' + badgeHTML("dnc") : (p.takeover ? ' <span class="tag amber">Human takeover</span>' : ''));
     var cx = patCxCounts[id] || { cancelled: 0, missed: 0, resched: 0 };
     var pkg = patPackage(p);
     var pkgCell = pkg.state === "package"
@@ -3174,6 +3318,13 @@ var MY_PATIENTS = [];
 var MY_TASKS = [];
 var MY_TASKS_DONE = [];
 var MY_TASKS_CANCELLED = [];
+/* Follow the name (3 Dec 2026): for a physio, MY_TASKS now holds the
+   tasks NAMED to them in Supabase (tasks.assigned_to), not every task of
+   their patients. The patient file still shows the whole patient — it
+   reads this separate list of the physio's patients' tasks (all
+   statuses, read-only rows, exactly what the file showed before).
+   Empty for the owner and for unmapped users. */
+var MY_PATIENT_TASKS = [];
 /* Team Tasks lists — owner only, built in applyLiveData from the same
    tasks fetch: every task EXCEPT the owner's own queue above, split by
    status like MY_TASKS. Named TT_* because the Team page's TEAM_TASKS
@@ -3227,7 +3378,8 @@ function actionRowHTML(a, kind, idx){
   /* Overdue pill comes from the SLA view via taskOverdue (due-date
      fallback for tasks with no SLA rule). The due-date label itself
      is unchanged. */
-  var badge = a.done ? '<span class="tag green">Done</span>' : (taskOverdue(a) ? '<span class="tag red">Overdue</span>' : '<span class="tag amber">Today</span>');
+  var badge = a.done ? badgeHTML("done") : (taskOverdue(a) ? badgeHTML("overdue") : '<span class="tag amber">Today</span>');
+  if (!a.done) badge = (rfTaskFlag(a.metadata) && taskIsOpen(a) ? RF_TAG + ' ' : '') + taskExtraBadges(a) + badge;
   var name;
   if(a.pid) name = '<button class="link-btn a-patient" style="padding:0;min-height:0;text-align:left" data-patient-link="'+a.pid+'">'+escHtml(a.patient)+'</button>';
   else if(a.physio) name = '<button class="link-btn a-patient" style="padding:0;min-height:0;text-align:left" data-physio="'+escHtml(a.physio)+'" title="See '+escHtml(a.physio)+'&rsquo;s tasks">'+escHtml(a.patient)+'</button>';
@@ -3240,11 +3392,11 @@ function actionRowHTML(a, kind, idx){
   return '<div class="action-row'+(a.done?" is-done":"")+'" data-action-kind="'+kind+'" data-action-idx="'+idx+'"'+detailAttr+'>'
     + (a.done
       ? '<button class="btn small task-done done-state" type="button" disabled>Done ✓</button>'
-      : '<button class="btn small task-done" type="button">Mark done</button>')
+      : '<button class="btn small primary task-done" type="button">Mark done</button>')
     + '<div>'+badge+'</div>'
     + '<div>'+name+'</div>'
     + '<div class="a-action">'+escHtml(a.action)+'</div>'
-    + '<div class="a-why">'+escHtml(a.why)+withFlagHTML(a)+'</div>'
+    + '<div class="a-why">'+escHtml(a.why)+(rfTaskFlag(a.metadata) ? (taskIsOpen(a) ? withFlagCore(a) : "") : withFlagHTML(a))+'</div>'
     + '<div class="a-due">'+a.dueLabel+'</div>'
     + '<div class="a-outcome"><select class="act-outcome" aria-label="Outcome">'+opts+'</select>'
     + '<input type="text" class="act-custom" placeholder="Or type an outcome…" value="'+a.custom.replace(/"/g,"&quot;")+'" aria-label="Type your own outcome" /></div>'
@@ -3440,6 +3592,34 @@ function slaRuleFor(taskType){
   if (!SLA_RULES || !taskType) return null;
   return SLA_RULES[String(taskType)] || null;
 }
+/* Follow the name (3 Dec 2026). Supabase now names every NEW task: the
+   insert trigger sets tasks.assigned_to and stamps metadata.assigned_role
+   (admin / physio / owner / technical) and metadata.assigned_label (the
+   person — "Lucy Byott", "Stuart Goldfinch", "Omni Voice", or "Admin"
+   for Monique). When a task carries that name the dashboard follows it:
+   the With flag, the Admin and Stuart queues and the pending-by-person
+   groups all read it. A task with NO name (every task created before the
+   naming existed) is untouched — each rule below falls back to exactly
+   what it did before (task_sla_rules, or the patient's physio). */
+function taskNamedRole(md){
+  return (md && md.assigned_role) ? String(md.assigned_role).trim().toLowerCase() : "";
+}
+function taskNamedPerson(md){
+  if (!taskNamedRole(md)) return "";
+  var l = (md && md.assigned_label) ? String(md.assigned_label).trim() : "";
+  /* The admin's label in Supabase is the role word "Admin"; every other
+     place on this dashboard calls her Monique. */
+  return l === "Admin" ? "Monique" : l;
+}
+/* A linked pair (the refund copy for Monique + the copy for Stuart):
+   when one copy is completed Supabase closes the other and stamps who
+   did it. Shown as the outcome of the auto-closed copy, which has no
+   outcome of its own. "" for every other task. */
+function taskPairClosedText(t){
+  var md = t && t.metadata;
+  if (!md || !(md.auto_closed_by_sibling === true || md.auto_closed_by_sibling === "true")) return "";
+  return String(md.closed_reason || ("Completed by " + (md.closed_by || "the co-owner")));
+}
 /* Still open AND older than the type's escalation_minutes. "Now" is the
    viewer's clock; createdAt is the task's created_at from Supabase. */
 function taskIsOpen(t){
@@ -3464,17 +3644,116 @@ function taskEscalated(t){
    instead (outcome / by / at / lateness). */
 function taskWithText(t){
   if (!taskIsOpen(t)) return "";
+  /* Named in Supabase -> the person, not the team rule. */
+  var named = taskNamedPerson(t.metadata);
+  if (named) return named + " (assigned)" + (taskEscalated(t) ? " · Escalated" : "");
   var r = slaRuleFor(t.taskType || t.type);
   if (!r || !r.owner) return "";
   return r.owner + " (SLA rule — no handoff recorded)" + (taskEscalated(t) ? " · Escalated" : "");
 }
 /* Row tag — short form; the detail view carries the honest qualifier.
    Open tasks only (see taskWithText). */
+/* Red flag (4 Dec 2026). Supabase marks a patient record when a red-flag
+   task arrives (metadata.red_flag_state) and marks the task itself
+   (metadata.red_flag). Only Stuart (owner) can clear the record's flag,
+   through fn_clear_red_flag. Nothing here decides what is a red flag. */
+function rfActive(st){ return !!(st && (st.active === true || st.active === "true")); }
+function rfTaskFlag(md){ return !!(md && (md.red_flag === true || md.red_flag === "true")); }
+/* ================= V2 badges & human labels (redesign, 9 Dec 2026) =================
+   Presentation only: these read the same task fields the rows already
+   use (metadata.red_flag, metadata.correction, title, priority, status)
+   and return badge markup. Nothing here changes which tasks show. */
+var TASK_TYPE_LABELS = {
+  callback_request: "Callback request", clinical_concern: "Clinical concern", physio_request: "Physio request",
+  pain_with_exercises: "Pain with exercises", care_plan_break: "Care plan break", running_late: "Running late",
+  urgent_clinical: "Urgent clinical", professional_enquiry: "Professional enquiry",
+  unpaid_deposit_slot_release: "Unpaid deposit slot release", deposit_pending: "Deposit pending", deposit_paid: "Deposit paid",
+  appointment_booked: "Appointment booked", slot_released: "Slot released", no_answer: "No answer", not_paid: "Not paid"
+};
+function typeLabel(code){
+  var c = String(code || "").trim();
+  if (!c) return "";
+  return TASK_TYPE_LABELS[c] || TASK_TYPE_LABELS[c.toLowerCase().replace(/[\s-]+/g, "_")] || humanize(c);
+}
+var BADGE_DEF = {
+  flag:   ["b-flag",  "Red flag",          '<path d="M5 21V4h11l-1.5 4L16 12H5"/>'],
+  urgent: ["b-urg",   "Urgent",            '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'],
+  overdue:["b-over",  "Overdue",           '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  dnc:    ["b-dnc",   "Do not call",       '<path d="M10.7 13.3a16 16 0 0 0 3 2.3l1.3-1.3a1 1 0 0 1 1-.3c1 .4 2.2.6 3.4.6a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1A17 17 0 0 1 4 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.3.6 3.4a1 1 0 0 1-.3 1L8.6 9.6"/><path d="M22 2 2 22"/>'],
+  paused: ["b-pause", "Follow-ups paused", '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'],
+  correction:["b-corr","Correction",       '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'],
+  done:   ["b-done",  "Done",              '<path d="M20 6 9 17l-5-5"/>']
+};
+function badgeHTML(kind, text){
+  var d = BADGE_DEF[kind]; if (!d) return "";
+  return '<span class="badge ' + d[0] + '"><svg class="b-ico" viewBox="0 0 24 24" aria-hidden="true">' + d[2] + '</svg>' + (text != null ? text : d[1]) + '</span>';
+}
+/* "Do not call" tasks are the ones whose title starts "Do not call:". */
+function taskIsDNC(a){
+  var t = String((a && (a.t || a.title || a.why)) || "").replace(/^\s+/, "");
+  return /^do not call:/i.test(t);
+}
+function taskIsCorrection(a){
+  var md = a && a.metadata;
+  return !!(md && md.correction && md.correction !== "false");
+}
+/* Extra safety badges shown first on a task row (DNC, Correction). */
+function taskExtraBadges(a){
+  return (taskIsDNC(a) ? badgeHTML("dnc") + ' ' : '') + (taskIsCorrection(a) ? badgeHTML("correction") + ' ' : '');
+}
+var RF_TAG = badgeHTML("flag");
+function rfWhen(ts){
+  if (!ts) return "";
+  try { return new Date(ts).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+  catch(e){ return String(ts).slice(0, 16).replace("T", " "); }
+}
+function rfPanelHTML(id, p){
+  var st = p && p.redFlag; if (!st) return "";
+  var ids = Array.isArray(st.task_ids) ? st.task_ids : [];
+  var when = rfWhen(st.last_at);
+  var h = '<div class="panel rf-panel"><h3>Red flag on this patient</h3>'
+    + '<div class="cell-main" style="font-size:14.5px;margin-top:10px">' + escHtml(st.last_summary || "Red-flag task raised.") + '</div>'
+    + '<div class="cell-sub" style="margin-top:6px">Last red flag ' + escHtml(when) + (ids.length ? ' · task' + (ids.length === 1 ? ' ' : 's ') + ids.map(function(x){ return '#' + escHtml(String(x)); }).join(", ") : '') + '</div>'
+    + (st.unverified === true || st.unverified === "true" ? '<div class="cell-sub" style="margin-top:6px"><span class="tag amber">Not verified</span> Linked by the contact details the caller gave; their identity was not verified.</div>' : '');
+  if (ACCESS.isOwner){
+    h += '<div style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="btn small" type="button" id="rfClearBtn" data-rf-clear="' + escHtml(String(id)) + '">Clear red flag</button><span class="cell-sub" id="rfClearMsg"></span></div>';
+  }
+  return h + '</div>';
+}
+function bindRfClear(id){
+  var b = document.getElementById("rfClearBtn"); if (!b) return;
+  b.addEventListener("click", function(){
+    var msg = document.getElementById("rfClearMsg");
+    if (b.getAttribute("data-armed") !== "1"){
+      b.setAttribute("data-armed", "1"); b.textContent = "Confirm: clear red flag";
+      if (msg) msg.textContent = "Click again to clear. The red-flag tasks stay as they are.";
+      return;
+    }
+    b.disabled = true; if (msg) msg.textContent = "Clearing…";
+    var done = function(res){
+      if (res && res.error){ b.disabled = false; if (msg) msg.textContent = "Not cleared: " + (res.error.message || "error"); return; }
+      if (PATIENTS[id]) PATIENTS[id].redFlag = null;
+      openPatient(id);
+      var m2 = document.getElementById("rfClearMsg"); if (m2) m2.textContent = "";
+    };
+    try {
+      if (typeof window.rfClearRedFlag !== "function") { done({ error: { message: "not connected to Supabase" } }); return; }
+      window.rfClearRedFlag(id).then(done, function(e){ done({ error: e }); });
+    } catch(e){ done({ error: e }); }
+  });
+}
 function withFlagHTML(t){
   if (!taskIsOpen(t)) return "";
+  if (rfTaskFlag(t.metadata)) return RF_TAG + " " + withFlagCore(t);
+  return withFlagCore(t);
+}
+function withFlagCore(t){
+  /* Named in Supabase -> "With: Lucy Byott" instead of "With:
+     Physiotherapy team". Unnamed tasks keep the rule's team label. */
+  var named = taskNamedPerson(t.metadata);
   var r = slaRuleFor(t.taskType || t.type);
-  if (!r || !r.owner) return "";
-  var h = '<span class="tag">With: ' + escHtml(r.owner) + '</span>';
+  if (!named && (!r || !r.owner)) return "";
+  var h = '<span class="tag">With: ' + escHtml(named || r.owner) + '</span>';
   if (taskEscalated(t)) h += ' <span class="tag red">Escalated</span>';
   return h;
 }
@@ -3503,7 +3782,7 @@ function taskLateText(t){
 }
 function taskHistoryText(t){
   if (!taskIsDone(t)) return "";
-  var out = t.outcome || t.savedOutcome || "";
+  var out = t.outcome || t.savedOutcome || taskPairClosedText(t) || "";
   var by = t.outcomeBy || "";
   var when = t.outcomeAt || t.completedLabel || "";
   var late = taskLateText(t);
@@ -3894,8 +4173,18 @@ function ownerQueueMatch(savedOutcome, type, metadata){
      metadata.subtype "professional_enquiry" (the
      dashboard_professional_inquiries view's rule) — NOT a task_type;
      no task carries that type live. */
-  return savedOutcome === "Passed to Stuart" || type === "complaint" || type === "refund"
-    || !!(metadata && metadata.subtype === "professional_enquiry");
+  /* Follow the name (3 Dec 2026): a task NAMED in Supabase belongs to
+     Stuart's queue exactly when its name is the owner — so a package or
+     deposit-refund task named to Stuart arrives here, and the refund
+     copy named to Monique stays with the admin (Stuart has his own
+     copy). "Passed to Stuart" and a professional enquiry still come
+     here whatever the name. An unnamed (older) task keeps the previous
+     rule: complaint or refund. */
+  if (savedOutcome === "Passed to Stuart") return true;
+  if (metadata && metadata.subtype === "professional_enquiry") return true;
+  var namedRole = taskNamedRole(metadata);
+  if (namedRole) return namedRole === "owner";
+  return type === "complaint" || type === "refund";
 }
 /* The admin's queue (2 Dec 2026) — Admin Today shows ONLY the admin's
    own tasks, mirroring ownerQueueMatch: a task belongs to the admin when
@@ -3917,6 +4206,18 @@ function adminQueueMatch(savedOutcome, type, metadata){
      two queues stay a partition instead of both showing the task. */
   if (savedOutcome === "Passed to Stuart") return false;
   if (savedOutcome === "Passed to Admin") return true;
+  /* Follow the name (3 Dec 2026): a task NAMED in Supabase is the
+     admin's exactly when its name is the admin — a clinical task named
+     to a physio leaves this queue even if its type rule says Monique
+     (running late), and a task named to the admin stays here even if
+     its type rule says someone else. A professional enquiry is always
+     Stuart's (ownerQueueMatch claims it), so the two queues stay a
+     partition. An unnamed (older) task keeps the previous rule below. */
+  var namedRole = taskNamedRole(metadata);
+  if (namedRole){
+    if (metadata && metadata.subtype === "professional_enquiry") return false;
+    return namedRole === "admin";
+  }
   var r = slaRuleFor(type);
   if (!r || !r.owner) return false;
   return r.owner === "Monique" || r.owner === "Monique + Omni Voice";
@@ -3937,6 +4238,9 @@ function ownerDecisionReason(a){
   if (a.type === "complaint") return "Complaint";
   if (a.type === "refund") return "Refund";
   if (a.metadata && a.metadata.subtype === "professional_enquiry") return "Professional enquiry";
+  /* Named to Stuart in Supabase for any other reason (package or
+     service concern, deposit refund, …). */
+  if (taskNamedRole(a.metadata) === "owner") return "Assigned to " + (taskNamedPerson(a.metadata) || "Stuart");
   return "";
 }
 /* Passed to Admin inbox derivation — pure, so the harness can test it:
@@ -3954,6 +4258,17 @@ function passedToAdminTasks(){
    ("Monique" shows as "Admin (Monique)"). No rule, or a team task
    with no physio to attribute, goes to Unassigned. */
 function ownerPendingGroup(a){
+  /* Follow the name (3 Dec 2026): a task NAMED in Supabase sits with
+     that person — a physio task groups under the physio it is named to
+     (not the patient's physio), the admin's under "Admin (Monique)",
+     Stuart's and Omni Voice's under their own names. The keys are the
+     same ones the unnamed rule below produces, so named and unnamed
+     tasks of one person land in ONE group. */
+  var namedRole = taskNamedRole(a.metadata), namedWho = taskNamedPerson(a.metadata);
+  if (namedRole && namedWho){
+    if (namedRole === "physio") return { key: "physio:" + namedWho, name: namedWho, kind: "physio" };
+    return { key: "label:" + namedWho, name: namedWho === "Monique" ? "Admin (Monique)" : namedWho, kind: "label", label: namedWho };
+  }
   var r = slaRuleFor(a.type);
   var label = r ? (r.owner || "") : "";
   if (label === "Physiotherapy team"){
@@ -3996,7 +4311,7 @@ function ooDecisionRows(tasks){
   if (!tasks || !tasks.length) return '<div class="empty-note">Nothing needs your decision.</div>';
   return tasks.map(function(a){
     return '<div class="list-row clickable" data-oo-task="' + a.id + '" style="grid-template-columns:1.5fr 1fr .9fr">'
-      + '<div><div class="cell-main">' + escHtml(a.t || a.action || "") + '</div><div class="cell-sub">' + escHtml(a.typeLabel || a.type || "") + ' · ' + escHtml(ownerDecisionReason(a)) + '</div></div>'
+      + '<div><div class="cell-main">' + escHtml(a.t || a.action || "") + '</div><div class="cell-sub">' + escHtml(a.typeLabel || typeLabel(a.type)) + ' · ' + escHtml(ownerDecisionReason(a)) + '</div></div>'
       + '<div>' + escHtml(a.patient || "No contact linked") + '</div>'
       + '<div style="text-align:right"><div class="cell-sub">' + escHtml(a.createdLabel || "") + '</div></div></div>';
   }).join("");
@@ -4014,7 +4329,7 @@ function ooDrillRows(tasks){
   if (!tasks || !tasks.length) return '<div class="empty-note">No pending tasks for this group.</div>';
   return tasks.map(function(a){
     return '<div class="list-row clickable" data-oo-task="' + a.id + '" style="grid-template-columns:1.5fr 1fr .8fr">'
-      + '<div><div class="cell-main">' + escHtml(a.t || a.action || "") + '</div><div class="cell-sub">' + escHtml(a.typeLabel || a.type || "") + '</div></div>'
+      + '<div><div class="cell-main">' + escHtml(a.t || a.action || "") + '</div><div class="cell-sub">' + escHtml(a.typeLabel || typeLabel(a.type)) + '</div></div>'
       + '<div>' + escHtml(a.patient || "No contact linked") + '</div>'
       + '<div style="text-align:right"><div class="cell-sub">' + escHtml(a.createdLabel || "") + '</div>' + (taskOverdue(a) ? ' <span class="tag red">Overdue</span>' : '') + '</div></div>';
   }).join("");
@@ -4282,18 +4597,18 @@ document.addEventListener("keydown", function(e){
    elsewhere) — carries its ADMIN_ACTIONS index so Mark done hits the
    same task object the other lists use. */
 function adminBottomRowHTML(a){
-  var prio = a.priority === "urgent" ? '<span class="prio high">URGENT</span>' : "";
+  var prio = a.priority === "urgent" ? badgeHTML("urgent") : "";
   var link = a.pid ? ' \u00b7 <button class="link-btn" style="padding:0;min-height:0" data-patient-link="' + a.pid + '">Patient file</button>' : " \u00b7 No contact linked";
   var btn = a.done
     ? '<button class="btn small done-state" disabled>Done \u2713</button>'
     : '<button class="btn small task-done" data-admin-idx="' + ADMIN_ACTIONS.indexOf(a) + '">Mark done</button>';
   var detailAttr = a.id != null ? ' data-admin-task="' + a.id + '"' : "";
-  return '<div class="task-row"'+detailAttr+'><div class="task-body"><div class="task-title' + (a.done ? " is-done" : "") + '">' + escHtml(a.action) + " \u2014 " + escHtml(a.why) + " " + prio + '</div><div class="task-meta">Type: ' + escHtml(a.action.toLowerCase().replace(/ /g, "_")) + " \u00b7 " + a.dueLabel + link + withFlagHTML(a) + '</div></div>' + btn + '</div>';
+  return '<div class="task-row"'+detailAttr+'><div class="task-body"><div class="task-title' + (a.done ? " is-done" : "") + '">' + (rfTaskFlag(a.metadata) && taskIsOpen(a) ? RF_TAG + ' ' : '') + taskExtraBadges(a) + escHtml(a.action) + " \u2014 " + escHtml(a.why) + " " + prio + '</div><div class="task-meta">Type: ' + escHtml(typeLabel(a.type) || a.action) + " \u00b7 " + a.dueLabel + link + (rfTaskFlag(a.metadata) ? (taskIsOpen(a) ? withFlagCore(a) : "") : withFlagHTML(a)) + '</div></div>' + btn + '</div>';
 }
 /* Read-only row for completed / cancelled tasks in the filtered
    All admin tasks list — no Mark done button, just the outcome tag. */
 function adminDoneRowHTML(a, kind){
-  var tag = kind === "completed" ? '<span class="tag green">Done</span>' : '<span class="tag red">Cancelled</span>';
+  var tag = kind === "completed" ? badgeHTML("done") : '<span class="tag grey">Cancelled</span>';
   var link = a.pid ? ' \u00b7 <button class="link-btn" style="padding:0;min-height:0" data-patient-link="' + a.pid + '">Patient file</button>' : " \u00b7 No contact linked";
   /* Clickable like the open rows (opens the same detail, which shows the
      completion history). No "Currently with" flag here — a completed or
@@ -4302,7 +4617,7 @@ function adminDoneRowHTML(a, kind){
      not — there is no completion to report. */
   var detailAttr = a.id != null ? ' data-admin-task="' + a.id + '"' : "";
   var hist = kind === "completed" ? taskHistoryText(a) : "";
-  return '<div class="task-row"'+detailAttr+'><div class="task-body"><div class="task-title">' + escHtml(a.action) + " \u2014 " + escHtml(a.why) + '</div><div class="task-meta">Type: ' + escHtml(a.type || "") + " \u00b7 " + a.dueLabel + link + '</div>' + (hist ? '<div class="cell-sub">' + escHtml(hist) + '</div>' : '') + '</div>' + tag + '</div>';
+  return '<div class="task-row"'+detailAttr+'><div class="task-body"><div class="task-title">' + escHtml(a.action) + " \u2014 " + escHtml(a.why) + '</div><div class="task-meta">Type: ' + escHtml(typeLabel(a.type)) + " \u00b7 " + a.dueLabel + link + '</div>' + (hist ? '<div class="cell-sub">' + escHtml(hist) + '</div>' : '') + '</div>' + tag + '</div>';
 }
 
 /* ================= ENQUIRIES & LEADS (3-level drill-down) ================= */
@@ -4311,7 +4626,18 @@ function adminDoneRowHTML(a, kind){
    Retell voice = after-hours, or reactivation when the summary is a follow-up / check-in).
    There is no ad-source column, so Google ads carries NO numbers — it
    lives in Google Ads. Referrals are different:
-   they live in Supabase (public.referrals) and are shown from REFERRALS below. */
+   they live in Supabase (public.referrals) and are shown from REFERRALS below.
+   Meta speed-to-lead (3 Dec 2026): when the Supabase function
+   fn_meta_stl_leads answers (owner + admin logins), Meta rows are ONE
+   ROW PER LEAD taken from the view dashboard_meta_stl_leads, and every
+   sentence shown for a lead is the text Supabase wrote (whats_happening,
+   contact_summary, picked_up, replied, escalated_to, timeline) — the
+   dashboard adds no wording of its own. Interactions that belong to a
+   Meta lead (Mona's calls, her texts, the lead's replies, her pre-call
+   checks) are then left out of the other sources, and other agents'
+   internal pre-call check rows (provider "assistant") are no longer
+   shown as Meta. If the function is missing or refuses, nothing changes:
+   the old interaction-based rows are used. */
 var ENQ_SOURCES = [
   {key:"afterhours", name:"AI after-hours calls", role:"Inbound Voice Agent", via:"Retell · voice, inbound", sub:"Inbound Voice Agent · Retell"},
   {key:"chat", name:"AI chat assistant", role:"Inbound Chat Agent", via:"Vapi · web", sub:"Inbound Chat Agent · Vapi"},
@@ -4401,7 +4727,12 @@ function enqLostReason(e){
   if(/too expensive|can't afford|cannot afford|couldn't afford/.test(t)) return "Price";
   return null;
 }
+/* Meta lead rows carry the Supabase lead record on e.lead. */
+var ML_BUCKET = {"In AI follow-up":"ai", "Needs a human call":"human", "Do not contact":"dnc", "Spoke to lead":"lost", "Booked by AI":"ai"};
+var ML_TAG = {"In AI follow-up":"green", "Needs a human call":"red", "Do not contact":"dnc", "Spoke to lead":"amber", "Booked by AI":"green"};
+function enqName(e){ return e.lead ? (e.lead.patient_name || "Name not given") : enqPatient(e.pid).name; }
 function enqBucket(e){
+  if (e.lead) return ML_BUCKET[e.lead.status] || "human";
   var p = enqPatient(e.pid);
   var oc = (e.outcome||"").toLowerCase(), rs = (e.reason||"").toLowerCase();
   if(p.dnc || oc.indexOf("do not call")!==-1) return "dnc";
@@ -4410,10 +4741,12 @@ function enqBucket(e){
   return "ai";
 }
 function enqAttempts(e){
+  if (e.lead) return escHtml(e.lead.contact_summary || "\u2014");
   var m = /(\d+)\s*(?:times|attempts)/i.exec(e.reason||"");
   return m ? m[1] : "—";
 }
 function enqLastContact(e){
+  if (e.lead) return escHtml(e.lastContactLabel || "Not contacted yet");
   var d = Math.round((new Date(TODAY_ISO+"T12:00:00") - new Date(e.date+"T12:00:00"))/86400000);
   if(d<=0) return "Today";
   if(d===1) return "Yesterday";
@@ -4421,6 +4754,7 @@ function enqLastContact(e){
   return fmtISO(e.date);
 }
 function enqTopic(e){
+  if (e.lead) return e.lead.enquired_about || "\u2014";
   var t = ((e.outcome||"")+" "+(e.reason||"")).toLowerCase();
   if(t.indexOf("shoulder")!==-1) return "Shoulder";
   if(t.indexOf("shockwave")!==-1) return "Shockwave treatment";
@@ -4476,8 +4810,8 @@ function renderNotBooked(tabbed){
       + nb.slice(0, nbShowN).map(function(e){
         var p = enqPatient(e.pid);
         var s = enqSourceDef(e.src);
-        return '<div class="list-row nb-t-grid">'
-          + '<div><button class="link-btn cell-main" style="padding:0;min-height:0;text-align:left" data-patient-link="'+e.pid+'">'+escHtml(p.name)+'</button><div class="cell-sub">'+fmtISO(e.date)+'</div></div>'
+        return '<div class="list-row nb-t-grid'+(e.lead ? ' ml-click" data-ml-open="'+escHtml(e.id)+'" role="button" tabindex="0" title="Open full activity' : '')+'">'
+          + '<div>'+(e.lead && !e.pid ? '<span class="cell-main">'+escHtml(enqName(e))+'</span>' : '<button class="link-btn cell-main" style="padding:0;min-height:0;text-align:left" data-patient-link="'+e.pid+'">'+escHtml(e.lead ? enqName(e) : p.name)+'</button>')+(e.lead && e.lead.test_mode ? ' <span class="tag amber">Test</span>' : '')+'<div class="cell-sub">'+fmtISO(e.date)+'</div></div>'
           + '<div style="font-weight:600;font-size:13.5px">'+(s ? s.name : escHtml(e.src))+'</div>'
           + '<div style="font-size:13.5px">'+escHtml(enqTopic(e))+'</div>'
           + '<div class="num" style="font-weight:700">'+enqAttempts(e)+'</div>'
@@ -4635,6 +4969,7 @@ function renderEnquiries(){
   renderOutcomeSelect(ocDefs, ocCounts);
   renderNotBooked(tabbed);
   if(enqSrc) renderEnqLevel2();
+  if(ML_DRAWER) renderMetaDrawer();
 }
 /* Level-2 scroll restore (1 Dec 2026) uses the shared
    saveDetailScroll / restoreDetailScroll helpers now — the old
@@ -4713,6 +5048,7 @@ function renderEnqLevel2(){
       + '<div class="empty-state"><div class="big">No data yet</div></div>';
     return;
   }
+  if(enqSrc==="mastl" && window.META_LEADS_ON){ renderMetaLeads(wrap, s, tabLabel); return; }
   var rows = enqFiltered(enqSrc);
   var bookedRows = rows.filter(function(e){ return e.booked; });
   var nbRows = rows.filter(function(e){ return !e.booked; });
@@ -4763,6 +5099,207 @@ function renderEnqLevel2(){
      save-control listener in the live-data script — bound once on
      document, so they survive every re-render of this drill-down. */
 }
+
+/* Meta speed-to-lead drill-down — one card per lead (3 Dec 2026).
+   Every sentence is the Supabase text, printed as-is: the top line is
+   whats_happening; the four facts are contacted + contact_summary,
+   picked_up, replied and escalated_to; "Step by step" prints the
+   timeline lines in order (line, when_uk, detail, then). The latest
+   enquiry is listed first; earlier enquiries from the same person sit
+   underneath it. Open/closed state of each history survives the
+   5-minute auto-refresh (ML_OPEN). */
+var ML_OPEN = {};
+var mlShowN = 60;
+function mlStepsHtml(items){
+  return '<ol class="ml-steps">' + items.map(function(t){
+    return '<li><span class="ml-when">'+escHtml(t.when_uk || "")+'</span><span class="ml-line">'+escHtml(t.line || "")+'</span>'
+      + (t.detail ? '<div class="cell-sub" style="margin-top:3px">'+escHtml(t.detail)+'</div>' : '')
+      + (t.then ? '<div class="cell-sub" style="margin-top:3px">\u2192 '+escHtml(t.then)+'</div>' : '')
+      + '</li>';
+  }).join("") + '</ol>';
+}
+function renderMetaLeads(wrap, s, tabLabel){
+  var rows = enqFiltered("mastl").slice().sort(function(a, b){ var x = a.ts || "", y = b.ts || ""; return x < y ? 1 : (x > y ? -1 : 0); });
+  var n = {};
+  rows.forEach(function(e){ var k = e.lead.status || "\u2014"; n[k] = (n[k] || 0) + 1; });
+  var kpis = [
+    {l:"Leads", v:rows.length},
+    {l:"Booked by AI", v:n["Booked by AI"] || 0},
+    {l:"In AI follow-up", v:n["In AI follow-up"] || 0},
+    {l:"Needs a human call", v:n["Needs a human call"] || 0},
+    {l:"Spoke to lead", v:n["Spoke to lead"] || 0},
+    {l:"Do not contact", v:n["Do not contact"] || 0}
+  ];
+  var head = '<div class="page-head"><div><h2 style="font-size:24px">'+s.name+'</h2><p>Mona \u00b7 calls and texts \u00b7 one row per lead \u2014 '+tabLabel.toLowerCase()+' \u00b7 '+rangeText()+'</p></div></div>'
+    + '<div class="kpis-6">' + kpis.map(function(k){ return '<div class="kpi"><div class="k-label">'+k.l+'</div><div class="k-value num">'+k.v+'</div></div>'; }).join("") + '</div>';
+  var list;
+  if(!rows.length){
+    list = '<div class="empty-note">No Meta leads in this date range.</div>';
+  } else {
+    list = rows.slice(0, mlShowN).map(function(e){
+      var l = e.lead;
+      var all = Array.isArray(l.timeline) ? l.timeline : [];
+      var latestNo = l.enquiry_count || 1;
+      var latest = all.filter(function(t){ return (t.enquiry_no || 1) === latestNo; });
+      var earlier = all.filter(function(t){ return (t.enquiry_no || 1) !== latestNo; });
+      var name = e.pid
+        ? '<button class="link-btn cell-main" style="padding:0;min-height:0;text-align:left" data-patient-link="'+e.pid+'">'+escHtml(enqName(e))+'</button>'
+        : '<span class="cell-main">'+escHtml(enqName(e))+'</span>';
+      var sub = [ "Enquired " + escHtml(e.when || fmtISO(e.date)) ];
+      if (l.enquired_about) sub.push(escHtml(l.enquired_about));
+      sub.push(e.isNew ? "New patient" : "Existing patient");
+      if (latestNo > 1) sub.push("Enquiry " + latestNo + " from this person");
+      var earlierHtml = "";
+      if (earlier.length){
+        var byNo = {};
+        earlier.forEach(function(t){ var k = t.enquiry_no || 1; (byNo[k] = byNo[k] || []).push(t); });
+        earlierHtml = Object.keys(byNo).map(Number).sort(function(a, b){ return b - a; }).map(function(k){
+          return '<div class="ml-enq-head">Earlier enquiry '+k+'</div>' + mlStepsHtml(byNo[k]);
+        }).join("");
+      }
+      return '<div class="ml-row">'
+        + '<div class="ml-top"><div>'+name+(l.test_mode ? ' <span class="tag amber">Test</span>' : '')+'<div class="cell-sub">'+sub.join(" \u00b7 ")+'</div></div>'
+        + '<div style="display:flex;align-items:center;gap:10px"><span class="tag '+(ML_TAG[l.status] || "blue")+'">'+escHtml(l.status || "")+'</span><button class="btn small" type="button" data-ml-open="'+escHtml(e.id)+'">Full activity</button></div></div>'
+        + '<div class="ml-now">'+escHtml(l.whats_happening || "")+'</div>'
+        + '<div class="ml-facts">'
+        + '<div><span class="ml-k">Contacted</span><span class="ml-v">'+escHtml((l.contacted || "") + (l.contact_summary ? " \u2013 " + l.contact_summary : ""))+'</span></div>'
+        + '<div><span class="ml-k">Picked up the call</span><span class="ml-v">'+escHtml(l.picked_up || "")+'</span></div>'
+        + '<div><span class="ml-k">Replied</span><span class="ml-v">'+escHtml(l.replied || "")+'</span></div>'
+        + '<div><span class="ml-k">Passed to</span><span class="ml-v">'+escHtml(l.escalated_to || "")+'</span></div>'
+        + '</div>'
+        + '<details class="ml-hist" data-ml="'+escHtml(e.id)+'"'+(ML_OPEN[e.id] ? " open" : "")+'><summary>Step by step ('+latest.length+(earlier.length ? " + " + earlier.length + " earlier" : "")+')</summary>'
+        + mlStepsHtml(latest) + earlierHtml + '</details>'
+        + '</div>';
+    }).join("")
+    + (rows.length > mlShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + Math.min(mlShowN, rows.length) + ' of ' + rows.length + '</span> <button class="btn" id="mlMore">Load more \u00b7 ' + (rows.length - mlShowN) + ' more</button></div>' : "");
+  }
+  wrap.innerHTML = head + '<div class="list-card"><div style="padding:16px 4px 4px"><h3 style="font-size:18px">Leads \u2014 '+rows.length+'</h3><p class="nb-note" style="margin-top:6px">Newest enquiry first. The wording on each lead is the same text held in Supabase.</p></div>' + list + '</div>';
+  bindPatientClicks(wrap);
+  var more = document.getElementById("mlMore");
+  if (more) more.addEventListener("click", function(){ mlShowN += 60; renderEnqLevel2(); });
+  /* toggle does not bubble — one capture listener on the wrap, bound once. */
+  if (!wrap.mlBound && wrap.addEventListener){
+    wrap.mlBound = true;
+    wrap.addEventListener("toggle", function(ev){
+      var d = ev.target; if (!d || !d.getAttribute) return;
+      var k = d.getAttribute("data-ml"); if (!k) return;
+      if (d.open) ML_OPEN[k] = 1; else delete ML_OPEN[k];
+    }, true);
+  }
+}
+
+/* Meta lead "Full activity" panel (3 Dec 2026) — opens from the right
+   when a Meta lead row is clicked (anywhere except the patient-name
+   link) or from the "Full activity" button on a lead card. It shows
+   every step for the lead in order: each call (how it ended, how long
+   the line was open, the call summary, what happened next), each text
+   we sent (the full text), each reply (their words, what we did) and
+   each hand-off to a person. All sentences are the Supabase timeline
+   text; only the small labels ("How it ended", "Text we sent") are
+   written here. Times are UK time, as Supabase writes them. */
+var ML_DRAWER = null;
+function mlFindLead(id){ var f = null; ENQUIRIES.forEach(function(e){ if (e.id === id && e.lead) f = e; }); return f; }
+function mlKv(label, value){ return value ? '<div class="ml-kv"><b>'+label+':</b> '+escHtml(value)+'</div>' : ''; }
+function mlQuote(label, value){ return value ? '<div class="ml-kv"><b>'+label+':</b><div class="ml-quote">'+escHtml(value)+'</div></div>' : ''; }
+function mlStepCard(t){
+  var ty = String(t.type || ""), extra = "";
+  if (ty === "call"){
+    extra = mlKv("How it ended", t.ended) + mlKv("Length of the call", t.talk_time) + mlQuote("Call summary", t.detail) + mlKv("What happened next", t.then);
+  } else if (ty === "text"){
+    extra = mlQuote("Text we sent", t.detail);
+  } else if (ty === "reply"){
+    extra = mlQuote("Their words", t.detail) + mlKv("What we did", t.then);
+  } else if (ty === "escalation"){
+    extra = mlKv("Why", t.detail) + mlKv("Task", t.then);
+  } else {
+    extra = mlKv("Detail", t.detail) + mlKv("Then", t.then);
+  }
+  return '<div class="ml-step '+escHtml(ty)+'"><span class="ml-when">'+escHtml(t.when_uk || "")+'</span><span class="ml-line">'+escHtml(t.line || "")+'</span>'+extra+'</div>';
+}
+function mlEnsureDrawer(){
+  var d = document.getElementById("mlDrawer");
+  if (d) return d;
+  var sc = document.createElement("div"); sc.className = "ml-scrim"; sc.id = "mlScrim";
+  d = document.createElement("aside"); d.className = "ml-drawer"; d.id = "mlDrawer";
+  d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Meta lead full activity");
+  d.innerHTML = '<div class="ml-d-head" id="mlDrawerHead"></div><div class="ml-d-body" id="mlDrawerBody"></div>';
+  document.body.appendChild(sc); document.body.appendChild(d);
+  sc.addEventListener("click", closeMetaDrawer);
+  d.addEventListener("click", function(ev){
+    var t = ev.target && ev.target.closest ? ev.target : null; if (!t) return;
+    if (t.closest("[data-ml-close]")){ closeMetaDrawer(); return; }
+    if (t.closest("[data-patient-link]")) closeMetaDrawer();
+  });
+  return d;
+}
+function renderMetaDrawer(){
+  if (!ML_DRAWER) return;
+  var e = mlFindLead(ML_DRAWER);
+  if (!e){ closeMetaDrawer(); return; }
+  var d = mlEnsureDrawer(), l = e.lead;
+  var head = document.getElementById("mlDrawerHead"), body = document.getElementById("mlDrawerBody");
+  var keep = body.scrollTop;
+  var all = Array.isArray(l.timeline) ? l.timeline : [];
+  var latestNo = l.enquiry_count || 1;
+  var sub = [ "Enquired " + escHtml(e.when || fmtISO(e.date)) ];
+  if (l.enquired_about) sub.push(escHtml(l.enquired_about));
+  sub.push(e.isNew ? "New patient" : "Existing patient");
+  head.innerHTML = '<div><div class="cell-main" style="font-size:18px">'+escHtml(enqName(e))+(l.test_mode ? ' <span class="tag amber">Test</span>' : '')+'</div>'
+    + '<div class="cell-sub" style="margin-top:3px">'+sub.join(" \u00b7 ")+'</div>'
+    + '<div style="margin-top:8px"><span class="tag '+(ML_TAG[l.status] || "blue")+'">'+escHtml(l.status || "")+'</span></div></div>'
+    + '<button class="btn small" type="button" data-ml-close="1">Close</button>';
+  var byNo = {};
+  all.forEach(function(t){ var k = t.enquiry_no || 1; (byNo[k] = byNo[k] || []).push(t); });
+  var nos = Object.keys(byNo).map(Number).sort(function(a, b){ return b - a; });
+  var steps = nos.map(function(k){
+    var title = nos.length > 1 ? (k === latestNo ? "Latest enquiry (enquiry " + k + ")" : "Earlier enquiry " + k) : "Full activity";
+    return '<div class="ml-d-h">'+title+' \u00b7 '+byNo[k].length+' steps</div>' + byNo[k].map(mlStepCard).join("");
+  }).join("");
+  body.innerHTML = '<div class="ml-now" style="margin-top:0">'+escHtml(l.whats_happening || "")+'</div>'
+    + '<div class="ml-facts">'
+    + '<div><span class="ml-k">Contacted</span><span class="ml-v">'+escHtml((l.contacted || "") + (l.contact_summary ? " \u2013 " + l.contact_summary : ""))+'</span></div>'
+    + '<div><span class="ml-k">Picked up the call</span><span class="ml-v">'+escHtml(l.picked_up || "")+'</span></div>'
+    + '<div><span class="ml-k">Replied</span><span class="ml-v">'+escHtml(l.replied || "")+'</span></div>'
+    + '<div><span class="ml-k">Passed to</span><span class="ml-v">'+escHtml(l.escalated_to || "")+'</span></div>'
+    + '</div>'
+    + (e.pid ? '<div style="margin-top:14px"><button class="btn small" type="button" data-patient-link="'+e.pid+'">Open patient profile</button></div>' : '')
+    + (steps || '<div class="empty-note">No activity recorded yet.</div>')
+    + '<p class="nb-note" style="margin:18px 0 0">Times are UK time. The wording is the same text held in Supabase.</p>';
+  bindPatientClicks(body);
+  body.scrollTop = keep;
+}
+function openMetaDrawer(id){
+  if (!mlFindLead(id)) return;
+  var fresh = (ML_DRAWER !== id);
+  ML_DRAWER = id;
+  var d = mlEnsureDrawer();
+  if (fresh) document.getElementById("mlDrawerBody").scrollTop = 0;
+  renderMetaDrawer();
+  if (fresh) document.getElementById("mlDrawerBody").scrollTop = 0;
+  d.classList.add("open");
+  document.getElementById("mlScrim").classList.add("open");
+}
+function closeMetaDrawer(){
+  ML_DRAWER = null;
+  var d = document.getElementById("mlDrawer"), sc = document.getElementById("mlScrim");
+  if (d) d.classList.remove("open");
+  if (sc) sc.classList.remove("open");
+}
+/* One delegated listener for every "open full activity" control, so it
+   survives each re-render. A click on the patient-name link inside the
+   row keeps its own job (patient profile) and does not open the panel. */
+document.addEventListener("click", function(ev){
+  var t = ev.target && ev.target.closest ? ev.target : null; if (!t) return;
+  var o = t.closest("[data-ml-open]"); if (!o) return;
+  if (t.closest("[data-patient-link]")) return;
+  openMetaDrawer(o.getAttribute("data-ml-open"));
+});
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && ML_DRAWER){ closeMetaDrawer(); return; }
+  if (ev.key !== "Enter") return;
+  var t = ev.target; if (!t || !t.getAttribute || !t.hasAttribute("data-ml-open") || t.tagName === "BUTTON") return;
+  ev.preventDefault(); openMetaDrawer(t.getAttribute("data-ml-open"));
+});
 
 /* ================= CANCELLATIONS & DNA ================= */
 /* Totals are the verified live counts: 100 cancelled, 30 missed (DNA).
@@ -5147,6 +5684,232 @@ function dcIsLive(seqDefs, dcSeq, dischargedCompleted){
    "No data yet" even though the view rows were fetched. */
 var JOURNEY_ROWS = null;
 
+/* ============ DISCHARGED PATIENTS — one card per patient, from Supabase (3 Dec 2026) ============
+   When the Supabase function fn_discharge_patients answers (owner +
+   admin logins), the page shows ONE CARD PER DISCHARGED PATIENT taken
+   from the view dashboard_discharge_patients: what is happening now,
+   whether we reached them, whether they booked again, who it was passed
+   to, and every step in order (each call with its summary, each text,
+   each callback request, each hand-off to a person). Every sentence is
+   the text Supabase wrote — the dashboard adds only the small labels.
+   The "Full activity" button, or a click anywhere on the card's top
+   line, opens the same history as a panel from the right.
+   Failure-safe: if the function is missing, refuses, errors or returns
+   no rows, DX_ROWS stays null and the original table (DC_ROWS, below)
+   is shown exactly as before. Own names (dx / DX) throughout — nothing
+   here touches the Meta lead cards. */
+var DX_ROWS = null;       /* published by applyLiveData */
+var DX_OPEN = {};         /* "Step by step" lists left open — survives the 5-minute auto-refresh */
+var DX_DRAWER = null;     /* key of the patient whose Full activity panel is open */
+var dxShowN = 60;
+var DX_TAG = {"Booked again":"green", "In AI follow-up":"green", "Needs a human call":"red", "Spoke to patient":"amber", "No answer so far":"amber", "Not contacted":"blue", "Do not contact":"dnc", "Follow-up paused":"blue", "Follow-up stopped":"blue"};
+function dxKey(r){ return String(r.ghl_contact_id || r.contact_id || ""); }
+function dxDay(r){ return String(r.latest_run_at || r.last_activity_at || "").slice(0,10); }
+function dxRows(){
+  return (DX_ROWS || []).filter(function(r){ return inRange(dxDay(r)); })
+    .sort(function(a, b){ var x = String(a.last_activity_at || ""), y = String(b.last_activity_at || ""); return x < y ? 1 : (x > y ? -1 : 0); });
+}
+function dxFind(key){ var f = null; (DX_ROWS || []).forEach(function(r){ if (dxKey(r) === key) f = r; }); return f; }
+/* The time of this patient's newest discharge step, as Supabase wrote it
+   (UK time). Printed on the card and in the panel so it is plain which
+   day this discharge activity belongs to. */
+function dxLastWhen(r){
+  var best = null;
+  (Array.isArray(r.timeline) ? r.timeline : []).forEach(function(t){ if (t && t.at && (!best || String(t.at) > String(best.at))) best = t; });
+  return best ? String(best.when_uk || "") : "";
+}
+/* Small fixed label: everything on this page is the discharge follow-up
+   and nothing else (4 Dec 2026). A person can also be a Meta lead — that
+   history lives on the Meta speed-to-lead page, never here. */
+var DX_FLOW_TAG = ' <span class="tag grey">Discharge follow-up</span>';
+function dxSub(r){
+  var sub = [], d = String(r.discharged_on || "").slice(0,10), lw = dxLastWhen(r);
+  if (lw) sub.push("Last discharge activity " + escHtml(lw));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) sub.push("Discharged " + fmtISO(d));
+  if (r.physio_name) sub.push("Physio: " + escHtml(r.physio_name));
+  if ((r.run_count || 0) > 1) sub.push(r.run_count + " follow-ups for this patient");
+  return sub;
+}
+function dxNameHtml(r){
+  var nm = escHtml(r.patient_name || "Patient");
+  return r.contact_id != null
+    ? '<button class="link-btn cell-main" style="padding:0;min-height:0;text-align:left" data-patient-link="'+escHtml(String(r.contact_id))+'">'+nm+'</button>'
+    : '<span class="cell-main">'+nm+'</span>';
+}
+function dxFactsHtml(r){
+  function f(k, v){ return '<div><span class="dx-k">'+k+'</span><span class="dx-v">'+escHtml(v || "—")+'</span></div>'; }
+  return '<div class="dx-facts">'
+    + f("Contacted", (r.contacted || "") + (r.contact_summary ? " – " + r.contact_summary : ""))
+    + f("Picked up the call", r.picked_up)
+    + f("Replied", r.replied)
+    + f("Booked again", r.booked_again)
+    + f("Passed to", r.escalated_to)
+    + f("Next step", r.next_step)
+    + '</div>';
+}
+function dxStepsHtml(items){
+  return '<ol class="dx-steps">' + (items || []).map(function(t){
+    return '<li><span class="dx-when">'+escHtml(t.when_uk || "")+'</span><span class="dx-line">'+escHtml(t.line || "")+'</span>'
+      + (t.detail ? '<div class="cell-sub" style="margin-top:3px">'+escHtml(t.detail)+'</div>' : '')
+      + (t.then ? '<div class="cell-sub" style="margin-top:3px">→ '+escHtml(t.then)+'</div>' : '')
+      + '</li>';
+  }).join("") + '</ol>';
+}
+/* The timeline split into follow-ups: the newest follow-up first, then
+   the earlier ones, then anything recorded before follow-ups were
+   numbered (run 0 — calls from the earlier engine, or "not called"). */
+function dxRuns(r){
+  var all = Array.isArray(r.timeline) ? r.timeline : [], byNo = {};
+  all.forEach(function(t){ var k = Number(t.run_no) || 0; (byNo[k] = byNo[k] || []).push(t); });
+  var nos = Object.keys(byNo).map(Number).sort(function(a, b){ return b - a; });
+  return { all: all, byNo: byNo, nos: nos, latest: nos.length ? byNo[nos[0]] : [] };
+}
+function dxRunTitle(k, g){
+  var first = (g.byNo[k] || [])[0], day = first ? String(first.when_uk || "").split(",")[0] : "";
+  var name = g.nos.length <= 1 ? "Discharge activity"
+    : (k === g.nos[0] ? (k === 0 ? "Discharge activity" : "Latest discharge follow-up")
+      : (k === 0 ? "Earlier discharge activity" : "Earlier discharge follow-up " + k));
+  return name + (day ? " · " + escHtml(day) : "");
+}
+function renderDischargeCards(wrap){
+  var rows = dxRows(), n = {};
+  rows.forEach(function(r){ var k = r.status || "—"; n[k] = (n[k] || 0) + 1; });
+  var kpis = [
+    {l:"Discharged patients", v:rows.length},
+    {l:"Booked again", v:n["Booked again"] || 0},
+    {l:"In AI follow-up", v:n["In AI follow-up"] || 0},
+    {l:"Needs a human call", v:n["Needs a human call"] || 0},
+    {l:"Spoke to patient", v:n["Spoke to patient"] || 0},
+    {l:"Not contacted", v:n["Not contacted"] || 0}
+  ];
+  var head = '<div class="dx-kpis">' + kpis.map(function(k){ return '<div class="kpi"><div class="k-label">'+k.l+'</div><div class="k-value num">'+k.v+'</div></div>'; }).join("") + '</div>';
+  var list;
+  if (!rows.length){
+    list = '<div class="empty-note">No discharged patients in this date range.</div>';
+  } else {
+    list = rows.slice(0, dxShowN).map(function(r){
+      var key = dxKey(r), g = dxRuns(r);
+      var earlierCount = g.all.length - g.latest.length;
+      var earlierHtml = g.nos.slice(1).map(function(k){
+        return '<div class="dx-run-head">'+dxRunTitle(k, g)+'</div>' + dxStepsHtml(g.byNo[k]);
+      }).join("");
+      /* The whole card opens the Full activity panel. Two things inside
+         it keep their own job: the patient's name opens the patient
+         profile, and "Step by step" opens and closes in place. */
+      return '<div class="dx-row dx-click" data-dx-open="'+escHtml(key)+'" role="button" tabindex="0" title="Open full activity">'
+        + '<div class="dx-top"><div>'+dxNameHtml(r)+DX_FLOW_TAG+(r.test_mode ? ' <span class="tag amber">Test</span>' : '')+'<div class="cell-sub">'+dxSub(r).join(" · ")+'</div></div>'
+        + '<div style="display:flex;align-items:center;gap:10px"><span class="tag '+(DX_TAG[r.status] || "blue")+'">'+escHtml(r.status || "")+'</span><button class="btn small" type="button" data-dx-open="'+escHtml(key)+'">Full activity</button></div></div>'
+        + '<div class="dx-now">'+escHtml(r.whats_happening || "")+'</div>'
+        + dxFactsHtml(r)
+        + '<details class="dx-hist" data-dx="'+escHtml(key)+'"'+(DX_OPEN[key] ? " open" : "")+'><summary>Step by step ('+g.latest.length+(earlierCount ? " + " + earlierCount + " earlier" : "")+')</summary>'
+        + dxStepsHtml(g.latest) + earlierHtml + '</details>'
+        + '</div>';
+    }).join("")
+    + (rows.length > dxShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + Math.min(dxShowN, rows.length) + ' of ' + rows.length + '</span> <button class="btn" id="dxMore">Load more · ' + (rows.length - dxShowN) + ' left</button></div>' : '');
+  }
+  wrap.innerHTML = head + '<div class="list-card"><div style="padding:16px 4px 4px"><h3 style="font-size:18px">Discharged patients — '+rows.length+'</h3><p class="nb-note" style="margin-top:6px">Latest activity first · '+rangeText()+'. This page shows the discharge follow-up only — calls and texts from other flows (for example Meta leads) are not listed here. The wording on each patient is the text held in Supabase. Open “Full activity” for every call, text and hand-off.</p></div>' + list + '</div>';
+  bindPatientClicks(wrap);
+  var more = document.getElementById("dxMore");
+  if (more) more.addEventListener("click", function(){ dxShowN += 60; renderDischarged(); });
+  /* toggle does not bubble — one capture listener on the wrap, bound once. */
+  if (!wrap.dxBound && wrap.addEventListener){
+    wrap.dxBound = true;
+    wrap.addEventListener("toggle", function(ev){
+      var d = ev.target; if (!d || !d.getAttribute) return;
+      var k = d.getAttribute("data-dx"); if (!k) return;
+      if (d.open) DX_OPEN[k] = 1; else delete DX_OPEN[k];
+    }, true);
+  }
+}
+/* "Full activity" panel — every step for one discharged patient: each
+   call (how it ended, how long, the call summary), each text, each
+   callback request (and whether the callback was made), each hand-off
+   to a person (why, and the staff task), and how each follow-up ended.
+   All sentences are the Supabase timeline text; only the small labels
+   are written here. Times are UK time, as Supabase writes them. */
+function dxKv(label, value){ return value ? '<div class="dx-kv"><b>'+label+':</b> '+escHtml(value)+'</div>' : ''; }
+function dxQuote(label, value){ return value ? '<div class="dx-kv"><b>'+label+':</b><div class="dx-quote">'+escHtml(value)+'</div></div>' : ''; }
+function dxStepCard(t){
+  var ty = String(t.type || ""), extra = "";
+  if (ty === "call") extra = dxKv("How it ended", t.ended) + dxKv("Length of the call", t.talk_time) + dxQuote("Call summary", t.detail) + dxKv("What happened next", t.then);
+  else if (ty === "text") extra = dxQuote("Text we sent", t.detail) + dxKv("What happened next", t.then);
+  else if (ty === "callback") extra = dxKv("What happened next", t.then);
+  else if (ty === "escalation") extra = dxKv("Why", t.detail) + dxKv("Task", t.then);
+  else extra = dxKv("Detail", t.detail) + dxKv("Then", t.then);
+  return '<div class="dx-step '+escHtml(ty)+'"><span class="dx-when">'+escHtml(t.when_uk || "")+'</span><span class="dx-line">'+escHtml(t.line || "")+'</span>'+extra+'</div>';
+}
+function dxEnsureDrawer(){
+  var d = document.getElementById("dxDrawer");
+  if (d) return d;
+  var sc = document.createElement("div"); sc.className = "dx-scrim"; sc.id = "dxScrim";
+  d = document.createElement("aside"); d.className = "dx-drawer"; d.id = "dxDrawer";
+  d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Discharged patient full activity");
+  d.innerHTML = '<div class="dx-d-head" id="dxDrawerHead"></div><div class="dx-d-body" id="dxDrawerBody"></div>';
+  document.body.appendChild(sc); document.body.appendChild(d);
+  sc.addEventListener("click", closeDischargeDrawer);
+  d.addEventListener("click", function(ev){
+    var t = ev.target && ev.target.closest ? ev.target : null; if (!t) return;
+    if (t.closest("[data-dx-close]")){ closeDischargeDrawer(); return; }
+    if (t.closest("[data-patient-link]")) closeDischargeDrawer();
+  });
+  return d;
+}
+function renderDischargeDrawer(){
+  if (!DX_DRAWER) return;
+  var r = dxFind(DX_DRAWER);
+  if (!r){ closeDischargeDrawer(); return; }
+  dxEnsureDrawer();
+  var head = document.getElementById("dxDrawerHead"), body = document.getElementById("dxDrawerBody");
+  var keep = body.scrollTop, g = dxRuns(r);
+  head.innerHTML = '<div><div class="cell-main" style="font-size:18px">'+escHtml(r.patient_name || "Patient")+DX_FLOW_TAG+(r.test_mode ? ' <span class="tag amber">Test</span>' : '')+'</div>'
+    + '<div class="cell-sub" style="margin-top:3px">'+dxSub(r).join(" · ")+'</div>'
+    + '<div style="margin-top:8px"><span class="tag '+(DX_TAG[r.status] || "blue")+'">'+escHtml(r.status || "")+'</span></div></div>'
+    + '<button class="btn small" type="button" data-dx-close="1">Close</button>';
+  var steps = g.nos.map(function(k){
+    return '<div class="dx-d-h">'+dxRunTitle(k, g)+' · '+g.byNo[k].length+(g.byNo[k].length === 1 ? ' step' : ' steps')+'</div>' + g.byNo[k].map(dxStepCard).join("");
+  }).join("");
+  body.innerHTML = '<div class="dx-now" style="margin-top:0">'+escHtml(r.whats_happening || "")+'</div>'
+    + dxFactsHtml(r)
+    + (r.contact_id != null ? '<div style="margin-top:14px"><button class="btn small" type="button" data-patient-link="'+escHtml(String(r.contact_id))+'">Open patient profile</button><div class="cell-sub" style="margin-top:6px">The patient profile lists every call this person has had, from all flows.</div></div>' : '')
+    + '<p class="nb-note" style="margin:16px 0 0">Discharge follow-up history only. Calls and texts from other flows (for example Meta leads) are not part of this list.</p>'
+    + (steps || '<div class="empty-note">No discharge activity recorded yet.</div>')
+    + '<p class="nb-note" style="margin:18px 0 0">Times are UK time. The wording is the same text held in Supabase.</p>';
+  bindPatientClicks(body);
+  body.scrollTop = keep;
+}
+function openDischargeDrawer(key){
+  if (!dxFind(key)) return;
+  var fresh = (DX_DRAWER !== key);
+  DX_DRAWER = key;
+  var d = dxEnsureDrawer();
+  renderDischargeDrawer();
+  if (fresh) document.getElementById("dxDrawerBody").scrollTop = 0;
+  d.classList.add("open");
+  document.getElementById("dxScrim").classList.add("open");
+}
+function closeDischargeDrawer(){
+  DX_DRAWER = null;
+  var d = document.getElementById("dxDrawer"), sc = document.getElementById("dxScrim");
+  if (d) d.classList.remove("open");
+  if (sc) sc.classList.remove("open");
+}
+/* One delegated listener for every "open full activity" control, so it
+   survives each re-render. A click on the patient-name link keeps its
+   own job (patient profile) and does not open the panel. */
+document.addEventListener("click", function(ev){
+  var t = ev.target && ev.target.closest ? ev.target : null; if (!t) return;
+  var o = t.closest("[data-dx-open]"); if (!o) return;
+  if (t.closest("[data-patient-link]")) return;      /* the name -> patient profile */
+  if (t.closest("details.dx-hist")) return;          /* Step by step -> opens / closes in place */
+  openDischargeDrawer(o.getAttribute("data-dx-open"));
+});
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && DX_DRAWER){ closeDischargeDrawer(); return; }
+  if (ev.key !== "Enter") return;
+  var t = ev.target; if (!t || !t.getAttribute || !t.hasAttribute("data-dx-open") || t.tagName === "BUTTON") return;
+  ev.preventDefault(); openDischargeDrawer(t.getAttribute("data-dx-open"));
+});
+
 function renderDischarged(){
   var el = document.getElementById("dcList"); if(!el) return;
   /* OFF banner follows the live data (1 Dec 2026): hidden as soon as
@@ -5154,6 +5917,17 @@ function renderDischarged(){
      purely historical / QA. DC_LIVE is published by applyLiveData. */
   var offB = document.getElementById("dcOffBanner");
   if (offB) offB.hidden = !!DC_LIVE;
+  /* Cards mode (3 Dec 2026): when Supabase supplied the per-patient rows
+     the cards replace the original KPI row, table and footnote; with no
+     rows everything below runs exactly as it always did. */
+  var dxWrap = document.getElementById("dxWrap"), dxOn = !!(DX_ROWS && DX_ROWS.length && dxWrap);
+  var dxOldK = document.getElementById("dcOldKpis"), dxOldC = document.getElementById("dcOldCard"), dxOldF = document.getElementById("dcFoot");
+  if (dxWrap) dxWrap.hidden = !dxOn;
+  if (dxOldK) dxOldK.hidden = dxOn;
+  if (dxOldC) dxOldC.hidden = dxOn;
+  if (dxOldF) dxOldF.hidden = dxOn;
+  if (dxOn){ renderDischargeCards(dxWrap); if (DX_DRAWER) renderDischargeDrawer(); return; }
+  if (DX_DRAWER) closeDischargeDrawer();
   var rows = DC_ROWS.filter(function(r){ return inRange(r.rebookISO); });
   document.getElementById("dcBooked").textContent = rows.filter(function(r){ return r.rebooked; }).length;
   document.getElementById("dcTasks").textContent = rows.filter(function(r){ return r.tasks.length; }).length;
@@ -6404,6 +7178,7 @@ var SB_URL = "https://qyvkseltcebgkojmmuno.supabase.co";
 var SB_KEY = "sb_publishable_cKCSzxwdh01c7PlPJOQ5Iw_kaRWKTXb";
 var sb = null;
 try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SB_URL, SB_KEY); } catch(e){ sb = null; }
+window.__fmSb = sb; /* read-only use by the metrics panels below */
 
 var gate = document.getElementById("authGate");
 var views = {
@@ -6945,15 +7720,32 @@ function saveTaskDone(taskId, outcomeLabel){
     (list || []).forEach(function(a){ if (String(a.id) === String(taskId)) task = a; });
   });
   var now = new Date().toISOString();
-  var merged = {};
-  var cur = (task && task.metadata && typeof task.metadata === "object") ? task.metadata : {};
-  Object.keys(cur).forEach(function(k){ merged[k] = cur[k]; });
-  merged.outcome = outcomeLabel || null;
-  merged.outcome_at = now;
-  merged.outcome_by = adminEmail();
-  return sb.from("tasks").update({ status: "completed", completed_at: now, metadata: merged }).eq("id", taskId).select("id")
-    .then(function(res){ return !res.error && !!(res.data && res.data.length); })
-    .catch(function(){ return false; });
+  var local = (task && task.metadata && typeof task.metadata === "object") ? task.metadata : {};
+  function writeDone(cur){
+    var merged = {};
+    Object.keys(cur).forEach(function(k){ merged[k] = cur[k]; });
+    merged.outcome = outcomeLabel || null;
+    merged.outcome_at = now;
+    merged.outcome_by = adminEmail();
+    return sb.from("tasks").update({ status: "completed", completed_at: now, metadata: merged }).eq("id", taskId).select("id")
+      .then(function(res){ return !res.error && !!(res.data && res.data.length); })
+      .catch(function(){ return false; });
+  }
+  /* Safer merge (3 Dec 2026): the page's copy of the task can be minutes
+     old, and the automations also write notes onto open tasks (e.g.
+     "physio notified at …"). Saving the old copy would erase whatever
+     they added since the page loaded. So the task's notes are read from
+     Supabase again right here and the outcome is merged onto THAT. If
+     the re-read fails for any reason, the save falls back to the page's
+     copy — exactly the previous behaviour. */
+  var fresh;
+  try { fresh = sb.from("tasks").select("metadata").eq("id", taskId).limit(1); } catch(e){ fresh = null; }
+  if (!fresh || typeof fresh.then !== "function") return writeDone(local);
+  return fresh.then(function(r){
+    var row = (r && !r.error && r.data && r.data.length) ? r.data[0] : null;
+    var cur = (row && row.metadata && typeof row.metadata === "object") ? row.metadata : null;
+    return writeDone(cur || local);
+  }, function(){ return writeDone(local); });
 }
 
 /* ---------- delegated save controls ----------
@@ -7280,7 +8072,7 @@ function fetchAll(){
         var apptIds = (ar.error ? [] : (ar.data || []).map(function(a){ return a.id; }));
         var jobs = [];
         if (ids.length){
-          jobs.push(sb.from("contacts").select("id,first_name,last_name,email,phone_e164,dnc,created_at").in("id", ids).then(function(r){ if (r.error) throw r.error; return r.data || []; }));
+          jobs.push(sb.from("contacts").select("id,first_name,last_name,email,phone_e164,dnc,created_at,red_flag:metadata->red_flag_state").in("id", ids).then(function(r){ if (r.error) throw r.error; return r.data || []; }));
           jobs.push(sb.from("tasks").select(TASK_COLS).in("contact_id", ids).then(function(r){ if (r.error) throw r.error; return r.data || []; }));
         } else {
           jobs.push(Promise.resolve([]), Promise.resolve([]));
@@ -7301,11 +8093,63 @@ function fetchAll(){
       lists.myPatientIds = []; lists.myContacts = []; lists.myTasks = [];
     });
   }
+  /* Follow the name (3 Dec 2026) — the tasks NAMED to the signed-in
+     physio in Supabase (tasks.assigned_to = their staff record), plus
+     the contact rows of those tasks so a task about someone who is not
+     (yet) their patient still shows who it is about. fn_my_staff_id is
+     the server-side "which staff member is this login". lists.myNamedTasks
+     stays NULL — never an empty list — whenever that helper is missing,
+     errors, or the login maps to no staff record: applyLiveData then
+     keeps the previous My Tasks (the patients' tasks), so a missing
+     backend piece changes nothing instead of emptying the page. */
+  function fetchMyNamedTasks(){
+    lists.myNamedTasks = null; lists.myNamedContacts = [];
+    if (!ACCESS.practitionerId) return Promise.resolve();
+    return sb.rpc("fn_my_staff_id").then(function(res){
+      if (res.error) throw res.error;
+      var sid = res.data;
+      if (Array.isArray(sid)) sid = sid.length ? sid[0] : null;
+      if (sid && typeof sid === "object") sid = sid.fn_my_staff_id || sid.id || null;
+      if (!sid) return;
+      return sb.from("tasks").select(TASK_COLS).eq("assigned_to", sid).then(function(r){
+        if (r.error) throw r.error;
+        var named = r.data || [];
+        var seen = {}, ids = [];
+        named.forEach(function(t){ if (t && t.contact_id != null && !seen[t.contact_id]){ seen[t.contact_id] = true; ids.push(t.contact_id); } });
+        if (!ids.length){ lists.myNamedTasks = named; return; }
+        return sb.from("contacts").select("id,first_name,last_name,email,phone_e164,dnc,created_at,red_flag:metadata->red_flag_state").in("id", ids).then(function(c){
+          lists.myNamedContacts = (c && !c.error && c.data) ? c.data : [];
+          lists.myNamedTasks = named;
+        }, function(){ lists.myNamedContacts = []; lists.myNamedTasks = named; });
+      });
+    }).catch(function(){ lists.myNamedTasks = null; lists.myNamedContacts = []; });
+  }
   var listJobs = [
-    gated(["patients","overview","owner-overview","enquiries","dnc","admin-today"], function(){ return listAll("contacts","id,first_name,last_name,email,phone_e164,dnc,human_takeover,ghl_contact_id,practicehub_patient_id,created_at","created_at",false).then(function(d){ lists.contacts = d; }); }, function(d){ lists.contacts = d; }),
+    gated(["patients","overview","owner-overview","enquiries","dnc","admin-today"], function(){ return listAll("contacts","id,first_name,last_name,email,phone_e164,dnc,human_takeover,ghl_contact_id,practicehub_patient_id,created_at,red_flag:metadata->red_flag_state","created_at",false).then(function(d){ lists.contacts = d; }); }, function(d){ lists.contacts = d; }),
     gated(["admin-today","overview","owner-overview","team-tasks","complaints"], function(){ return listAll("tasks",TASK_COLS,"created_at",false).then(function(d){ lists.tasks = d; }); }, function(d){ lists.tasks = d; }),
     gated(["appointments","overview","owner-overview","admin-today","unprocessed","patients","cancellations","performance","progress"], function(){ return listAll("appointments",APPT_COLS,"starts_at",false).then(function(d){ lists.appts = d; }); }, function(d){ lists.appts = d; }),
     gated(["enquiries","ai","overview","patients","admin-today","my-tasks","owner-overview"], function(){ return listAll("interactions","id,contact_id,provider,channel,direction,outcome,summary,created_at,provider_interaction_id","created_at",false).then(function(d){ lists.interactions = d; }); }, function(d){ lists.interactions = d; }),
+    /* Meta speed-to-lead leads (3 Dec 2026) — one row per lead from the
+       Supabase function fn_meta_stl_leads (it reads the view
+       dashboard_meta_stl_leads and answers owner + admin logins only).
+       Failure-safe: a missing function, a refusal or any error leaves
+       lists.metaLeads null, and applyLiveData keeps the old
+       interaction-based Meta rows — nothing else on the page changes. */
+    gated(["enquiries","ai","overview","patients","admin-today","my-tasks","owner-overview"], function(){
+      if (!(ACCESS.isOwner || ACCESS.role === "admin")){ lists.metaLeads = null; return Promise.resolve(); }
+      var ML_COLS = "contact_id,ghl_contact_id,patient_name,enquired_about,test_mode,status,enquiry_count,latest_enquiry_at,last_contact_at,whats_happening,contacted,contact_count,contact_summary,picked_up,replied,escalated_to,timeline";
+      var out = [];
+      function page(from){
+        return sb.rpc("fn_meta_stl_leads").select(ML_COLS).order("ghl_contact_id", { ascending: true }).range(from, from + 499).then(function(r){
+          if (r.error) throw r.error;
+          var d = r.data || [];
+          out = out.concat(d);
+          if (d.length === 500) return page(from + 500);
+          return out;
+        });
+      }
+      return page(0).then(function(d){ lists.metaLeads = d; }).catch(function(){ lists.metaLeads = null; });
+    }, function(d){ lists.metaLeads = null; }),
     /* Supabase call records (durations) for the one aggregate line on the
        AI Agents page. Cost is NULL on all rows, so this line is minutes
        only and never a second cost source. */
@@ -7377,7 +8221,33 @@ function fetchAll(){
        list and tasks server-side (see helpers above). */
     gated(["my-appointments"], function(){ return fetchMyAppts(); }, function(d){ lists.myAppts = d; }),
     gated(["my-appointments","appointments"], function(){ return listQ("practicehub_appointment_types","appointment_type_id,name",null,false,50).then(function(d){ lists.apptTypes = d; }).catch(function(){ lists.apptTypes = []; }); }, function(d){ lists.apptTypes = d; }),
-    gated(["my-patients","my-tasks"], function(){ return fetchMyWork(); }, function(d){ lists.myPatientIds = d.ids || []; lists.myContacts = d.contacts || []; lists.myTasks = d.tasks || []; })
+    gated(["my-patients","my-tasks"], function(){ return fetchMyWork(); }, function(d){ lists.myPatientIds = d.ids || []; lists.myContacts = d.contacts || []; lists.myTasks = d.tasks || []; }),
+    /* Same gate as fetchMyWork: the named list replaces what fetchMyWork's
+       tasks used to feed (My Tasks, the bell, the Overview tiles). */
+    gated(["my-patients","my-tasks"], function(){ return fetchMyNamedTasks(); }, function(d){ lists.myNamedTasks = null; lists.myNamedContacts = []; }),
+    /* Discharged patients as cards (3 Dec 2026) — one row per patient
+       from the Supabase function fn_discharge_patients (it reads the
+       view dashboard_discharge_patients and answers owner + admin
+       logins only). Failure-safe: a missing function, a refusal or any
+       error leaves lists.dischargeRows null, and the Discharged page
+       keeps its original table — nothing else on the page changes. */
+    gated(["discharged"], function(){
+      if (!(ACCESS.isOwner || ACCESS.role === "admin")){ lists.dischargeRows = null; return Promise.resolve(); }
+      var DX_COLS = "contact_id,ghl_contact_id,patient_name,physio_name,test_mode,discharged_on,run_count,latest_run_at,last_activity_at,calls_made,calls_answered,texts_sent,status,whats_happening,contacted,contact_count,contact_summary,picked_up,replied,booked_again,escalated_to,next_step,timeline";
+      var dxOut = [];
+      function dxNext(from){
+        return sb.rpc("fn_discharge_patients").select(DX_COLS).order("ghl_contact_id", { ascending: true }).range(from, from + 499).then(function(r){
+          if (r.error) throw r.error;
+          var d = r.data || [];
+          dxOut = dxOut.concat(d);
+          if (d.length === 500) return dxNext(from + 500);
+          return dxOut;
+        });
+      }
+      var dxJob;
+      try { dxJob = dxNext(0); } catch(e){ lists.dischargeRows = null; return Promise.resolve(); }
+      return dxJob.then(function(rows){ lists.dischargeRows = rows; }).catch(function(){ lists.dischargeRows = null; });
+    }, function(d){ lists.dischargeRows = null; })
   ];
   return Promise.all(jobs.concat(listJobs)).then(function(){
     /* Per-practitioner totals (exact counts) */
@@ -7543,7 +8413,7 @@ function renderMyPatients(){
   if (empty) empty.classList.add("hidden-row");
   var patShown = Math.min(myPatShowN, patInR.length);
   rows.innerHTML = patInR.slice(0, myPatShowN).map(function(p){
-    var dnc = p.dnc ? ' <span class="tag dnc">Do Not Call</span>' : "";
+    var dnc = (p.redFlag ? ' ' + RF_TAG : '') + (p.dnc ? ' ' + badgeHTML("dnc") : "");
     return '<div class="list-row" style="grid-template-columns:1.5fr 1fr .8fr"><div class="cell-main">' + escHtml(p.name) + dnc + '</div><div class="cell-sub">' + escHtml(p.lastSeen) + '</div><div style="text-align:right"><button class="btn small primary" type="button" data-my-patient="' + p.id + '">View history</button></div></div>';
   }).join("") + (patInR.length > myPatShowN ? '<div class="load-more-row"><span class="cell-sub">Showing ' + patShown + ' of ' + patInR.length + '</span> <button class="btn" id="myPatMore">Load more · ' + (patInR.length - myPatShowN) + ' more</button></div>' : "");
   rows.querySelectorAll("[data-my-patient]").forEach(function(btn){
@@ -7623,10 +8493,15 @@ function renderMyPatientFile(cid, p, histRows){
   panel.hidden = false;
   var rows = histRows || [];
   var comms = commsForContact(cid);
-  var allTasks = (typeof MY_TASKS !== "undefined" ? MY_TASKS : [])
-    .concat(typeof MY_TASKS_DONE !== "undefined" ? MY_TASKS_DONE : [])
-    .concat(typeof MY_TASKS_CANCELLED !== "undefined" ? MY_TASKS_CANCELLED : [])
-    .filter(function(t){ return String(t.pid) === String(cid); });
+  /* A physio's file reads the patients' own list (MY_PATIENT_TASKS) —
+     since 3 Dec 2026 MY_TASKS holds only the tasks named to the physio,
+     and the file must keep showing everything about the patient. The
+     owner's file is unchanged (his MY_TASKS lists). */
+  var pfSrc = (ACCESS.practitionerId != null && typeof MY_PATIENT_TASKS !== "undefined") ? MY_PATIENT_TASKS
+    : (typeof MY_TASKS !== "undefined" ? MY_TASKS : [])
+      .concat(typeof MY_TASKS_DONE !== "undefined" ? MY_TASKS_DONE : [])
+      .concat(typeof MY_TASKS_CANCELLED !== "undefined" ? MY_TASKS_CANCELLED : []);
+  var allTasks = pfSrc.filter(function(t){ return String(t.pid) === String(cid); });
   var openTasks = allTasks.filter(function(t){ return !t.done; });
   var initials = String(p.name || "Patient").split(" ").map(function(w){ return w.charAt(0); }).join("").slice(0,2).toUpperCase();
   var mainPhysio = rows.length ? (rows[0].practitioner_name || "—") : "—";
@@ -7668,7 +8543,7 @@ function renderMyPatientFile(cid, p, histRows){
      NOT open a task detail: openMyTaskDetail targets the My Tasks
      page, not this file. */
   var taskRows = allTasks.length ? allTasks.map(function(t){
-    return '<div class="task-row"><div class="task-body"><div class="task-title">' + escHtml(t.action || t.t || "") + ' <span class="prio ' + (t.priority || "normal") + '">' + String(t.priority || "").toUpperCase() + '</span></div><div class="task-meta">' + escHtml((t.typeLabel || t.type || "") + " · " + (t.st || "") + (t.due ? " · " + t.due : "")) + '</div></div></div>';
+    return '<div class="task-row"><div class="task-body"><div class="task-title">' + taskExtraBadges(t) + escHtml(t.action || t.t || "") + ' <span class="prio ' + (t.priority || "normal") + '">' + escHtml(humanize(t.priority || "")) + '</span></div><div class="task-meta">' + escHtml((t.typeLabel || typeLabel(t.type) || "") + " · " + (t.st || "") + (t.due ? " · " + t.due : "")) + '</div></div></div>';
   }).join("") : '<div class="empty-note">No tasks on file.</div>';
   /* On file — Package reads "—" (unknown) by design: package_sales
      has no physio branch in its RLS policy and the physio's scoped
@@ -7683,6 +8558,7 @@ function renderMyPatientFile(cid, p, histRows){
     + kvRow("Package", "—")
     + '<p class="foot-note" style="text-align:left">Package info isn\u2019t available to physios yet — the package records need a backend change (read access for physios + a patient link in the physio\u2019s own data).</p></div>';
   body.innerHTML = head
+    + rfPanelHTML(cid, p)
     + '<div class="panel"><h3>History</h3><div class="timeline">' + (tl || '<div class="empty-note">No history on file.</div>') + '</div></div>'
     + patientCommsSectionsHTML(cid)
     + '<div class="grid-2eq" style="margin-top:14px"><div class="panel"><h3>Tasks</h3>' + taskRows + '</div>' + onFile + '</div>';
@@ -7752,19 +8628,21 @@ if (myPatDetailClose) myPatDetailClose.addEventListener("click", function(){
    resolves into changes. */
 function myTaskRowHTML(a, idx, kind){
   var k = kind || "my";
-  var badge = a.done ? '<span class="tag green">Done</span>' : (taskOverdue(a) ? '<span class="tag red">Overdue</span>' : '<span class="tag amber">Open</span>');
+  var badge = a.done ? badgeHTML("done") : (taskOverdue(a) ? badgeHTML("overdue") : '<span class="tag grey">Open</span>');
   /* Same urgentSignals rule as Admin Today — the badge is what makes
      urgency visible in the main list below the Urgent section. */
-  if (urgentSignals(a).length) badge += ' <span class="tag red">Urgent</span>';
+  if (urgentSignals(a).length) badge += ' ' + badgeHTML("urgent");
+  badge = taskExtraBadges(a) + badge;
+  if (rfTaskFlag(a.metadata)) badge = RF_TAG + ' ' + badge;
   var opts = '<option value="">Choose outcome</option>' + outcomeOptions().map(function(o){ return '<option'+(a.outcome===o?" selected":"")+'>'+o+'</option>'; }).join("");
   return '<div class="action-row" data-action-kind="'+k+'" data-action-idx="'+idx+'">'
     + (a.done
       ? '<button class="btn small task-done done-state" type="button" disabled>Done ✓</button>'
-      : '<button class="btn small task-done" type="button">Mark done</button>')
+      : '<button class="btn small primary task-done" type="button">Mark done</button>')
     + '<div>'+badge+'</div>'
     + '<div><span class="a-patient">'+escHtml(a.patient)+'</span></div>'
     + '<div class="a-action">'+escHtml(a.action)+'</div>'
-    + '<div class="a-why">'+escHtml(a.why)+withFlagHTML(a)+'</div>' /* "Currently with" flag — same placement as the Admin Today rows (actionRowHTML). withFlagHTML returns "" for done tasks, and this builder only renders open rows, so no extra guard. */
+    + '<div class="a-why">'+escHtml(a.why)+(rfTaskFlag(a.metadata) ? (taskIsOpen(a) ? withFlagCore(a) : "") : withFlagHTML(a))+'</div>' /* "Currently with" flag — same placement as the Admin Today rows (actionRowHTML). withFlagHTML returns "" for done tasks, and this builder only renders open rows, so no extra guard. */
     + '<div class="a-due">'+escHtml(a.openedLabel)+'</div>'
     + '<div class="a-outcome"><select class="act-outcome" aria-label="Outcome">'+opts+'</select>'
     + '<input type="text" class="act-custom" placeholder="Or type an outcome…" value="'+a.custom.replace(/"/g,"&quot;")+'" aria-label="Type your own outcome" /></div>'
@@ -8129,7 +9007,11 @@ function applyLiveData(data){
   var apptTypeName = {};
   (lists.apptTypes || []).forEach(function(t){ apptTypeName[t.appointment_type_id] = cleanName(t.name); });
   var contactName = {};
-  (lists.contacts || []).concat(lists.myContacts || []).forEach(function(c){
+  /* + the contacts of the tasks NAMED to the signed-in physio (3 Dec
+     2026), so such a task shows who it is about even when that person
+     is not one of the physio's patients. Names only — these rows never
+     join MY_PATIENTS (that list is filtered by fn_my_patient_ids). */
+  (lists.contacts || []).concat(lists.myContacts || []).concat(lists.myNamedContacts || []).forEach(function(c){
     contactName[c.id] = cleanName(((c.first_name || "") + " " + (c.last_name || "")).trim()) || cleanName(c.email) || "Patient";
   });
   function pidOf(id){ return id == null ? null : String(id); }
@@ -8182,6 +9064,7 @@ function applyLiveData(data){
   MY_TASKS = [];
   MY_TASKS_DONE = [];
   MY_TASKS_CANCELLED = [];
+  MY_PATIENT_TASKS = [];
   TT_TASKS = [];
   TT_TASKS_DONE = [];
   TT_TASKS_CANCELLED = [];
@@ -8195,7 +9078,12 @@ function applyLiveData(data){
   var ownerMode = ACCESS.isOwner;
   var srcAppts = myPid != null ? (lists.myAppts || []) : (ownerMode ? (lists.appts || []) : []);
   var srcContacts = myPid != null ? (lists.myContacts || []) : (ownerMode ? (lists.contacts || []) : []);
-  var srcTasks = myPid != null ? (lists.myTasks || []) : (ownerMode ? (lists.tasks || []) : []);
+  /* Follow the name (3 Dec 2026): a physio's My Tasks is the list of
+     tasks NAMED to them (fetchMyNamedTasks). When that list is null —
+     the helper is not installed yet, or this login maps to no staff
+     record — the previous source stays: the tasks of their patients. */
+  var namedMode = myPid != null && Array.isArray(lists.myNamedTasks);
+  var srcTasks = myPid != null ? (namedMode ? lists.myNamedTasks : (lists.myTasks || [])) : (ownerMode ? (lists.tasks || []) : []);
   if (myPid != null || ownerMode){
     var myContactIds = {};
     (lists.myPatientIds || []).forEach(function(id){ myContactIds[String(id)] = true; });
@@ -8223,11 +9111,13 @@ function applyLiveData(data){
       var last = "";
       mine.forEach(function(a){ var d = a.starts_at || ""; if (d > last) last = d; });
       return { id: c.id, name: contactName[c.id] || "Patient", email: c.email || "", phone: c.phone_e164 || "", dnc: !!c.dnc,
-        lastSeen: last ? fmtDay(last) : "—", apptCount: mine.length };
+        lastSeen: last ? fmtDay(last) : "—", apptCount: mine.length, redFlag: rfActive(c.red_flag) ? c.red_flag : null };
     }).sort(function(x, y){ return (x.name < y.name ? -1 : 1); });
     var myApptById = {};
     srcAppts.forEach(function(a){ myApptById[String(a.id)] = a; });
-    srcTasks.forEach(function(t){
+    /* One builder for a task item, shared by My Tasks / Team Tasks below
+       and by the patient file's list (MY_PATIENT_TASKS). */
+    var mkTaskItem = function(t){
       var dueRaw = t.due_at || t.created_at || "";
       var dueISO = londonISO(dueRaw) || dueRaw.slice(0,10);
       var md = t.metadata || {};
@@ -8251,6 +9141,10 @@ function applyLiveData(data){
         reason: stripMarkup(t.reason || ""), department: stripMarkup(t.department || ""),
         outcomeAt: md.outcome_at ? fmtWhen(md.outcome_at) : "", outcomeBy: stripMarkup(md.outcome_by || ""),
         apptLabel: appt ? (fmtWhen(appt.starts_at) + " · " + (pracName[appt.practitioner_id] || "") + " · " + humanize(appt.status || "")) : "" };
+      return item;
+    };
+    srcTasks.forEach(function(t){
+      var item = mkTaskItem(t);
       /* Owner scope (30 Nov 2026): the owner's My Tasks holds only
          his own queue — ownerQueueMatch, the SAME predicate the Owner
          Overview "Needs your decision" panel uses (passed to Stuart,
@@ -8274,6 +9168,21 @@ function applyLiveData(data){
     TT_TASKS.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
     TT_TASKS_DONE.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
     TT_TASKS_CANCELLED.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); });
+    /* The patient file's own list (3 Dec 2026): every task of the
+       physio's patients — what fetchMyWork returns — open first, then
+       completed, then cancelled, the order the file showed when it read
+       MY_TASKS. The file renders these as plain rows with no buttons. */
+    if (myPid != null){
+      var pfOpen = [], pfDone = [], pfCanc = [];
+      (lists.myTasks || []).forEach(function(t){
+        var it = mkTaskItem(t);
+        if (t.status === "open") pfOpen.push(it);
+        else if (t.status === "completed") pfDone.push(it);
+        else if (t.status === "cancelled") pfCanc.push(it);
+      });
+      [pfOpen, pfDone, pfCanc].forEach(function(l){ l.sort(function(x, y){ return (x.createdISO < y.createdISO ? 1 : -1); }); });
+      MY_PATIENT_TASKS = pfOpen.concat(pfDone).concat(pfCanc);
+    }
   }
   /* SLA map from vw_task_sla — null when the view fetch failed, in
      which case every task falls back to the old due-date overdue test.
@@ -8372,14 +9281,58 @@ function applyLiveData(data){
     if (earliestApptByPid[k] == null || d < earliestApptByPid[k]) earliestApptByPid[k] = d;
   });
 
-  ENQUIRIES = (lists.interactions || []).map(function(x){
+  /* Meta speed-to-lead (3 Dec 2026). When the Supabase lead list loaded
+     (metaLeads is an array), Meta is shown as one row per lead:
+       - interactions that belong to a Meta lead are left out of the
+         interaction-based rows. They are recognised by the reference the
+         Meta workflows write (provider_interaction_id starts "meta-stl-":
+         pre-call checks, texts, replies) or by being one of the calls
+         listed in a lead's timeline (Mona's Retell calls);
+       - the other provider "assistant" rows are other agents' internal
+         pre-call checks, not enquiries, so they are no longer shown
+         under Meta speed-to-lead;
+       - one ENQUIRIES row per lead is added, carrying the Supabase
+         record on .lead. Its status and sentences are printed as-is.
+     When the list did not load (null), the old rows below are used
+     unchanged. */
+  var metaLeads = Array.isArray(lists.metaLeads) ? lists.metaLeads : null;
+  var metaCallInt = {};
+  if (metaLeads) metaLeads.forEach(function(l){
+    (Array.isArray(l.timeline) ? l.timeline : []).forEach(function(t){ if (t && t.interaction_id != null) metaCallInt[String(t.interaction_id)] = 1; });
+  });
+  ENQUIRIES = [];
+  (lists.interactions || []).forEach(function(x){
     var prov = String(x.provider || "").toLowerCase();
+    if (metaLeads){
+      if (String(x.provider_interaction_id || "").indexOf("meta-stl-") === 0 || metaCallInt[String(x.id)] === 1) return;
+      if (prov === "assistant") return;
+    }
     var src = prov === "vapi" ? "chat" : (prov === "assistant" ? "mastl" : (x.direction === "outbound" ? "reactivation" : "afterhours"));
-    return { id: "q" + x.id, pid: pidOf(x.contact_id), src: src, date: (x.created_at || "").slice(0,10),
+    ENQUIRIES.push({ id: "q" + x.id, pid: pidOf(x.contact_id), src: src, date: (x.created_at || "").slice(0,10),
       when: fmtWhen(x.created_at), ts: x.created_at || "",
       booked: x.outcome === "appointment_booked", isNew: enqIsNew(src, x.summary, pidOf(x.contact_id), (x.created_at || "").slice(0,10), earliestApptByPid),
-      outcome: stripMarkup(humanize(x.outcome || "")), tag: outcomeTag(x.outcome), reason: stripMarkup(x.summary || "") };
+      outcome: stripMarkup(humanize(x.outcome || "")), tag: outcomeTag(x.outcome), reason: stripMarkup(x.summary || "") });
   });
+  /* Meta lead times are printed in UK time in the same shape Supabase
+     writes them ("Thu 3 Dec, 00:28"), so the row, the card and the
+     step-by-step history never show two different clocks. */
+  function ukWhen(ts){
+    try {
+      var d = new Date(ts); if (!ts || isNaN(d.getTime())) return "";
+      var o = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function(p){ o[p.type] = p.value; });
+      return o.weekday + " " + o.day + " " + o.month + ", " + o.hour + ":" + o.minute;
+    } catch(e){ return fmtWhen(ts); }
+  }
+  if (metaLeads) metaLeads.forEach(function(l){
+    var lpid = pidOf(l.contact_id), lts = l.latest_enquiry_at || "", ldate = lts.slice(0,10);
+    ENQUIRIES.push({ id: "ml-" + l.ghl_contact_id, pid: lpid, src: "mastl", date: ldate,
+      when: ukWhen(lts), ts: lts,
+      booked: l.status === "Booked by AI", isNew: enqIsNew("mastl", "", lpid, ldate, earliestApptByPid),
+      outcome: stripMarkup(l.status || ""), tag: l.status === "Booked by AI" ? "green" : "blue", reason: stripMarkup(l.whats_happening || ""),
+      lastContactLabel: l.last_contact_at ? ukWhen(l.last_contact_at) : "", lead: l });
+  });
+  window.META_LEADS_ON = !!metaLeads;
 
   /* Tasks -> admin actions, complaints/refunds, completed, cancelled.
      Completed = status "completed" ONLY; cancelled tasks go to their
@@ -8639,6 +9592,11 @@ function applyLiveData(data){
   DC_SEQ_SUB = dcSeq.length ? ("DISCHARGE_RETRY · " + dcSeq.length + " sequence" + (dcSeq.length === 1 ? "" : "s")) : "No discharge sequence";
   var dcRbN = DC_ROWS.filter(function(r){ return r.rebooked; }).length;
   DC_BOOKED_SUB = dcRbN + " of " + DC_ROWS.length + " discharged";
+  /* Discharged patients as cards (3 Dec 2026): the per-patient rows
+     Supabase wrote (fn_discharge_patients). Null when the function is
+     missing, refused, or returned nothing — the page then renders the
+     original table from DC_ROWS above. */
+  DX_ROWS = (Array.isArray(lists.dischargeRows) && lists.dischargeRows.length) ? lists.dischargeRows : null;
   /* Publish the journey rows for the Payments page renderer (global —
      it cannot see this script's LIVE object). */
   JOURNEY_ROWS = lists.journey || null;
@@ -8792,6 +9750,7 @@ function applyLiveData(data){
       ghl: cleanName(c.ghl_contact_id || ""), ph: cleanName(c.practicehub_patient_id || ""),
       appts: appts.length, interactions: ints.length, openTasks: tasks.filter(function(t){ return t.status === "open"; }).length,
       last: fmtDay(lastTs), dnc: !!c.dnc, takeover: !!c.human_takeover, next: "\u2014",
+      redFlag: rfActive(c.red_flag) ? c.red_flag : null,
       history: acts.length ? acts.map(function(h){ return { d: fmtWhen(h.ts), dot: h.dot, title: h.title, brief: h.brief, detail: h.detail, reason: h.reason || "", convId: h.convId || null }; })
         : [{ d: fmtWhen(c.created_at), dot: "grey", title: "Contact created", brief: "No appointments, interactions or tasks for this contact.", detail: "" }] };
     newLast[id] = (lastTs || "").slice(0,10);
@@ -10389,6 +11348,12 @@ if (!sb){
    / renderMyPatients by name on navigation, and typeof checks there
    must see them. */
 window.renderMyTasks = renderMyTasks;
+/* Red flag clear (4 Dec 2026): Stuart only — fn_clear_red_flag refuses
+   every other login on the Supabase side. */
+window.rfClearRedFlag = function(id){
+  if (!sb) return Promise.resolve({ error: { message: "not connected to Supabase" } });
+  return sb.rpc("fn_clear_red_flag", { p_contact_id: Number(id) });
+};
 window.renderMyAppts = renderMyAppts;
 window.renderMyPatients = renderMyPatients;
 window.renderTeamTasks = renderTeamTasks;
@@ -10434,6 +11399,256 @@ window.applyLiveData = applyLiveData;
       wrap.appendChild(btn);
     })(fields[i]);
   }
+})();
+</script>
+<!-- ===== Supabase metrics coverage (9 Dec 2026): shows every reporting view on its page, read-only ===== -->
+<style>
+.mx-wrap{margin-top:22px}
+.mx-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mx-t{width:100%;border-collapse:collapse;font-size:13px}
+.mx-t th{text-align:left;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mx-t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.mx-t tr:last-child td{border-bottom:0}
+.mx-note{font-size:12.5px;color:var(--muted);padding:6px 2px}
+.mx-more{margin-top:10px}
+</style>
+<script>
+(function(){
+  "use strict";
+  function e(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function client(){ return window.__fmSb || null; }
+  function role(){ try { return (window.ACCESS && ACCESS.role) || ""; } catch(_) { return ""; } }
+  function isMgr(){ var r = role(); return r === "owner" || r === "admin"; }
+  function label(k){ return String(k).replace(/_/g," ").replace(/\bgbp\b/i,"(£)").replace(/^./, function(c){ return c.toUpperCase(); }); }
+  function fmt(k, v){
+    if (v == null || v === "") return "—";
+    if (typeof v === "boolean") return v ? "Yes" : "No";
+    if (Array.isArray(v)) return e(v.join(", "));
+    if (typeof v === "object") { try { return e(JSON.stringify(v).slice(0, 160)); } catch(_) { return "…"; } }
+    if (/(_at|_date|^since|^received_at|_on)$/.test(k) && /^\d{4}-\d{2}-\d{2}/.test(String(v))) {
+      var d = new Date(v); if (!isNaN(d)) return e(d.toLocaleString("en-GB", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }));
+    }
+    if (/(price|balance|value|owed|gbp)/.test(k) && !isNaN(Number(v))) return "£" + Number(v).toLocaleString("en-GB", { maximumFractionDigits:2 });
+    if (/cost_minor_units/.test(k) && !isNaN(Number(v))) return "$" + (Number(v)/100).toFixed(2) + " (USD)";
+    if (/seconds$/.test(k) && !isNaN(Number(v))) { var s = Math.round(Number(v)); return Math.floor(s/60) + "m " + (s%60) + "s"; }
+    return e(String(v).slice(0, 200));
+  }
+  function table(rows, cols){
+    if (!rows.length) return '<div class="mx-note">No data yet.</div>';
+    var h = '<div class="mx-tw"><table class="mx-t"><thead><tr>' + cols.map(function(c){ return '<th>' + e(label(c)) + '</th>'; }).join("") + '</tr></thead><tbody>';
+    rows.forEach(function(r){ h += '<tr>' + cols.map(function(c){ return '<td>' + fmt(c, r[c]) + '</td>'; }).join("") + '</tr>'; });
+    return h + '</tbody></table></div>';
+  }
+  function kpis(row, cols){
+    if (!row) return '<div class="mx-note">No data yet.</div>';
+    return '<div class="kpis">' + cols.map(function(c){ return '<div class="kpi"><div class="k-label">' + e(label(c)) + '</div><div class="k-value num">' + fmt(c, row[c]) + '</div></div>'; }).join("") + '</div>';
+  }
+  function panel(id, title, sub, inner){
+    return '<div class="panel" id="' + id + '" style="margin-bottom:22px"><div class="panel-head"><h3>' + e(title) + '</h3><span class="cell-sub">' + e(sub || "") + '</span></div>' + inner + '</div>';
+  }
+
+  /* Per-person task performance, worked out from the task board view. */
+  function staffPerf(rows){
+    var by = {};
+    rows.forEach(function(r){
+      var k = r.assigned_to_name || "Unassigned";
+      var p = by[k] || (by[k] = { person:k, role:r.assigned_clinic_role || "", given:0, done:0, open:0, overdue:0, done_on_time:0, done_late:0 });
+      p.given++;
+      if (r.status === "completed") {
+        p.done++;
+        if (r.sla_due_at && r.completed_at) { if (new Date(r.completed_at) <= new Date(r.sla_due_at)) p.done_on_time++; else p.done_late++; }
+      } else if (r.status !== "cancelled") { p.open++; if (r.is_overdue) p.overdue++; }
+    });
+    return Object.keys(by).map(function(k){ var p = by[k]; var t = p.done_on_time + p.done_late; p.on_time_rate = t ? Math.round(p.done_on_time / t * 100) + "%" : "—"; return p; })
+      .sort(function(a, b){ return b.overdue - a.overdue || b.given - a.given; });
+  }
+  function byChannel(rows){
+    var by = {};
+    rows.forEach(function(r){
+      var k = (r.channel || "other") + " / " + (r.provider || "");
+      var p = by[k] || (by[k] = { channel:k, conversations:0, booked:0, handed_to_staff:0, failed:0, total_seconds:0, cost_minor_units:0 });
+      p.conversations++;
+      var o = String((r.ai_outcome_tag || "") + " " + (r.outcome || "")).toLowerCase();
+      if (/book/.test(o)) p.booked++;
+      if (/handover|transfer|callback|task|staff/.test(o)) p.handed_to_staff++;
+      if (/fail|error/.test(o) || /fail|error/.test(String(r.status || "").toLowerCase())) p.failed++;
+      p.total_seconds += Number(r.duration_seconds || 0); p.cost_minor_units += Number(r.cost_minor_units || 0);
+    });
+    return Object.keys(by).map(function(k){ return by[k]; }).sort(function(a, b){ return b.conversations - a.conversations; });
+  }
+
+  /* page -> list of sections. mgr:true = owner/admin only (the database also enforces this). */
+  var CFG = {
+    "owner-overview": [
+      { id:"mxTaskMetrics", title:"Task totals", sub:"all tasks", view:"dashboard_task_metrics", kind:"kpi", cols:["open_tasks","overdue_tasks","unassigned_tasks","urgent_open_tasks","completed_tasks","avg_completion_seconds"] },
+      { id:"mxNotDone", title:"Past escalation time", sub:"not completed after the escalation deadline", view:"dashboard_not_completed", cols:["summary","task_type","assigned_person","priority","created_at","hours_past_escalation"], limit:50 },
+      { id:"mxProf", title:"Professional enquiries", sub:"owner only", view:"dashboard_professional_inquiries", cols:["received_at","inquiry_details","about_patient","channel","status","assigned_to","completed_at"], limit:50, mgr:true },
+      { id:"mxAlerts", title:"Open alerts", sub:"operational alerts", view:"dashboard_alert_feed", cols:["occurred_at","severity","title","summary","status","linked_task_title"], order:"occurred_at", limit:30, mgr:true }
+    ],
+    "performance": [
+      { id:"mxStaffPerf", title:"Tasks by person", sub:"given, done, open, overdue, on time", view:"dashboard_task_board", select:"assigned_to_name,assigned_clinic_role,status,is_overdue,sla_due_at,completed_at", limit:5000, transform:staffPerf, cols:["person","role","given","done","open","overdue","done_on_time","done_late","on_time_rate"], mgr:true },
+      { id:"mxHandovers", title:"Tasks passed on", sub:"who passed which task to whom, and why", view:"task_events", select:"task_id,occurred_at,details", filter:["event_type","reassigned"], order:"occurred_at", limit:100, transform:function(rows){ return rows.map(function(r){ var d = r.details || {}; return { occurred_at:r.occurred_at, task_id:r.task_id, from:d.from_name || "Unassigned", to:d.to_name || "", by:d.by_name || "System", reason:d.reason || "" }; }); }, cols:["occurred_at","task_id","from","to","by","reason"] }
+    ],
+    "team-tasks": [
+      { id:"mxSla", title:"Deadlines", sub:"open tasks against their reply and escalation times", view:"vw_task_sla", select:"task_id,task_type,priority,status,owner_label,created_at,sla_due_at,escalation_due_at,is_overdue,is_escalation_overdue", inList:["status",["open","in_progress","snoozed"]], order:"sla_due_at", asc:true, limit:100, cols:["task_id","task_type","priority","owner_label","created_at","sla_due_at","escalation_due_at","is_overdue","is_escalation_overdue"] }
+    ],
+    "patients": [
+      { id:"mxActivity", title:"Patient activity", sub:"visits, no-shows, cancels, deposits, AI contact", view:"vw_patient_activity", select:"first_name,last_name,attended,no_show,cancellations,late_cancellations,reschedules,rebooks,ai_interactions,active_sequences,open_tasks,deposits_paid,deposits_pending,latest_deposit_status,dnc,last_journey_at", order:"last_journey_at", limit:100, cols:["first_name","last_name","attended","no_show","cancellations","late_cancellations","reschedules","rebooks","ai_interactions","active_sequences","open_tasks","deposits_paid","deposits_pending","latest_deposit_status","dnc","last_journey_at"] },
+      { id:"mxHolds", title:"Follow-ups paused", sub:"active holds per patient", view:"vw_contact_active_holds", cols:["contact_id","label","hold_type","since","reason","source","owner_only"], order:"since", limit:100 },
+      { id:"mxRefCounts", title:"Referrals by status", view:"dashboard_referral_counts", cols:["status","number_of_referrals"], mgr:true }
+    ],
+    "enquiries": [
+      { id:"mxChannels", title:"Conversations by channel", sub:"last 500 conversations", view:"dashboard_interaction_feed", select:"channel,provider,status,outcome,ai_outcome_tag,duration_seconds,cost_minor_units", order:"started_at", limit:500, transform:byChannel, cols:["channel","conversations","booked","handed_to_staff","failed","total_seconds","cost_minor_units"], mgr:true },
+      { id:"mxJourney", title:"Patient journey counts", sub:"all time, last 30 days, previous 30 days", view:"dashboard_journey_metrics", cols:["label","category","all_time_count","current_30d_count","previous_30d_count","last_event_at"], order:"ordinal", asc:true, limit:100, mgr:true }
+    ],
+    "cancellations": [
+      { id:"mxRecovery", title:"Recovery follow-ups by type", view:"vw_recovery_by_category", cols:["display_name","total_patients","still_active","completed","suppressed","cancelled","replied_with_reason"], mgr:true },
+      { id:"mxTouch", title:"Follow-up progress per patient", view:"vw_patient_touchpoints", cols:["first_name","last_name","sequence_name","status","current_stage","touchpoints_sent","touchpoints","reply_reason","updated_at"], order:"updated_at", limit:100 }
+    ],
+    "progress": [
+      { id:"mxPkgHealth", title:"Package data check", view:"vw_package_pipeline_health", kind:"kpi", cols:["last_inventory","inventory_stale","uncaptured_sales","blank_sellers","any_problem"], mgr:true },
+      { id:"mxPackages", title:"Packages and visits left", view:"dashboard_packages", cols:["patient_name","package_name","price","visits","visits_left","balance","start_date","stop_date","derived_physio_name"], limit:400, mgr:true },
+      { id:"mxCoverage", title:"Package or pay-as-you-go", view:"dashboard_patient_coverage", cols:["patient_name","coverage_status","active_package_count","total_visits_left","total_balance_owed"], limit:400, mgr:true },
+      { id:"mxPkgSales", title:"Package sales", view:"dashboard_package_sales", cols:["sale_date","patient_name","package_name","price","visits","selling_physio","attribution_status"], order:"sale_date", limit:200, mgr:true }
+    ],
+    "payments": [
+      { id:"mxDepPending", title:"Patients with deposits pending", view:"vw_patient_activity", select:"first_name,last_name,deposits_pending,deposits_paid,latest_deposit_status,last_journey_at", gt:["deposits_pending",0], order:"last_journey_at", limit:100, cols:["first_name","last_name","deposits_pending","deposits_paid","latest_deposit_status","last_journey_at"], mgr:true }
+    ],
+    "ai": [
+      { id:"mxAutomation", title:"Automations, last 30 days", view:"dashboard_automation_readiness", cols:["display_name","channel","enabled","runs_30d","blocked_30d","failed_30d","avg_speed_to_lead_seconds","last_run_at","configuration_status"], mgr:true },
+      { id:"mxFeed", title:"Latest AI conversations", view:"dashboard_interaction_feed", select:"started_at,patient_name,channel,provider,intent,outcome,ai_outcome_tag,duration_seconds,cost_minor_units,summary", order:"started_at", limit:50, cols:["started_at","patient_name","channel","provider","intent","outcome","ai_outcome_tag","duration_seconds","cost_minor_units","summary"], mgr:true },
+      { id:"mxMessages", title:"Texts sent", view:"messages", select:"sent_at,channel,direction,status,template_key,body_redacted", order:"created_at", limit:50, cols:["sent_at","channel","direction","status","template_key","body_redacted"], mgr:true },
+      { id:"mxDead", title:"Failed jobs waiting", view:"dead_letters", select:"created_at,source_workflow,operation,classification,status,attempts,error_code", isnull:"resolved_at", order:"created_at", limit:50, cols:["created_at","source_workflow","operation","classification","status","attempts","error_code"], mgr:true }
+    ]
+  };
+
+  var loaded = {};
+  function load(page){
+    var list = CFG[page], sb = client();
+    if (!list || !sb) return;
+    var sec = document.getElementById("page-" + page);
+    if (!sec) return;
+    var wrap = document.getElementById("mx-" + page);
+    if (!wrap) { wrap = document.createElement("div"); wrap.className = "mx-wrap"; wrap.id = "mx-" + page; sec.appendChild(wrap); }
+    if (loaded[page] && (Date.now() - loaded[page]) < 60000) return;
+    loaded[page] = Date.now();
+    var items = list.filter(function(c){ return !c.mgr || isMgr(); });
+    wrap.innerHTML = items.map(function(c){ return panel(c.id, c.title, c.sub, '<div class="mx-note">Loading…</div>'); }).join("");
+    items.forEach(function(c){
+      var q = sb.from(c.view).select(c.select || "*");
+      if (c.filter) q = q.eq(c.filter[0], c.filter[1]);
+      if (c.gt) q = q.gt(c.gt[0], c.gt[1]);
+      if (c.inList) q = q.in(c.inList[0], c.inList[1]);
+      if (c.isnull) q = q.is(c.isnull, null);
+      if (c.order) q = q.order(c.order, { ascending: !!c.asc, nullsFirst: false });
+      q = q.limit(c.limit || 200);
+      q.then(function(res){
+        var el = document.getElementById(c.id); if (!el) return;
+        var body;
+        if (res.error) body = '<div class="mx-note">Not available for your login.</div>';
+        else {
+          var rows = res.data || [];
+          if (c.transform) rows = c.transform(rows);
+          body = c.kind === "kpi" ? kpis(rows[0], c.cols) : table(rows, c.cols);
+          if (!c.transform && rows.length >= (c.limit || 200)) body += '<div class="mx-note mx-more">Showing the latest ' + rows.length + '.</div>';
+        }
+        el.innerHTML = '<div class="panel-head"><h3>' + e(c.title) + '</h3><span class="cell-sub">' + e(c.sub || "") + '</span></div>' + body;
+      });
+    });
+  }
+  var orig = window.showPage;
+  if (typeof orig === "function") {
+    window.showPage = function(id, y){ var r = orig.apply(this, arguments); try { load(window.activePage || id); } catch(_) {} return r; };
+  }
+  window.fmLoadMetrics = load;
+  var tries = 0, t = setInterval(function(){
+    tries++;
+    var ready = client() && window.ACCESS && ACCESS.loaded;
+    if (ready) { clearInterval(t); try { load(window.activePage || "overview"); } catch(_) {} }
+    else if (tries > 120) clearInterval(t);
+  }, 1000);
+})();
+</script>
+
+<!-- ===== Late-cancel fee and refund decisions (9 Dec 2026) ===== -->
+<style>
+.fm-dec{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.fm-dec h4{margin:0 0 4px;font-size:13px}
+.fm-dec .fm-dec-now{font-size:13px;margin:4px 0 8px}
+.fm-dec .fm-dec-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fm-dec input{width:100%;margin-top:8px}
+.fm-dec .fm-dec-msg{font-size:12.5px;margin-top:6px}
+</style>
+<script>
+(function(){
+  "use strict";
+  function e(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function role(){ try { return (window.ACCESS && ACCESS.role) || ""; } catch(_) { return ""; } }
+  var CFG = {
+    late_cancellation_review: { title:"Late cancellation fee", field:"fee_decision", who:["owner","admin"],
+      opts:[["fee_valid","Valid for fee","primary"],["fee_not_valid","Not valid for fee",""]],
+      label:{ fee_valid:"Valid for fee", fee_not_valid:"Not valid for fee" } },
+    refund: { title:"Refund decision", field:"refund_decision", who:["owner"],
+      opts:[["refund_approved","Approve refund","primary"],["refund_declined","Decline refund",""]],
+      label:{ refund_approved:"Refund approved", refund_declined:"Refund declined" },
+      hint:"Records Stuart's decision only. The refund itself is still made in GHL / PracticeHub." }
+  };
+  window.fmDecisionBlock = function(t){
+    var c = CFG[t && t.type]; if (!c) return "";
+    var md = (t && t.metadata) || {}, cur = md[c.field];
+    var now = cur ? '<div class="fm-dec-now"><b>' + e(c.label[cur] || cur) + '</b>' + (md.decision_by ? ' · ' + e(md.decision_by) : '') + (md.decision_note ? ' · “' + e(md.decision_note) + '”' : '') + '</div>' : '<div class="fm-dec-now" style="color:var(--muted)">No decision yet</div>';
+    var can = c.who.indexOf(role()) >= 0;
+    var btns = can ? '<input class="fm-dec-note" type="text" maxlength="300" placeholder="Note (optional)"><div class="fm-dec-row">' + c.opts.map(function(o){ return '<button class="btn small ' + o[2] + '" type="button" data-fm-decide="' + o[0] + '" data-fm-task="' + e(t.id) + '">' + e(o[1]) + '</button>'; }).join("") + '</div>' : '<div class="fm-dec-now" style="color:var(--muted)">Only ' + (c.who.length > 1 ? "the owner or admin" : "Stuart") + ' can decide this.</div>';
+    return '<div class="fm-dec"><h4>' + e(c.title) + '</h4>' + now + (c.hint ? '<div style="font-size:12px;color:var(--muted)">' + e(c.hint) + '</div>' : '') + btns + '<div class="fm-dec-msg" role="status"></div></div>';
+  };
+  document.addEventListener("click", function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-fm-decide]") : null; if (!b) return;
+    var box = b.closest(".fm-dec"), msg = box.querySelector(".fm-dec-msg"), note = box.querySelector(".fm-dec-note");
+    var sb = window.__fmSb; if (!sb) { msg.textContent = "Not connected. Refresh and try again."; return; }
+    box.querySelectorAll("[data-fm-decide]").forEach(function(x){ x.disabled = true; });
+    msg.textContent = "Saving…";
+    sb.rpc("fn_task_decision", { p_task_id: Number(b.getAttribute("data-fm-task")), p_decision: b.getAttribute("data-fm-decide"), p_note: note ? note.value : "" }).then(function(r){
+      if (r.error) { msg.textContent = "Not saved: " + (r.error.message || "error"); box.querySelectorAll("[data-fm-decide]").forEach(function(x){ x.disabled = false; }); return; }
+      var lbl = b.textContent; msg.innerHTML = "<b>Saved:</b> " + e(lbl) + ". Mark the task done when finished.";
+      var nowEl = box.querySelector(".fm-dec-now"); if (nowEl) nowEl.innerHTML = "<b>" + e(lbl) + "</b>";
+      try { loadFees(); } catch(_) {}
+    });
+  });
+  /* Owner Overview: Late cancellation fees = late-cancel tasks marked valid for a fee */
+  function loadFees(){
+    var sb = window.__fmSb, el = document.getElementById("ooLateFees"); if (!sb || !el) return;
+    sb.from("tasks").select("id", { count:"exact", head:true }).eq("task_type", "late_cancellation_review").eq("metadata->>fee_decision", "fee_valid").then(function(r){
+      if (r.error || r.count == null) return;
+      el.textContent = String(r.count); el.classList.remove("nodata"); el.classList.add("num");
+      var sub = el.parentNode && el.parentNode.querySelector(".k-sub"); if (sub) sub.textContent = "Late cancellations marked valid for a fee";
+    });
+  }
+  function setBox(id, val, sub){ var el = document.getElementById(id); if (!el) return; el.textContent = val; el.classList.remove("nodata"); el.classList.add("num"); var s = el.parentNode && el.parentNode.querySelector(".k-sub"); if (s) s.textContent = sub; }
+  /* Payment issues = patients whose latest deposit is still pending or whose slot was released unpaid */
+  function loadPayIssues(){
+    var sb = window.__fmSb; if (!sb || !document.getElementById("ooPayIssues")) return;
+    sb.from("contacts").select("latest_deposit_status").in("latest_deposit_status", ["pending","released"]).limit(5000).then(function(r){
+      if (r.error || !r.data) return;
+      var p = r.data.filter(function(x){ return x.latest_deposit_status === "pending"; }).length, rel = r.data.length - p;
+      setBox("ooPayIssues", String(r.data.length), p + " deposit pending · " + rel + " slot released unpaid");
+    });
+  }
+  /* New patient to package conversion = new patients (first appointment in the last 90 days) who bought a package after it */
+  function loadConversion(){
+    var sb = window.__fmSb; if (!sb || !document.getElementById("ooConv")) return;
+    var since = new Date(Date.now() - 90*864e5).toISOString();
+    Promise.all([
+      sb.from("vw_patient_initial_assessor").select("practicehub_patient_id,first_appt_at").gte("first_appt_at", since).limit(5000),
+      sb.from("package_sales").select("practicehub_patient_id,sale_date").gte("sale_date", since).limit(5000)
+    ]).then(function(rs){
+      if (rs[0].error || rs[1].error || !rs[0].data) return;
+      var first = {}; rs[0].data.forEach(function(x){ first[String(x.practicehub_patient_id)] = x.first_appt_at; });
+      var bought = {}; (rs[1].data || []).forEach(function(x){ var k = String(x.practicehub_patient_id), f = first[k]; if (f && x.sale_date >= f) bought[k] = 1; });
+      var n = Object.keys(first).length, b = Object.keys(bought).length;
+      setBox("ooConv", n ? Math.round(b / n * 100) + "%" : "0%", b + " of " + n + " new patients bought a package · last 90 days");
+    });
+  }
+  var n = 0, t = setInterval(function(){ n++; if (window.__fmSb && window.ACCESS && ACCESS.loaded) { clearInterval(t); loadFees(); try { loadPayIssues(); loadConversion(); } catch(_) {} } else if (n > 120) clearInterval(t); }, 1000);
 })();
 </script>
 </body>
