@@ -11518,7 +11518,7 @@ window.applyLiveData = applyLiveData;
       { id:"mxAutomation", title:"Automations, last 30 days", view:"dashboard_automation_readiness", cols:["display_name","channel","enabled","runs_30d","blocked_30d","failed_30d","avg_speed_to_lead_seconds","last_run_at","configuration_status"], mgr:true },
       { id:"mxFeed", title:"Latest AI conversations", view:"dashboard_interaction_feed", select:"started_at,patient_name,channel,provider,intent,outcome,ai_outcome_tag,duration_seconds,cost_minor_units,summary", order:"started_at", limit:50, cols:["started_at","patient_name","channel","provider","intent","outcome","ai_outcome_tag","duration_seconds","cost_minor_units","summary"], mgr:true },
       { id:"mxMessages", title:"Texts sent", view:"messages", select:"sent_at,channel,direction,status,template_key,body_redacted", order:"created_at", limit:50, cols:["sent_at","channel","direction","status","template_key","body_redacted"], mgr:true },
-      { id:"mxDead", title:"Failed jobs waiting", view:"dead_letters", select:"created_at,source_workflow,operation,classification,status,attempts,error_code", isnull:"resolved_at", order:"created_at", limit:50, cols:["created_at","source_workflow","operation","classification","status","attempts","error_code"], mgr:true }
+      { id:"mxDead", title:"Jobs needing attention", view:"dead_letters", select:"created_at,source_workflow,operation,classification,status,attempts,error_code", isnull:"resolved_at", order:"created_at", limit:50, cols:["created_at","source_workflow","operation","classification","status","attempts","error_code"], mgr:true }
     ]
   };
 
