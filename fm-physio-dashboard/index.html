@@ -11480,6 +11480,7 @@ window.applyLiveData = applyLiveData;
   /* page -> list of sections. mgr:true = owner/admin only (the database also enforces this). */
   var CFG = {
     "owner-overview": [
+      { id:"mxTaskMetrics", title:"Task totals", sub:"all tasks", kind:"kpi", cols:["open_tasks","overdue_tasks","unassigned_tasks","urgent_open_tasks","completed_tasks","avg_completion_seconds"], compute: computeTaskTotals },
       { id:"mxNotDone", title:"Past escalation time", sub:"not completed after the escalation deadline", view:"dashboard_not_completed", cols:["summary","task_type","assigned_person","priority","created_at","hours_past_escalation"], limit:50 },
       { id:"mxProf", title:"Professional enquiries", sub:"owner only", view:"dashboard_professional_inquiries", cols:["received_at","inquiry_details","about_patient","channel","status","assigned_to","completed_at"], limit:50, mgr:true },
       { id:"mxAlerts", title:"Open alerts", sub:"operational alerts", view:"dashboard_alert_feed", cols:["occurred_at","severity","title","summary","status","linked_task_title"], order:"occurred_at", limit:30, mgr:true }
@@ -11497,7 +11498,8 @@ window.applyLiveData = applyLiveData;
       { id:"mxRefCounts", title:"Referrals by status", view:"dashboard_referral_counts", cols:["status","number_of_referrals"], mgr:true }
     ],
     "enquiries": [
-      { id:"mxChannels", title:"Conversations by channel", sub:"last 500 conversations", view:"dashboard_interaction_feed", select:"channel,provider,status,outcome,ai_outcome_tag,duration_seconds,cost_minor_units", order:"started_at", limit:500, transform:byChannel, cols:["channel","conversations","booked","handed_to_staff","failed","total_seconds","cost_minor_units"], mgr:true }
+      { id:"mxChannels", title:"Conversations by channel", sub:"last 500 conversations", view:"dashboard_interaction_feed", select:"channel,provider,status,outcome,ai_outcome_tag,duration_seconds,cost_minor_units", order:"started_at", limit:500, transform:byChannel, cols:["channel","conversations","booked","handed_to_staff","failed","total_seconds","cost_minor_units"], mgr:true },
+      { id:"mxJourney", title:"Patient journey counts", sub:"all time, last 30 days, previous 30 days", cols:["label","category","all_time_count","current_30d_count","previous_30d_count","last_event_at"], limit:100, mgr:true, compute: computeJourney }
     ],
     "cancellations": [
       { id:"mxRecovery", title:"Recovery follow-ups by type", view:"vw_recovery_by_category", cols:["display_name","total_patients","still_active","completed","suppressed","cancelled","replied_with_reason"], mgr:true },
@@ -11521,6 +11523,107 @@ window.applyLiveData = applyLiveData;
   };
 
   var loaded = {};
+  /* Counts computed from source tables (10 Dec 2026) — the views
+     dashboard_task_metrics / dashboard_journey_metrics count wrong
+     (overdue needs a due date most tasks don't have; journey rows
+     exist only where the triggers wrote them), so these two panels
+     count from the tables the dashboard already trusts. */
+  function mxPageAll(sb, table, cols, orderCol){
+    var out = [], from = 0;
+    function page(){
+      var q = sb.from(table).select(cols);
+      if (orderCol) q = q.order(orderCol, { ascending: true });
+      return q.range(from, from + 999).then(function(r){
+        if (r.error) throw r.error;
+        var d = r.data || [];
+        out = out.concat(d);
+        if (d.length === 1000) { from += 1000; return page(); }
+        return out;
+      });
+    }
+    return page();
+  }
+  function mxBucket(rows, dateFn, d30s, dPrevs){
+    var c = { all: 0, c30: 0, p30: 0, last: null };
+    rows.forEach(function(x){
+      var ds = dateFn(x) || "";
+      c.all++;
+      var d = String(ds).slice(0, 10);
+      if (d >= d30s) c.c30++;
+      else if (d >= dPrevs) c.p30++;
+      if (ds && (!c.last || String(ds) > String(c.last))) c.last = ds;
+    });
+    return c;
+  }
+  /* Task totals — overdue is SLA-based (open AND older than the type's
+     escalation_minutes), the same rule the dashboard's own Escalated
+     flag uses. The old view counted due_at < now() and missed every
+     task with no due date. */
+  function computeTaskTotals(sb){
+    return Promise.all([
+      mxPageAll(sb, "tasks", "id,task_type,status,priority,created_at,completed_at,assigned_to", "id"),
+      sb.from("task_sla_rules").select("task_type,escalation_minutes").then(function(r){ if (r.error) throw r.error; return r.data || []; })
+    ]).then(function(parts){
+      var tasks = parts[0], rules = {};
+      parts[1].forEach(function(x){ rules[String(x.task_type)] = Number(x.escalation_minutes) || 0; });
+      var now = Date.now(), open = 0, overdue = 0, unassigned = 0, urgent = 0, done = 0, compMs = 0, compN = 0;
+      tasks.forEach(function(t){
+        var st = String(t.status || "");
+        if (st === "completed") {
+          done++;
+          if (t.completed_at && t.created_at) { compMs += (new Date(t.completed_at).getTime() - new Date(t.created_at).getTime()); compN++; }
+          return;
+        }
+        if (st !== "open" && st !== "in_progress" && st !== "snoozed") return;
+        open++;
+        if (!t.assigned_to) unassigned++;
+        if (String(t.priority || "") === "urgent") urgent++;
+        var esc = rules[String(t.task_type)] || 0;
+        if (esc > 0 && t.created_at && (now - new Date(t.created_at).getTime()) > esc * 60000) overdue++;
+      });
+      return [{ open_tasks: open, overdue_tasks: overdue, unassigned_tasks: unassigned, urgent_open_tasks: urgent, completed_tasks: done, avg_completion_seconds: compN ? Math.round(compMs / compN / 1000) : null }];
+    });
+  }
+  /* Patient journey counts — base counts come from journey_events (the
+     same rows the old view counted, right for most metrics). The rows
+     the triggers never wrote are counted from their source tables:
+     new enquiries + Meta from the dashboard's own ENQUIRIES list
+     (same isNew rule as the Enquiries page), package sales from
+     package_sales, discharges from sequence_instances. Google stays
+     0: Google leads live in Google Ads, not in Supabase. */
+  function computeJourney(sb){
+    var d30s = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    var dPrevs = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+    return Promise.all([
+      sb.from("metric_definitions").select("metric_key,label,category,ordinal").order("ordinal", { ascending: true }).then(function(r){ if (r.error) throw r.error; return r.data || []; }),
+      mxPageAll(sb, "journey_events", "metric_key,occurred_at", "id"),
+      mxPageAll(sb, "package_sales", "sale_date", "sale_date"),
+      sb.from("sequence_instances").select("sequence_key,status,started_at,updated_at").ilike("sequence_key", "%discharge%").then(function(r){ if (r.error) throw r.error; return r.data || []; })
+    ]).then(function(parts){
+      var defs = parts[0], counts = {};
+      parts[1].forEach(function(e){
+        var k = String(e.metric_key || "");
+        if (!counts[k]) counts[k] = { all: 0, c30: 0, p30: 0, last: null };
+        var c = counts[k], d = String(e.occurred_at || "").slice(0, 10);
+        c.all++;
+        if (d >= d30s) c.c30++; else if (d >= dPrevs) c.p30++;
+        if (e.occurred_at && (!c.last || String(e.occurred_at) > String(c.last))) c.last = e.occurred_at;
+      });
+      var enq = (typeof ENQUIRIES !== "undefined" && ENQUIRIES) || [];
+      if (enq.length) {
+        var fresh = enq.filter(function(x){ return x.isNew; });
+        counts["new_enquiry"] = mxBucket(fresh, function(x){ return x.date; }, d30s, dPrevs);
+        counts["enquiry_meta"] = mxBucket(fresh.filter(function(x){ return x.src === "mastl"; }), function(x){ return x.date; }, d30s, dPrevs);
+      }
+      counts["physio_package_sale"] = mxBucket(parts[2], function(x){ return x.sale_date; }, d30s, dPrevs);
+      counts["discharged_completed"] = mxBucket(parts[3].filter(function(x){ return String(x.status || "") === "completed"; }), function(x){ return x.updated_at || x.started_at; }, d30s, dPrevs);
+      counts["discharged_dropped"] = mxBucket(parts[3].filter(function(x){ return String(x.status || "") === "cancelled"; }), function(x){ return x.updated_at || x.started_at; }, d30s, dPrevs);
+      return defs.map(function(d){
+        var c = counts[String(d.metric_key)] || { all: 0, c30: 0, p30: 0, last: null };
+        return { label: d.label, category: d.category, all_time_count: c.all, current_30d_count: c.c30, previous_30d_count: c.p30, last_event_at: c.last };
+      });
+    });
+  }
   function load(page){
     var list = CFG[page], sb = client();
     if (!list || !sb) return;
@@ -11533,14 +11636,7 @@ window.applyLiveData = applyLiveData;
     var items = list.filter(function(c){ return !c.mgr || isMgr(); });
     wrap.innerHTML = items.map(function(c){ return panel(c.id, c.title, c.sub, '<div class="mx-note">Loading…</div>'); }).join("");
     items.forEach(function(c){
-      var q = sb.from(c.view).select(c.select || "*");
-      if (c.filter) q = q.eq(c.filter[0], c.filter[1]);
-      if (c.gt) q = q.gt(c.gt[0], c.gt[1]);
-      if (c.inList) q = q.in(c.inList[0], c.inList[1]);
-      if (c.isnull) q = q.is(c.isnull, null);
-      if (c.order) q = q.order(c.order, { ascending: !!c.asc, nullsFirst: false });
-      q = q.limit(c.limit || 200);
-      q.then(function(res){
+      function render(res){
         var el = document.getElementById(c.id); if (!el) return;
         var body;
         if (res.error) body = '<div class="mx-note">Not available for your login.</div>';
@@ -11551,7 +11647,19 @@ window.applyLiveData = applyLiveData;
           if (!c.transform && rows.length >= (c.limit || 200)) body += '<div class="mx-note mx-more">Showing the latest ' + rows.length + '.</div>';
         }
         el.innerHTML = '<div class="panel-head"><h3>' + e(c.title) + '</h3><span class="cell-sub">' + e(c.sub || "") + '</span></div>' + body;
-      });
+      }
+      if (typeof c.compute === "function") {
+        Promise.resolve().then(function(){ return c.compute(sb); }).then(function(rows){ render({ data: rows || [] }); }).catch(function(){ render({ error: true }); });
+        return;
+      }
+      var q = sb.from(c.view).select(c.select || "*");
+      if (c.filter) q = q.eq(c.filter[0], c.filter[1]);
+      if (c.gt) q = q.gt(c.gt[0], c.gt[1]);
+      if (c.inList) q = q.in(c.inList[0], c.inList[1]);
+      if (c.isnull) q = q.is(c.isnull, null);
+      if (c.order) q = q.order(c.order, { ascending: !!c.asc, nullsFirst: false });
+      q = q.limit(c.limit || 200);
+      q.then(render);
     });
   }
   var orig = window.showPage;
