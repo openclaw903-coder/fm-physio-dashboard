@@ -11958,18 +11958,39 @@ window.applyLiveData = applyLiveData;
       openModal("Tasks I assigned", '<div class="empty-note">Not connected. Refresh and try again.</div>');
       return;
     }
-    c.from("tasks")
-      .select("id,title,task_type,status,priority,created_at,due_at,completed_at,metadata,reason,department")
-      .eq("metadata->>created_by_user_id", me.userId)
+    /* Real rows only, fetched fresh on every open: tasks I created
+       AND existing tasks I assigned to someone (last_assigned_by
+       stamp), plus older reassignments from the task history.
+       Completed means status=completed in Supabase — nothing here
+       is cached or guessed. */
+    var cols = "id,title,task_type,status,priority,created_at,due_at,completed_at,metadata,reason,department";
+    var byId = {};
+    function collect(rows){ (rows || []).forEach(function(r){ byId[String(r.id)] = r; }); }
+    var q1 = c.from("tasks").select(cols).eq("metadata->>created_by_user_id", me.userId)
       .order("created_at", { ascending:false }).limit(30)
+      .then(function(r){ if (!r.error) collect(r.data); });
+    var q2 = c.from("tasks").select(cols).eq("metadata->>last_assigned_by_user_id", me.userId)
+      .order("created_at", { ascending:false }).limit(30)
+      .then(function(r){ if (!r.error) collect(r.data); });
+    var q3 = c.from("task_events").select("task_id")
+      .eq("event_type", "reassigned").eq("actor_user_id", me.userId).limit(100)
       .then(function(r){
-        if (r.error){
-          openModal("Tasks I assigned", '<div class="empty-note">Could not load your assigned tasks.</div>');
-          return;
-        }
-        createdRows = r.data || [];
-        openModal("Tasks I assigned", myAssignedHTML(createdRows));
-      });
+        if (r.error || !r.data || !r.data.length) return null;
+        var ids = [];
+        r.data.forEach(function(ev){ if (!byId[String(ev.task_id)]) ids.push(ev.task_id); });
+        if (!ids.length) return null;
+        return c.from("tasks").select(cols).in("id", ids).then(function(r2){
+          if (!r2.error) collect(r2.data);
+        });
+      }).catch(function(){ return null; });
+    Promise.all([q1, q2, q3]).then(function(){
+      createdRows = Object.keys(byId).map(function(k){ return byId[k]; });
+      createdRows.sort(function(x, y){ return (x.created_at || "") < (y.created_at || "") ? 1 : -1; });
+      createdRows = createdRows.slice(0, 30);
+      openModal("Tasks I assigned", myAssignedHTML(createdRows));
+    }).catch(function(){
+      openModal("Tasks I assigned", '<div class="empty-note">Could not load your assigned tasks.</div>');
+    });
   }
   function loadCreated(){ /* panel removed 16 Dec 2026 — popup fetches fresh on open */ }
 
